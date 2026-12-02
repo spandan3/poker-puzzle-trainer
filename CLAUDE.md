@@ -1,6 +1,6 @@
 # Poker Puzzle Trainer: working notes for Claude
 
-A personal NLHE trainer: a FastAPI backend (`backend/`, uv, Python 3.13) and a Vite + React + TS frontend (`frontend/`). Repo: `spandan3/poker-puzzle-trainer` (private).
+A personal NLHE trainer: a FastAPI backend (`backend/`, uv, Python 3.13) and a Vite + React + TS frontend (`frontend/`). Repo: `spandan3/poker-puzzle-trainer` (public).
 
 ## Where things are
 
