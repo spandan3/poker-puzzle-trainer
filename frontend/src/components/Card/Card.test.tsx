@@ -141,4 +141,22 @@ describe('Card', () => {
     rerender(<Card card="Qs" flip />)
     expect(el).not.toHaveAttribute('data-flip')
   })
+
+  it('drops the deal marker and the delay when the delay goes away', () => {
+    const { rerender } = render(<Card card="Jd" dealDelayMs={0} />)
+    const el = screen.getByRole('img', { name: 'Jack of diamonds' })
+    rerender(<Card card="Jd" dealDelayMs={undefined} />)
+    expect(el).not.toHaveAttribute('data-dealing')
+    expect(el.getAttribute('style') ?? '').not.toContain('undefined')
+  })
+
+  it('a cancelled animation clears the markers too', () => {
+    render(<Card card="Qs" dealDelayMs={0} flip />)
+    const el = screen.getByRole('img', { name: 'Queen of spades' })
+    fireEvent(el.querySelector('text')!, new Event('animationcancel', { bubbles: true }))
+    expect(el).toHaveAttribute('data-dealing', 'true')
+    fireEvent(el, new Event('animationcancel', { bubbles: true }))
+    expect(el).not.toHaveAttribute('data-dealing')
+    expect(el).not.toHaveAttribute('data-flip')
+  })
 })
