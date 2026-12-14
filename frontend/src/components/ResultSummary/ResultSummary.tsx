@@ -1,15 +1,7 @@
 import { forwardRef } from 'react'
 import type { AttemptResult } from '../../api/types'
 import { nowrapUnits } from '../../lib/format'
-import {
-  guessLines,
-  guessText,
-  heroFolded,
-  judgedNote,
-  SCORE_LABELS,
-  VERDICT_LABELS,
-  verdictLine,
-} from '../../lib/result'
+import { guessLines, guessText, SCORE_LABELS, VERDICT_LABELS, verdictLine } from '../../lib/result'
 import { Badge, Button } from '../ui'
 import styles from './ResultSummary.module.css'
 
@@ -63,9 +55,7 @@ export const ResultSummary = forwardRef<HTMLButtonElement, ResultSummaryProps>(
         {grade.intent_flag && <p className={styles.note}>{grade.intent_flag}</p>}
 
         <div className={styles.foot}>
-          <p className={styles.muted}>
-            {judgedNote(result.judged_on_range_note, heroFolded(result))}
-          </p>
+          <p className={styles.muted}>{result.judged_on_range_note}</p>
           <Button variant="secondary" onClick={onDetails}>
             Details
           </Button>

@@ -4,7 +4,7 @@ import { attemptFixture, puzzleFixture } from '../test/fixture'
 import { neverContinuesAttempt } from '../test/synthetic'
 import type { DecisionData } from './decision'
 import { decisionFromAttempt } from './decision'
-import { formatEvBb } from './format'
+import { bbLabel, formatEvBb } from './format'
 import { optionMaths } from './maths'
 
 type Branch = OptionResult['branches'][number]
@@ -85,7 +85,10 @@ describe('optionMaths', () => {
     expect(bets.length).toBeGreaterThan(0)
     for (const b of bets) expect(b.formula).not.toBeNull()
     // the stored label keeps its em dash and still parses; only the display uses a colon
-    expect(check.branches.some((b) => b.label.includes(' — '))).toBe(true)
+    const stored = check.branches.find((b) => /^Villain bets \d+ — Hero/.test(b.label))
+    expect(stored).toBeDefined()
+    const parsed = m.branches.find((b) => b.label === bbLabel(stored?.label ?? ''))
+    expect(parsed?.formula).not.toBeNull()
     // labels in bb, "you fold"
     expect(bets[0]?.label).toBe('Villain bets 4.5 bb: you fold')
     expect(bets[0]?.formula).toContain('max(')

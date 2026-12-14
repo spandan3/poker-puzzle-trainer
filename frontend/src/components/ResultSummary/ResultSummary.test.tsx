@@ -22,13 +22,11 @@ describe('ResultSummary', () => {
     expect(screen.getByText(result.grade.intent_flag!)).toBeVisible()
   })
 
-  it('after a fold the note says only that grading used Villain’s range', () => {
+  it('after a fold the note is the API note, the same as on every hand', () => {
     const result = attemptFixture('fold')
     render(<ResultSummary result={result} onNext={() => {}} onDetails={() => {}} shortcutsOn />)
-    expect(
-      screen.getByText('Graded against Villain’s range, not the cards he showed.'),
-    ).toBeVisible()
-    expect(screen.queryByText(result.judged_on_range_note)).toBeNull()
+    expect(screen.getByText(result.judged_on_range_note)).toBeVisible()
+    expect(result.judged_on_range_note).toBe('Graded against Villain’s range.')
   })
 
   it('the Details button calls onDetails', async () => {

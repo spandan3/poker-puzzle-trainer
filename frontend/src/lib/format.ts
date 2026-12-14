@@ -81,5 +81,5 @@ export function bbLabel(label: string): string {
       return `${word} ${formatBb(Number(chips))}`
     })
     .replace(/\bHero (fold|call)s\b/g, 'you $1')
-    .replace(' — ', ': ')
+    .replaceAll(' — ', ': ')
 }

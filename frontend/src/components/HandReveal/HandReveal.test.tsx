@@ -27,9 +27,6 @@ describe('HandReveal', () => {
   it('keeps the judged-on-range note out of the Hand tab, also after a fold', () => {
     const result = attemptFixture('fold')
     render(<HandReveal view={puzzleFixture('facing_postflop_raise')} result={result} />)
-    expect(
-      screen.queryByText('Graded against Villain’s range, not the cards he showed.'),
-    ).toBeNull()
     expect(screen.queryByText(/judged|Graded against/i)).toBeNull()
   })
 

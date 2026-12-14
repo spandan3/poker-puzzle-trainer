@@ -16,7 +16,7 @@ import { formatEvBb } from '../../lib/format'
 import { STREET_LABELS } from '../../lib/history'
 import type { Page } from '../../lib/page'
 import { revealShowdownLine } from '../../lib/play'
-import { gradeLine, judgedNote, reviewChosenLabel, VERDICT_LABELS } from '../../lib/result'
+import { gradeLine, reviewChosenLabel, VERDICT_LABELS } from '../../lib/result'
 import { Badge, Button, Panel } from '../ui'
 import type { BadgeTone } from '../ui'
 import { Card } from '../Card/Card'
@@ -198,7 +198,7 @@ function Summary({
         </p>
         <p className={styles.muted}>
           {/* a fold ends the hand: Hero's last decision */}
-          {judgedNote(analysis.judged_on_range_note, reviews.at(-1)?.chosen_label === 'fold')}
+          {analysis.judged_on_range_note}
         </p>
       </section>
 
