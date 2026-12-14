@@ -40,6 +40,8 @@ packages = ["src/poker_trainer"]
 markers = ["slow: long-running ground-truth tests"]
 testpaths = ["tests"]
 pythonpath = ["tests"]
+# a test still running after 5 minutes dumps every thread's stack (a hang shows where it is)
+faulthandler_timeout = 300
 
 [tool.ruff]
 line-length = 100
