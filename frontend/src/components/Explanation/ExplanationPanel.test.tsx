@@ -20,13 +20,15 @@ const explanation: Explanation = {
 }
 
 describe('ExplanationPanel', () => {
-  it('renders the headline, the sections and their paragraphs in order', () => {
+  it('headline, then verdict first and open, hand and villain collapsed', () => {
     const { container } = render(<ExplanationPanel explanation={explanation} />)
-    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
+    const sections = Array.from(container.querySelectorAll('details'))
+    expect(sections.map((d) => d.querySelector('summary')?.textContent)).toEqual([
       'Verdict',
       'Your hand',
       'Villain',
     ])
+    expect(sections.map((d) => d.open)).toEqual([true, false, false])
     const paragraphs = Array.from(container.querySelectorAll('p')).map((p) => p.textContent)
     expect(paragraphs).toEqual([
       'Best play: call.',
@@ -36,6 +38,16 @@ describe('ExplanationPanel', () => {
       'Fourth.',
       'Written by the trainer from the graded numbers.',
     ])
+  })
+
+  it('the same with LLM text', () => {
+    const llm = explanationLlmFixture()
+    const { container } = render(<ExplanationPanel explanation={llm} />)
+    const sections = Array.from(container.querySelectorAll('details'))
+    // the API sends the hand section first; the verdict still leads
+    const verdict = llm.sections.find((x) => x.id === 'verdict')
+    expect(sections[0]?.querySelector('summary')?.textContent).toBe(verdict?.title)
+    expect(sections.map((d) => d.open)).toEqual(sections.map((_, i) => i === 0))
   })
 
   it('shows markup in the text literally', () => {
@@ -119,9 +131,7 @@ describe('status line and footer', () => {
   it('llm: names the model', () => {
     const { container } = render(<ExplanationPanel explanation={llm} llmStatus="ready" />)
     expect(llm.source).toBe('llm')
-    expect(footer(container)).toBe(
-      `Reworded by ${llm.model}, a local model. Every number in it was checked against the grader's numbers.`,
-    )
+    expect(footer(container)).toBe(`Reworded by ${llm.model}; every number was checked.`)
   })
 
   it('off: points to the setup', () => {

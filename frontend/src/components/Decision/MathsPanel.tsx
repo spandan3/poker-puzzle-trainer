@@ -37,8 +37,8 @@ function Branches({ maths }: { maths: OptionMaths }) {
   return (
     <table className={styles.table}>
       <caption className={styles.caption}>
-        Villain&rsquo;s replies. Value is what this option is worth in that case; e is your equity
-        against that part of his range.
+        Value is the option&rsquo;s worth in that case; e is your equity against that part of the
+        range
       </caption>
       <thead>
         <tr>
@@ -73,13 +73,15 @@ function Branches({ maths }: { maths: OptionMaths }) {
 function Column({ option, decision }: { option: OptionResult; decision: DecisionData }) {
   const id = useId()
   const maths = optionMaths(option, decision)
-  const role = [maths.isChosen && 'Your play', maths.isBest && 'Best play']
-    .filter(Boolean)
-    .join(' · ')
+  const roles = [maths.isChosen ? 'Your play' : '', maths.isBest ? 'Best play' : ''].filter(Boolean)
   return (
     <section className={styles.column} aria-labelledby={id}>
       <h3 id={id} className={styles.heading}>
-        <span className={styles.role}>{role}</span>
+        {roles.map((role) => (
+          <span key={role} className={styles.role}>
+            {role}
+          </span>
+        ))}
         <span className={styles.label}>{maths.label}</span>
       </h3>
       <Lines title="Pot odds" lines={maths.potOdds} />

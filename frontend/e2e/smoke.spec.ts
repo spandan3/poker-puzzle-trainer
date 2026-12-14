@@ -55,7 +55,7 @@ test('a puzzle end to end: answer, submit, verdict, reveal, next', async ({ page
   const panel = page.getByRole('tabpanel')
   await page.getByRole('tab', { name: 'Why' }).click()
   await expect(panel.locator('p').first()).not.toBeEmpty()
-  await expect(panel.getByRole('heading', { level: 3 }).first()).toBeVisible()
+  await expect(panel.locator('summary').first()).toBeVisible()
   await page.getByRole('tab', { name: 'Options' }).click()
   await expect(panel.getByRole('table')).toBeVisible()
   await page.getByRole('tab', { name: 'Maths' }).click()
@@ -399,7 +399,9 @@ test('Why tab: pending line, then the local model’s text and its footer', asyn
   release()
   await expect(panel.getByText(/^In short: /)).toBeVisible()
   await expect(panel.getByRole('status')).toHaveCount(0)
-  await expect(panel.getByText(/^Reworded by llama3\.2:3b, a local model\./)).toBeVisible()
+  await expect(
+    panel.getByText(/^Reworded by llama3\.2:3b; every number was checked\./),
+  ).toBeVisible()
 })
 
 test('progress page: no dead space below the content at 1280×800', async ({ page }) => {
