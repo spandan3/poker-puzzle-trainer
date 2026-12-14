@@ -1,7 +1,12 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { answerEntry } from '../../lib/result'
-import { attemptFixture, playSessionFixture, puzzleFixture } from '../../test/fixture'
+import {
+  attemptFixture,
+  play5SessionFixture,
+  playSessionFixture,
+  puzzleFixture,
+} from '../../test/fixture'
 import { HistoryPanel } from './HistoryPanel'
 
 describe('HistoryPanel', () => {
@@ -142,6 +147,17 @@ describe('HistoryPanel', () => {
     expect(within(flop).getByText('No action yet')).toBeInTheDocument()
     expect(screen.getAllByText('Hero to act')).toHaveLength(1)
     expect(flop).toHaveTextContent('Hero to act')
+  })
+
+  it('shows no "No action yet" under the streets of an all-in run-out', () => {
+    const view = play5SessionFixture('side_pot').hand!.table
+    render(<HistoryPanel view={view} toAct={null} />)
+    for (const street of ['Flop', 'Turn', 'River']) {
+      const section = screen.getByRole('region', { name: street })
+      expect(within(section).getAllByRole('img').length).toBeGreaterThan(0)
+      expect(within(section).queryByText('No action yet')).toBeNull()
+    }
+    expect(screen.queryByText('No action yet')).toBeNull()
   })
 
   it('uses unique ids when two panels are rendered together', () => {

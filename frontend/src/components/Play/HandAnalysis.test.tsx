@@ -1,5 +1,7 @@
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import type { Mock } from 'vitest'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { DecisionReview, HandAnalysis as Analysis, SettingsView } from '../../api/types'
@@ -8,6 +10,8 @@ import type { HandAnalysisApi } from './HandAnalysis'
 import { HandAnalysis } from './HandAnalysis'
 
 const FULL = playHandAnalysisFixture()
+// Vitest turns `?raw` CSS imports into empty strings, so the real file is read from disk.
+const analysisCss = readFileSync(resolve(import.meta.dirname, 'HandAnalysis.module.css'), 'utf8')
 
 beforeEach(() => window.localStorage.clear())
 afterEach(() => window.localStorage.clear())
@@ -72,6 +76,7 @@ describe('HandAnalysis', () => {
     setup(FULL)
     const summary = await screen.findByRole('region', { name: 'Summary' })
     expect(within(summary).getByText(/3\.17 bb/)).toBeInTheDocument()
+    expect(within(summary).getByText('Worst decision: Check on the river')).toBeInTheDocument()
     const worst = FULL.summary!.worst_index!
     const item = within(steps()).getAllByRole('listitem')[worst]!
     expect(within(item).getByText('Most EV lost')).toBeInTheDocument()
@@ -82,12 +87,12 @@ describe('HandAnalysis', () => {
     expect(within(item).getByText('Most EV lost')).not.toHaveAttribute('data-verdict')
   })
 
-  it('the selected step’s header reads "Decision n · Street" over a grade line with no badge', async () => {
+  it('the selected step’s header reads "Decision n, Street" over a grade line with no badge', async () => {
     const { user } = setup(FULL)
     await screen.findByRole('region', { name: 'Summary' })
     await user.click(within(steps()).getAllByRole('button')[1]!)
-    const heading = screen.getByText('Decision 2 · Flop')
-    expect(screen.queryByRole('heading', { name: 'Decision 2 · Flop' })).toBeNull()
+    const heading = screen.getByText('Decision 2, Flop')
+    expect(screen.queryByRole('heading', { name: 'Decision 2, Flop' })).toBeNull()
     const gradeLine = heading.nextElementSibling as HTMLElement
     expect(gradeLine).toHaveTextContent(/^Check, \d+(\.\d+)? bb behind /)
     expect(gradeLine.querySelector('[data-tone], [data-verdict]')).toBeNull()
@@ -247,9 +252,37 @@ describe('HandAnalysis', () => {
     )
     await user.click(within(steps()).getAllByRole('button')[1]!)
     expect(screen.queryByRole('tablist')).toBeNull()
-    expect(
-      screen.getAllByText('Not graded: the range tracker lost the thread').length,
-    ).toBeGreaterThan(0)
+    expect(within(steps()).getAllByRole('listitem')[1]).toHaveTextContent(
+      'Not graded: the range tracker lost the thread',
+    )
+  })
+
+  it('the not-graded label never wraps, and no middle dot joins a step’s meta', async () => {
+    const notGraded: DecisionReview = {
+      ...FULL.decisions[1]!,
+      status: 'not_graded',
+      reason: 'the range tracker lost the thread',
+      grade: null,
+      options: [],
+      simplifications: [],
+      categories: null,
+      range_steps: [],
+      chosen_label: null,
+      explanation: null,
+    }
+    const { user } = setup({
+      ...FULL,
+      summary: { ev_loss_bb: 1, worst_index: 3 },
+      decisions: [FULL.decisions[0]!, notGraded, FULL.decisions[2]!, FULL.decisions[3]!],
+    })
+    await screen.findByRole('region', { name: 'Summary' })
+    const label = within(steps()).getByText('Not graded:')
+    expect(label).toHaveClass('notGraded')
+    expect(analysisCss).toMatch(/\.notGraded\s*\{[^}]*white-space:\s*nowrap/)
+    expect(steps().textContent).not.toContain('·')
+    expect(screen.getByRole('region', { name: 'Summary' }).textContent).not.toContain('·')
+    await user.click(within(steps()).getAllByRole('button')[3]!)
+    expect(screen.getByText('Decision 4, River').parentElement!.textContent).not.toContain('·')
   })
 
   it('says so when nothing was graded, and when nothing lost EV', async () => {

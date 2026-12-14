@@ -2,7 +2,7 @@ import { Fragment, useId, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import type { PlaySessionSummary, TableSize } from '../../api/types'
 import { signedBbFromBb } from '../../lib/play'
-import { Badge, Button, Panel } from '../ui'
+import { Badge, Button, Disclosure, Panel } from '../ui'
 import type { SessionHandsApi } from './SessionHands'
 import { SessionHands } from './SessionHands'
 import styles from './Play.module.css'
@@ -12,6 +12,12 @@ export const HELP_NOTE =
   'Pre-flop, the bot responds the same way to a 2.5x and a 3x open or 3-bet, and treats an all-in as a jam. There is no limping and no small 4-bet.'
 export const HELP_NOTE_5 =
   'Pre-flop, the bots respond the same way to a 2.5x and a 3x open or 3-bet, and treat an all-in as a jam. There is no limping and no small 4-bet.'
+
+/** What each table is, in a sentence (behind the disclosure, with the bot rules). */
+const TABLE_NOTE =
+  'A heads-up cash game, 100 bb deep, against one bot with a random profile. Analyse any hand afterwards.'
+const TABLE_NOTE_5 =
+  'A 5-handed cash game, 100 bb deep, against four bots with random profiles. Side pots and all-ins are played in full; 5-max hands cannot be analysed yet.'
 
 export interface StartPanelProps {
   /** Start was clicked, with the mode chosen (2: heads-up, 5: 5-max). */
@@ -92,11 +98,6 @@ export function StartPanel({ onStart, busy, past, onOpenHand, api, refreshKey }:
       <h2 className={styles.startTitle}>
         {mode === 2 ? 'Play against a bot' : 'Play against four bots'}
       </h2>
-      <p className={styles.startText}>
-        {mode === 2
-          ? 'A heads-up cash game, 100 bb deep, against one bot with a random profile. Play full hands, then analyse any hand afterwards.'
-          : 'A 5-handed cash game, 100 bb deep, against four bots with random profiles. Side pots and all-ins are played in full. 5-max hands cannot be analysed yet.'}
-      </p>
       <div className={styles.mode}>
         <span id={modeLabelId} className={styles.modeLegend}>
           Table
@@ -125,6 +126,10 @@ export function StartPanel({ onStart, busy, past, onOpenHand, api, refreshKey }:
       <Button variant="primary" busy={busy} onClick={() => onStart(mode)}>
         Start session
       </Button>
+      <Disclosure summary="How the bots play" className={styles.rules}>
+        <p className={styles.note}>{mode === 2 ? TABLE_NOTE : TABLE_NOTE_5}</p>
+        <p className={styles.note}>{mode === 2 ? HELP_NOTE : HELP_NOTE_5}</p>
+      </Disclosure>
 
       {past !== null && past.length > 0 && (
         <Panel title="Past sessions" flush className={styles.past}>
@@ -191,8 +196,6 @@ export function StartPanel({ onStart, busy, past, onOpenHand, api, refreshKey }:
           </div>
         </Panel>
       )}
-
-      <p className={styles.note}>{mode === 2 ? HELP_NOTE : HELP_NOTE_5}</p>
     </section>
   )
 }

@@ -176,6 +176,38 @@ for (const [width, height] of SIZES) {
       }
     })
 
+    test('Play: a long session hands list scrolls inside its panel, not the page', async ({
+      page,
+    }) => {
+      await routePlay(page, 'hand_over_showdown')
+      const hands = JSON.parse(fixtureJson('play_hands')) as { id: number; hand_no: number }[]
+      const many = Array.from({ length: 30 }, (_, i) => ({
+        ...hands[i % hands.length]!,
+        id: 1000 + i,
+        hand_no: i + 1,
+      }))
+      await page.unroute('**/api/play/sessions/*/hands')
+      await page.route('**/api/play/sessions/*/hands', (r) => r.fulfill(json(JSON.stringify(many))))
+      await page.goto('/play')
+      await wideFont(page)
+      await page.getByRole('button', { name: /^Session hands/ }).click()
+      const table = page.getByRole('table', { name: 'Hands' })
+      await expect(table.getByRole('row', { name: /^Hand 30\b/ })).toBeAttached()
+      await fontsReady(page)
+      const fit = await page.evaluate(() => {
+        const list = document.querySelector('table[aria-label="Hands"]')!.parentElement!
+        return {
+          page: document.documentElement.scrollHeight - window.innerHeight,
+          list: list.scrollHeight - list.clientHeight,
+          bottom: list.getBoundingClientRect().bottom - window.innerHeight,
+        }
+      })
+      expect(fit.page, 'the page scrolls').toBeLessThanOrEqual(0)
+      expect(fit.list, 'the list does not scroll').toBeGreaterThan(0)
+      expect(fit.bottom, 'the list runs off the screen').toBeLessThanOrEqual(0)
+      await expect(page.getByRole('button', { name: /^Next hand/ })).toBeInViewport({ ratio: 1 })
+    })
+
     test('Progress and Settings', async ({ page }) => {
       await page.route('**/api/stats*', (r) => r.fulfill(json(fixtureJson('stats'))))
       await page.route('**/api/history*', (r) => r.fulfill(json(fixtureJson('history_page'))))

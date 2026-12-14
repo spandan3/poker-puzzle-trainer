@@ -1,4 +1,5 @@
-import { forwardRef } from 'react'
+import { forwardRef, useState } from 'react'
+import type { AnimationEvent } from 'react'
 import type { PlayHandView } from '../../api/types'
 import { awardLines, heroFolded, resultLine, resultLine5 } from '../../lib/play'
 import { Button } from '../ui'
@@ -6,6 +7,10 @@ import styles from './Play.module.css'
 
 export interface HandOverPanelProps {
   hand: PlayHandView
+  /** the hand ended on this page just now: the result line fades up once */
+  fresh?: boolean
+  /** the fade is over (or was cancelled): the page stops asking for it */
+  onEntered?: () => void
   mustRebuy: boolean
   canTopUp: boolean
   /** a request is in flight: Next hand does nothing */
@@ -19,34 +24,84 @@ export interface HandOverPanelProps {
   onTopUp: (on: boolean) => void
 }
 
-/** In place of the action panel when the hand is over: the result, Next hand, Analyse. */
+/**
+ * In place of the action panel when the hand is over: one line of result (with the hands at a
+ * showdown, and who took each pot at 5-max), Next hand, Analyse.
+ */
 export const HandOverPanel = forwardRef<HTMLButtonElement, HandOverPanelProps>(
   function HandOverPanel(
-    { hand, mustRebuy, canTopUp, busy, onNext, onAnalyse, shortcutsOn, topUp, onTopUp },
+    {
+      hand,
+      fresh = false,
+      onEntered,
+      mustRebuy,
+      canTopUp,
+      busy,
+      onNext,
+      onAnalyse,
+      shortcutsOn,
+      topUp,
+      onTopUp,
+    },
     nextRef,
   ) {
+    // the fade-up marker: set once from `fresh`, cleared when its animation ends or is cancelled,
+    // so a hidden page shown again replays nothing (never set under reduced motion: no animation
+    // would end to clear it)
+    const [entering, setEntering] = useState(
+      () => fresh && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches !== true,
+    )
+    const entered = () => {
+      setEntering(false)
+      onEntered?.()
+    }
     const outcome = hand.outcome
     const showdown = outcome?.showdown
     const fiveMax = hand.table.table_size === 5
     return (
       <section className={styles.over} aria-label="Hand over">
-        {outcome && (
-          <p className={styles.result} role="status">
-            {fiveMax ? resultLine5(outcome, heroFolded(hand.table.history)) : resultLine(outcome)}
-          </p>
-        )}
-        {fiveMax && outcome && (
-          <ul className={styles.awards} aria-label="Pots">
-            {awardLines(outcome, hand.table.seats).map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-        )}
-        {showdown && (
-          <p className={styles.hands}>
-            You: {showdown.hero_hand} · Villain: {showdown.villain_hand}
-          </p>
-        )}
+        <div className={styles.overLine}>
+          {outcome && (
+            <p
+              className={styles.result}
+              role="status"
+              data-enter={entering ? '' : undefined}
+              onAnimationEnd={(e: AnimationEvent<HTMLElement>) => {
+                if (e.target === e.currentTarget) entered()
+              }}
+              // React has no prop for animationcancel
+              ref={(node) => {
+                if (!node) return
+                const onCancel = (e: Event) => {
+                  if (e.target === node) entered()
+                }
+                node.addEventListener('animationcancel', onCancel)
+                return () => node.removeEventListener('animationcancel', onCancel)
+              }}
+            >
+              <span className={styles.resultText}>
+                {fiveMax
+                  ? resultLine5(outcome, heroFolded(hand.table.history))
+                  : resultLine(outcome)}
+              </span>
+              {showdown && (
+                <>
+                  {' '}
+                  <span className={styles.resultMeta}>
+                    You: {showdown.hero_hand}, Villain: {showdown.villain_hand}
+                  </span>
+                </>
+              )}
+            </p>
+          )}
+          {fiveMax && outcome && (
+            <ul className={styles.awards} aria-label="Pots">
+              {awardLines(outcome, hand.table.seats).map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          )}
+        </div>
         <div className={styles.actions}>
           <Button
             ref={nextRef}

@@ -15,6 +15,13 @@
   gap: 0.4em;
 }
 
+/* the pot line, and the chips that slide from it to the winners at the end of a hand */
+.potRow {
+  position: relative;
+  display: grid;
+  justify-items: center;
+}
+
 .pot {
   /* a little more air above the pot, so it doesn't crowd the board */
   margin: 0.3em 0 0;
@@ -74,10 +81,79 @@
   }
 }
 
+/* a newly dealt flop turns over left to right */
+.board > :nth-child(2)[data-flip='true'] {
+  animation-delay: 90ms;
+}
+
+.board > :nth-child(3)[data-flip='true'] {
+  animation-delay: 180ms;
+}
+
+/*
+ * The hand is over: the pot's chips slide from the pot line toward each winner's seat and fade
+ * on the way (the felt clips them at its edge). --to-x and --to-y are the way to the seat, per
+ * slot, in the table's em.
+ */
+.slide {
+  --to-x: 0em;
+  --to-y: 11em;
+
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  animation: pot-to-winner var(--dur-med) var(--ease-out) forwards;
+}
+
+.slide[data-to='top'] {
+  --to-y: -10em;
+}
+
+.slide[data-to='top-left'] {
+  --to-x: -15em;
+  --to-y: -8em;
+}
+
+.slide[data-to='top-right'] {
+  --to-x: 15em;
+  --to-y: -8em;
+}
+
+.slide[data-to='bottom-left'] {
+  --to-x: -15em;
+  --to-y: 8em;
+}
+
+.slide[data-to='bottom-right'] {
+  --to-x: 15em;
+  --to-y: 8em;
+}
+
+.slide > svg {
+  width: 2.2em;
+}
+
+@keyframes pot-to-winner {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+
+  to {
+    opacity: 0;
+    transform: translate(var(--to-x), var(--to-y)) scale(0.8);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pot[data-fade],
   .pot[data-bump],
   .pot[data-fade][data-bump] {
     animation: none;
+  }
+
+  .slide {
+    display: none;
   }
 }

@@ -1,7 +1,13 @@
-.wrap {
+/*
+ * A session's hands. The list scrolls inside its panel: on the table screen the panel has only
+ * what the column leaves (see Play.module.css `.top`), on the start screen at most 16rem.
+ */
+.scroll {
   min-width: 0;
+  min-height: 0;
   max-height: 16rem;
   overflow: auto;
+  overscroll-behavior: contain;
 }
 
 .table {
@@ -19,7 +25,12 @@
   white-space: nowrap;
 }
 
+/* the column heads stay in view while the rows scroll under them */
 .table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--hands-head-bg, var(--color-panel));
   color: var(--color-text-muted);
   font-size: var(--text-label);
   font-weight: var(--weight-semibold);

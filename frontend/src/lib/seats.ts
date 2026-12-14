@@ -107,6 +107,18 @@ const OTHER_SLOTS: Record<number, readonly SeatSlot[]> = {
   5: ['bottom-left', 'top-left', 'top-right', 'bottom-right'],
 }
 
+/** The slot a played table's seat sits in: Hero at the bottom, the others clockwise from Hero. */
+export function slotOfSeat(
+  view: Pick<TableView, 'seats' | 'hero_seat'>,
+  seatIndex: number,
+): SeatSlot | undefined {
+  const n = view.seats.length
+  const slots = OTHER_SLOTS[n]
+  if (!slots) return undefined
+  const i = (((seatIndex - view.hero_seat) % n) + n) % n
+  return i === 0 ? 'bottom' : slots[i - 1]
+}
+
 /**
  * The seats of a played table (2 or 5 seats) from the API's per-seat views, Hero first. The other
  * seats follow clockwise from Hero (increasing seat index). Cards: Hero's own, and the cards of a

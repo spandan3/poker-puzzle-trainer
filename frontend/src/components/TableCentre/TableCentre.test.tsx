@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { TableCentre } from './TableCentre'
 
 describe('TableCentre', () => {
@@ -233,5 +233,98 @@ describe('TableCentre', () => {
     expect(pot).toHaveAttribute('data-bump', 'true')
     fireEvent(pot, new Event('animationcancel'))
     expect(pot).not.toHaveAttribute('data-bump')
+  })
+
+  // The hand ends: its last bets are collected (the pot bumps), then the pot slides to the winner.
+  const ended = (potChips: number, betsChips: number, potTo?: ('bottom' | 'top')[]) => (
+    <TableCentre
+      board={[]}
+      potChips={potChips}
+      betsChips={betsChips}
+      potOdds={null}
+      showPotOdds
+      award={potTo ? { winner: 'hero', potChips } : undefined}
+      potTo={potTo}
+    />
+  )
+  const slides = () => screen.queryAllByTestId('pot-slide')
+  const endOf = (name: string) => {
+    const ev = new Event('animationend', { bubbles: true })
+    Object.defineProperty(ev, 'animationName', { value: `_${name}_x1` })
+    return ev
+  }
+
+  it('at the end of a hand the pot bumps first, and slides to the winner once the bump is over', () => {
+    const { rerender } = render(ended(7, 7))
+    rerender(ended(7, 0, ['bottom']))
+    const pot = screen.getByTestId('pot-label')
+    expect(pot).toHaveAttribute('data-bump', 'true')
+    // the slide waits for the bump
+    expect(slides()).toHaveLength(0)
+    // the fade ending is not the bump ending
+    fireEvent(pot, endOf('fade-update'))
+    expect(slides()).toHaveLength(0)
+    fireEvent(pot, endOf('pot-bump'))
+    expect(pot).not.toHaveAttribute('data-bump')
+    expect(slides()).toHaveLength(1)
+    expect(slides()[0]).toHaveAttribute('data-to', 'bottom')
+    // the slide runs once: its marker clears when it ends, and a re-render sets nothing
+    fireEvent.animationEnd(slides()[0]!)
+    expect(slides()).toHaveLength(0)
+    rerender(ended(7, 0, ['bottom']))
+    expect(slides()).toHaveLength(0)
+  })
+
+  it('a cancelled bump still lets the pot slide; a cancelled slide clears', () => {
+    const { rerender } = render(ended(7, 7))
+    rerender(ended(7, 0, ['top']))
+    act(() => {
+      screen.getByTestId('pot-label').dispatchEvent(new Event('animationcancel'))
+    })
+    expect(slides()).toHaveLength(1)
+    act(() => {
+      slides()[0]!.dispatchEvent(new Event('animationcancel'))
+    })
+    expect(slides()).toHaveLength(0)
+  })
+
+  it('with no bets to collect the pot slides at once, to every winner', () => {
+    const { rerender } = render(ended(10, 0))
+    rerender(ended(10, 0, ['bottom', 'top']))
+    expect(screen.getByTestId('pot-label')).not.toHaveAttribute('data-bump')
+    expect(slides().map((g) => g.getAttribute('data-to'))).toEqual(['bottom', 'top'])
+  })
+
+  it('a hand already over when drawn (a reload) slides nothing', () => {
+    render(ended(10, 0, ['top']))
+    expect(slides()).toHaveLength(0)
+  })
+
+  it('nothing slides under reduced motion', () => {
+    const media = vi
+      .spyOn(window, 'matchMedia')
+      .mockImplementation(
+        (query: string) => ({ matches: query.includes('reduce'), media: query }) as MediaQueryList,
+      )
+    try {
+      const { rerender } = render(ended(10, 0))
+      rerender(ended(10, 0, ['top']))
+      expect(slides()).toHaveLength(0)
+    } finally {
+      media.mockRestore()
+    }
+  })
+
+  it('with flipNew, board cards dealt after the first draw flip in; the first ones deal', () => {
+    const board = (cards: string[]) => (
+      <TableCentre board={cards} potChips={10} potOdds={null} showPotOdds dealFrom={0} flipNew />
+    )
+    const { container, rerender } = render(board(['9d', 'Jd', '2c']))
+    const up = () => [...container.querySelectorAll('[data-face="up"]')]
+    for (const card of up()) expect(card).toHaveAttribute('data-dealing', 'true')
+    rerender(board(['9d', 'Jd', '2c', '5h']))
+    const turn = up()[3]!
+    expect(turn).toHaveAttribute('data-flip', 'true')
+    expect(turn).not.toHaveAttribute('data-dealing')
   })
 })

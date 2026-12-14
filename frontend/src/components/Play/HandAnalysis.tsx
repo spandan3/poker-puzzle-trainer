@@ -54,15 +54,25 @@ type GradedReview = DecisionReview & { status: 'graded' }
 
 const isGraded = (d: DecisionReview): d is GradedReview => d.status === 'graded' && d.grade !== null
 
-/** "Decision 2 · Flop": the heading of a step's details. */
+/** "Decision 2, Flop": the heading of a step's details. */
 function stepHeading(review: DecisionReview): string {
-  const street = review.view ? ` · ${STREET_LABELS[review.view.street]}` : ''
+  const street = review.view ? `, ${STREET_LABELS[review.view.street]}` : ''
   return `Decision ${review.index + 1}${street}`
 }
 
+/** "Flop: Check": a step in the list and the worst decision's name. */
 function stepTitle(review: DecisionReview): string {
   const street = review.view ? STREET_LABELS[review.view.street] : `Decision ${review.index + 1}`
-  return review.chosen_label ? `${street} · ${reviewChosenLabel(review.chosen_label)}` : street
+  return review.chosen_label ? `${street}: ${reviewChosenLabel(review.chosen_label)}` : street
+}
+
+/** "Check on the river", "Raise 2.5x pre-flop": the worst decision in the summary. */
+function worstName(review: DecisionReview): string {
+  if (!review.chosen_label) return stepTitle(review)
+  const label = reviewChosenLabel(review.chosen_label)
+  if (!review.view) return label
+  const street = review.view.street
+  return street === 'preflop' ? `${label} pre-flop` : `${label} on the ${street}`
 }
 
 /**
@@ -191,15 +201,12 @@ function Summary({
         </p>
         <p className={styles.muted}>
           {summary?.worst_index != null && reviews[summary.worst_index]
-            ? `Worst decision: ${stepTitle(reviews[summary.worst_index]!)}`
+            ? `Worst decision: ${worstName(reviews[summary.worst_index]!)}`
             : reviews.some(isGraded)
               ? 'No decision lost EV.'
               : 'No decision could be graded.'}
         </p>
-        <p className={styles.muted}>
-          {/* a fold ends the hand: Hero's last decision */}
-          {analysis.judged_on_range_note}
-        </p>
+        <p className={styles.muted}>{analysis.judged_on_range_note}</p>
       </section>
 
       <ol className={styles.steps} aria-label="Decisions">
@@ -223,7 +230,9 @@ function Summary({
                     <span className={styles.loss}>{formatEvBb(r.grade!.ev_loss_bb)} lost</span>
                   </>
                 ) : (
-                  <span className={styles.loss}>Not graded: {r.reason}</span>
+                  <span className={styles.loss}>
+                    <span className={styles.notGraded}>Not graded:</span> {r.reason}
+                  </span>
                 )}
                 {i === summary?.worst_index && <span className={styles.worst}>Most EV lost</span>}
               </button>

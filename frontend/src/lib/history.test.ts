@@ -261,3 +261,19 @@ describe('5-max action log', () => {
     expect(sections[0]!.toActName).toBe(log.next?.name)
   })
 })
+
+describe('groupHistory after an all-in run-out', () => {
+  it('marks the streets dealt with no betting left as run out', () => {
+    // all-in and called pre-flop: the flop, turn and river are dealt with no action
+    const table = play5SessionFixture('side_pot').hand!.table
+    const sections = groupHistory(table, undefined, null)
+    expect(sections.map((s) => s.street)).toEqual(['preflop', 'flop', 'turn', 'river'])
+    expect(sections.map((s) => s.ranOut === true)).toEqual([false, true, true, true])
+  })
+
+  it('an empty street someone still has to act on is not run out', () => {
+    const sections = groupHistory(puzzleFixture('flop_unopened'))
+    expect(sections.at(-1)!.entries).toEqual([])
+    expect(sections.at(-1)!.ranOut).toBeFalsy()
+  })
+})

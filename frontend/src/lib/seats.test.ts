@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { play5SessionFixture, playSessionFixture, puzzleFixture } from '../test/fixture'
-import { seatsFromPlayTable, seatsFromView } from './seats'
+import { seatsFromPlayTable, seatsFromView, slotOfSeat } from './seats'
 
 describe('seatsFromView', () => {
   it('puts Hero at the bottom and Villain at the top', () => {
@@ -213,5 +213,22 @@ describe('seatsFromPlayTable', () => {
       'bottom-right',
     ])
     expect(seats[0]!.isHero).toBe(true)
+  })
+})
+
+describe('slotOfSeat', () => {
+  it('gives each seat the slot seatsFromPlayTable draws it in', () => {
+    for (const session of [
+      play5SessionFixture('side_pot'),
+      play5SessionFixture('hero_to_act'),
+      playSessionFixture('hand_over_fold'),
+    ]) {
+      const table = session.hand!.table
+      const drawn = seatsFromPlayTable(table, { showProfile: false })
+      for (const seat of table.seats) {
+        const slot = slotOfSeat(table, seat.seat)
+        expect(drawn.find((d) => d.slot === slot)!.name).toBe(seat.name)
+      }
+    }
   })
 })
