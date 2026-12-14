@@ -25,15 +25,18 @@ function partial(stored: number[], handId = 1): HandAnalysis {
 type Fake = { [K in keyof AnalysisApi]: Mock<AnalysisApi[K]> }
 
 function fakeApi(stored: number[], overrides: Partial<Fake> = {}): Fake {
+  // each fake writes to the array of its own test: a request still in flight when its test ends
+  // must not leak a post into the next test's list
+  const mine = posted
   return {
     getPlayAnalysis: vi.fn<AnalysisApi['getPlayAnalysis']>(async (id) => {
       // once every decision has been posted the server has the summary
-      return posted.length + stored.length === FULL.decisions.length
+      return mine.length + stored.length === FULL.decisions.length
         ? { ...FULL, hand_id: id }
-        : partial([...stored, ...posted], id)
+        : partial([...stored, ...mine], id)
     }),
     postPlayDecision: vi.fn<AnalysisApi['postPlayDecision']>(async (_id, n) => {
-      posted.push(n)
+      mine.push(n)
       return FULL.decisions[n] as DecisionReview
     }),
     ...overrides,
@@ -73,6 +76,7 @@ describe('useHandAnalysis', () => {
 
   it('posts one decision at a time', async () => {
     posted = []
+    const mine = posted
     let open = 0
     let most = 0
     const api = fakeApi([], {
@@ -81,25 +85,25 @@ describe('useHandAnalysis', () => {
         most = Math.max(most, open)
         await new Promise((r) => setTimeout(r, 1))
         open -= 1
-        posted.push(n)
+        mine.push(n)
         return FULL.decisions[n] as DecisionReview
       }),
     })
     renderHook(() => useHandAnalysis(1, api))
-    await act(async () => {
-      await new Promise((r) => setTimeout(r, 30))
-    })
+    // wait for the chain rather than a fixed delay (a loaded machine runs 1 ms timers slowly)
+    await waitFor(() => expect(mine).toHaveLength(4))
     expect(most).toBe(1)
     expect(api.postPlayDecision).toHaveBeenCalledTimes(4)
   })
 
   it('a failed post stops with an error, and retry continues from that decision', async () => {
     posted = []
+    const mine = posted
     let fail = true
     const api = fakeApi([0], {
       postPlayDecision: vi.fn(async (_id: number, n: number) => {
         if (n === 2 && fail) throw new ApiError(500, 'solver died')
-        posted.push(n)
+        mine.push(n)
         return FULL.decisions[n] as DecisionReview
       }),
     })
