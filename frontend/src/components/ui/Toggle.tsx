@@ -23,9 +23,6 @@ export function Toggle({ label, on, onChange, description }: ToggleProps) {
       className={styles.toggle}
       onClick={() => onChange(!on)}
     >
-      <span className={styles.track} aria-hidden="true">
-        <span className={styles.thumb} />
-      </span>
       <span className={styles.toggleText}>
         <span id={labelId}>{label}</span>
         {description && (
@@ -33,6 +30,9 @@ export function Toggle({ label, on, onChange, description }: ToggleProps) {
             {description}
           </span>
         )}
+      </span>
+      <span className={styles.track} aria-hidden="true">
+        <span className={styles.thumb} />
       </span>
     </button>
   )

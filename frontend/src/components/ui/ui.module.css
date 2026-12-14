@@ -222,9 +222,11 @@
 
 /* Toggle */
 .toggle {
-  display: inline-flex;
+  display: flex;
   align-items: flex-start;
-  gap: var(--space-2);
+  justify-content: space-between;
+  gap: var(--space-4);
+  width: 100%;
   min-height: var(--control-h-sm);
   padding: var(--space-1);
   background: none;
@@ -260,8 +262,8 @@
 }
 
 .toggle[aria-checked='true'] .track {
-  background: var(--color-accent-strong);
-  border-color: var(--color-accent-strong);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
 }
 
 .toggle[aria-checked='true'] .thumb {
@@ -273,6 +275,7 @@
   display: flex;
   flex-direction: column;
   padding-top: 0.125rem;
+  text-align: left;
 }
 
 .toggleDesc {
@@ -289,6 +292,10 @@
   border: 1px solid var(--color-panel-border);
   border-radius: var(--radius-lg);
   color: var(--color-text);
+}
+
+.dialog[data-enter] {
+  animation: dialogIn var(--dur-short) var(--ease-out);
 }
 
 .dialog::backdrop {
@@ -410,6 +417,13 @@
 
 .disclosureBody[data-fade] {
   animation: fadeIn var(--dur-short) var(--ease-out);
+}
+
+@keyframes dialogIn {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
 }
 
 @keyframes fadeIn {

@@ -54,6 +54,23 @@ describe('SettingsPage', () => {
     expect(props.onSetting).toHaveBeenLastCalledWith({ profile: 'lag' })
   })
 
+  it('is one column of grouped rows, with no Panel per group and one help line', () => {
+    const { container } = setup()
+    const page = container.querySelector('[data-testid="settings-page"]') as HTMLElement
+    expect(page.querySelector('[data-flush], section > header')).toBeNull()
+    for (const name of ['Table', 'Keyboard', 'Daily goal', 'Explanations']) {
+      const group = screen.getByRole('region', { name })
+      expect(group.parentElement).toBe(page)
+    }
+    const described = [...page.querySelectorAll('[aria-describedby]')].filter((el) =>
+      el.matches('[role="switch"]'),
+    )
+    expect(described).toHaveLength(1)
+    expect(
+      screen.getByRole('switch', { name: /Show Villain's range/ }),
+    ).toHaveAccessibleDescription('Grading is the same either way.')
+  })
+
   it('the range toggle starts off and shows its helper text', () => {
     setup()
     expect(screen.getByRole('switch', { name: /Show Villain's range/ })).not.toBeChecked()

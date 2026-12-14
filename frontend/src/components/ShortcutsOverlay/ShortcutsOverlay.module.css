@@ -1,3 +1,4 @@
+/* Hallmark · stamp: see styles/global.css (theme: custom, redesign: full) */
 .backdrop {
   position: fixed;
   inset: 0;
@@ -6,7 +7,7 @@
   place-items: center;
   padding: var(--space-5);
   background: var(--color-backdrop);
-  animation: fade var(--duration-base) var(--ease-out);
+  animation: fade var(--dur-short) var(--ease-out);
 }
 
 .dialog {
@@ -17,8 +18,7 @@
   border: 1px solid var(--answer-border);
   border-radius: var(--radius-lg);
   background: var(--answer-bg);
-  box-shadow: var(--shadow-raised);
-  animation: rise var(--duration-base) var(--ease-out);
+  animation: rise var(--dur-short) var(--ease-out);
 }
 
 .header {
@@ -32,6 +32,7 @@
 .title {
   margin: 0;
   font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
 }
 
 .groups {
@@ -121,6 +122,18 @@
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.98);
+    transform: scale(0.98);
+  }
+}
+
+.dialog:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop,
+  .dialog {
+    animation: none;
   }
 }
