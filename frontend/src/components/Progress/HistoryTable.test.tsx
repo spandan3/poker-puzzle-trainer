@@ -304,7 +304,7 @@ describe('HistoryTable', () => {
       .mockResolvedValue(historyFixture())
     const { user } = setup(getHistory)
     expect(screen.getByRole('status')).toHaveTextContent('Loading')
-    expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't load your history")
+    expect(await screen.findByRole('alert')).toHaveTextContent('Couldn’t load your history')
     await user.click(screen.getByRole('button', { name: 'Retry' }))
     expect(await screen.findByRole('table')).toBeVisible()
     expect(screen.queryByRole('alert')).toBeNull()

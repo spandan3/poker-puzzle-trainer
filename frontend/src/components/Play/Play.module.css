@@ -293,10 +293,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .result[data-enter] {
-    animation: none;
-  }
-
   .modeButton {
     transition: none;
   }

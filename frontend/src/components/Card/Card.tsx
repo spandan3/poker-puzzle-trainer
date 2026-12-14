@@ -49,15 +49,13 @@ export function Card({
     setDealing(false)
     setFlipping(false)
   }
-  // under reduced motion no animation runs, so no `animationend` would clear a marker: set none
-  const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true
   const common = {
     className: [styles.card, className].filter(Boolean).join(' '),
     'data-size': size,
-    'data-dealing': dealing && !still ? 'true' : undefined,
-    'data-flip': flipping && flip && !faceDown && card !== null && !still ? 'true' : undefined,
+    'data-dealing': dealing ? 'true' : undefined,
+    'data-flip': flipping && flip && !faceDown && card !== null ? 'true' : undefined,
     style:
-      dealing && !still && dealDelayMs !== undefined
+      dealing && dealDelayMs !== undefined
         ? ({ animationDelay: `${dealDelayMs}ms` } as CSSProperties)
         : undefined,
     onAnimationEnd,

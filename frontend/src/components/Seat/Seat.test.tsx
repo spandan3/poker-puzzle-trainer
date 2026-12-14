@@ -134,13 +134,15 @@ describe('Seat', () => {
   it('the stack fades once when it changes, then the marker clears', () => {
     const { rerender } = render(<Seat seat={villain} />)
     const stack = () => screen.getByText('97.5 bb').closest('span[class]') as HTMLElement
-    expect(stack()).toHaveAttribute('data-fade')
-    fireEvent.animationEnd(stack())
+    // on first mount (a stored result) nothing fades
     expect(stack()).not.toHaveAttribute('data-fade')
     rerender(<Seat seat={villain} />)
     expect(stack()).not.toHaveAttribute('data-fade')
     rerender(<Seat seat={{ ...villain, stackChips: 185 }} />)
-    expect(screen.getByText('92.5 bb').closest('span[class]')).toHaveAttribute('data-fade')
+    const changed = () => screen.getByText('92.5 bb').closest('span[class]') as HTMLElement
+    expect(changed()).toHaveAttribute('data-fade')
+    fireEvent.animationEnd(changed())
+    expect(changed()).not.toHaveAttribute('data-fade')
   })
 
   it('a bet that is taken away slides out once, then is gone', () => {

@@ -239,14 +239,14 @@ def test_probe_model_missing(fake):
     status, detail = ollama.probe(fake.url, "llama3.2:3b")
     assert status == "unavailable"
     assert detail == (
-        'Ollama is running but the model llama3.2:3b isn\'t pulled: run "ollama pull llama3.2:3b".'
+        'Ollama is running but the model llama3.2:3b isn’t pulled: run "ollama pull llama3.2:3b".'
     )
     assert ollama.probe(fake.url, "llama3.2")[0] == "unavailable"  # ":latest" isn't ":3b"
 
 
 def test_probe_server_down():
     url = _closed_port_url()
-    assert ollama.probe(url, "llama3.2:3b") == ("unavailable", f"Ollama isn't answering at {url}.")
+    assert ollama.probe(url, "llama3.2:3b") == ("unavailable", f"Ollama isn’t answering at {url}.")
 
 
 def test_probe_not_ollama(fake):
@@ -261,7 +261,7 @@ def test_probe_not_ollama(fake):
 def test_probe_slow_server(fake):
     fake.routes[("GET", "/api/tags")] = lambda _b: (200, b'{"models": []}', 1.0)
     status, detail = ollama.probe(fake.url, "m", timeout=0.2)
-    assert status == "unavailable" and detail == f"Ollama isn't answering at {fake.url}."
+    assert status == "unavailable" and detail == f"Ollama isn’t answering at {fake.url}."
 
 
 # ---------------------------------------------------------------------------
@@ -379,5 +379,5 @@ def test_probe_version_timeout_skips_tags(fake):
     fake.tags("m")
     fake.routes[("GET", "/api/version")] = lambda _b: (200, b'{"version": "0.6.0"}', 1.0)
     status, detail = ollama.probe(fake.url, "m", timeout=0.2)
-    assert (status, detail) == ("unavailable", f"Ollama isn't answering at {fake.url}.")
+    assert (status, detail) == ("unavailable", f"Ollama isn’t answering at {fake.url}.")
     assert [r[1] for r in fake.requests] == ["/api/version"]

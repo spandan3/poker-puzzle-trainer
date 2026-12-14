@@ -127,10 +127,3 @@
     rotate: none;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .card[data-dealing='true'],
-  .card[data-flip='true'] {
-    animation: none;
-  }
-}

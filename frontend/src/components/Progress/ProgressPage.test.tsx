@@ -256,7 +256,7 @@ describe('ProgressPage', () => {
     zoneIs('Mars/Olympus')
     setup(fakeApi({ getStats }))
     expect(await screen.findByTestId('utc-note')).toHaveTextContent(
-      "Days are counted in UTC (your time zone isn't known to the server).",
+      'Days are counted in UTC (your time zone isn’t known to the server).',
     )
     expect(getStats.mock.calls).toEqual([['Mars/Olympus'], ['UTC']])
   })

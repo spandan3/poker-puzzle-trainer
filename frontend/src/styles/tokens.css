@@ -14,7 +14,6 @@
   --color-bg-sunken: var(--color-bar);
   --color-panel-border: var(--color-line);
   /* no glow behind the page: kept only so the name still resolves */
-  --color-bg-glow: rgb(0 0 0 / 0%);
 
   /* table: oxblood felt (a radial: light centre, dark edge) */
   --color-felt: #561a1b;
@@ -27,9 +26,7 @@
   /* table: rail (dark wood, no bright trim) */
   --color-rail: #2e211b;
   --color-rail-light: #4a362a;
-  --color-rail-dark: #1c130f;
   --color-rail-highlight: rgb(241 233 220 / 6%);
-  --color-rail-trim: rgb(241 233 220 / 0%);
 
   /* text */
   --color-text: #f1e9dc;
@@ -49,7 +46,6 @@
   --color-brass: #d4a85a;
   --color-accent: var(--color-brass);
   --color-accent-strong: #e3bd78;
-  --color-accent-soft: rgb(212 168 90 / 16%);
   --color-focus: var(--color-brass);
   --color-villain: #e0a08f;
   --color-error: #e87a68;
@@ -78,10 +74,7 @@
 
   /* seats */
   --color-seat-bg: var(--color-plate);
-  --color-seat-bg-top: #2f2a25;
-  --color-seat-border: var(--color-line);
   --color-seat-hero-border: var(--color-brass);
-  --color-seat-hero-glow: rgb(0 0 0 / 0%);
   --color-badge-bg: rgb(241 233 220 / 8%);
   --color-badge-border: rgb(241 233 220 / 14%);
   --color-badge-text: #cfc4b2;
@@ -160,7 +153,6 @@
   --shadow-card: 0 2px 6px rgb(0 0 0 / 45%);
   --shadow-card-drop: 0 0.12em 0.3em rgb(0 0 0 / 45%);
   --shadow-panel: 0 6px 24px rgb(0 0 0 / 35%);
-  --shadow-raised: 0 10px 30px rgb(0 0 0 / 50%);
   --shadow-table: 0 2.2em 4em rgb(0 0 0 / 55%), 0 0.4em 1em rgb(0 0 0 / 45%);
   --shadow-seat: 0 0.45em 1.2em rgb(0 0 0 / 50%), 0 0.1em 0.25em rgb(0 0 0 / 40%);
   --shadow-dealer: 0 0.12em 0.3em rgb(0 0 0 / 55%);
@@ -178,12 +170,7 @@
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-spring: cubic-bezier(0.3, 1.35, 0.5, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --duration-fast: var(--dur-micro);
-  --duration-base: var(--dur-short);
-  --duration-slow: var(--dur-med);
   --duration-deal: 120ms;
-  --duration-deal-in: var(--dur-med);
-  --duration-flip: var(--dur-med);
 
   /* z-index */
   --z-table: 1;

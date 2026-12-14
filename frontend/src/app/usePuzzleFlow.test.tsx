@@ -797,7 +797,7 @@ describe('opening stored puzzles and results', () => {
     await waitFor(() => expect(result.current.state.kind).toBe('error'))
     const error = result.current.state
     if (error.kind !== 'error') throw new Error('not an error')
-    expect(error.message).toContain("isn't stored")
+    expect(error.message).toContain('isn’t stored')
     expect(error.previous?.view.id).toBe(100)
     act(() => error.retry())
     expect((await answering(result)).view.id).toBe(9)

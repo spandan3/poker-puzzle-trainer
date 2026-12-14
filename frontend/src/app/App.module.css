@@ -30,7 +30,7 @@
 }
 
 .play {
-  transition: opacity var(--duration-base) var(--ease-out);
+  transition: opacity var(--dur-short) var(--ease-out);
 }
 
 .play[data-pending] {
@@ -38,7 +38,7 @@
 }
 
 .details {
-  transition: opacity var(--duration-base) var(--ease-out);
+  transition: opacity var(--dur-short) var(--ease-out);
 }
 
 .details[data-pending] {
@@ -90,7 +90,7 @@
   box-shadow: var(--shadow-panel);
   font-size: var(--text-sm);
   pointer-events: auto;
-  animation: banner-in var(--duration-base) var(--ease-out);
+  animation: banner-in var(--dur-short) var(--ease-out);
 }
 
 .banner[data-tone='danger'] {
@@ -124,12 +124,5 @@
   to {
     opacity: 1;
     transform: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .banner,
-  .progress[data-entering] {
-    animation: none;
   }
 }

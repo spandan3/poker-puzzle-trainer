@@ -254,7 +254,7 @@ def probe(url: str, model: str, timeout: float = PROBE_TIMEOUT) -> tuple[ProbeSt
         # a reset or a bad reply (LlmError) or an HTTP error means something answered, so the
         # model check goes on; only silence ends the probe
         if not (isinstance(e, LlmError) or isinstance(e.__cause__, HTTPError)):
-            return "unavailable", f"Ollama isn't answering at {url}."
+            return "unavailable", f"Ollama isn’t answering at {url}."
     else:
         raw = data.get("version") if isinstance(data, dict) else None
         version = parse_version(raw) if isinstance(raw, str) else None
@@ -274,11 +274,11 @@ def probe(url: str, model: str, timeout: float = PROBE_TIMEOUT) -> tuple[ProbeSt
                 "unavailable",
                 f"Something answered at {url}, but not like Ollama 0.5 or newer does.",
             )
-        return "unavailable", f"Ollama isn't answering at {url}."
+        return "unavailable", f"Ollama isn’t answering at {url}."
     wanted = {model} if ":" in model else {model, f"{model}:latest"}
     if names & wanted:
         return "ready", None
     return (
         "unavailable",
-        f'Ollama is running but the model {model} isn\'t pulled: run "ollama pull {model}".',
+        f'Ollama is running but the model {model} isn’t pulled: run "ollama pull {model}".',
     )

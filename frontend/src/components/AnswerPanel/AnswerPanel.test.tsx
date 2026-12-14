@@ -1,5 +1,5 @@
 import { StrictMode } from 'react'
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ActionView, AttemptIn, PlayActionChoice, PuzzleView } from '../../api/types'
@@ -203,6 +203,24 @@ describe('AnswerPanel', () => {
     await user.click(screen.getByRole('button', { name: /^value/i }))
     await user.click(submit())
     expect(onSubmit).toHaveBeenCalledWith({ equity_guess: 0.25, option: 1, intent: 'value' })
+  })
+
+  it('the size and intent rows reveal once: the marker clears on animationEnd and is not re-added', async () => {
+    const { user, rerender } = setup()
+    const sizeRow = () => screen.getByRole('group', { name: /size/i }).parentElement as HTMLElement
+    const intent = () => screen.getByRole('group', { name: /intent/i })
+    expect(screen.queryByRole('group', { name: /size/i })).toBeNull()
+    await user.click(action(/^bet/i))
+    expect(sizeRow()).toHaveAttribute('data-reveal')
+    expect(intent()).toHaveAttribute('data-reveal')
+    fireEvent.animationEnd(sizeRow())
+    fireEvent.animationEnd(intent())
+    expect(sizeRow()).not.toHaveAttribute('data-reveal')
+    expect(intent()).not.toHaveAttribute('data-reveal')
+    rerender({ busy: false })
+    rerender({ busy: true })
+    expect(sizeRow()).not.toHaveAttribute('data-reveal')
+    expect(intent()).not.toHaveAttribute('data-reveal')
   })
 
   it('ignores clicks on disabled actions', async () => {

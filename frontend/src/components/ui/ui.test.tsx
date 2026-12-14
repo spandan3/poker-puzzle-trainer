@@ -370,6 +370,31 @@ describe('fade markers', () => {
     expect(body).not.toHaveAttribute('data-fade')
   })
 
+  it('a child animation ending inside a Tabs panel or a Disclosure body keeps the marker', async () => {
+    render(<Harness />)
+    await userEvent.click(screen.getByRole('tab', { name: 'Beta' }))
+    fireEvent.animationEnd(screen.getByText('panel b'))
+    expect(screen.getByRole('tabpanel')).toHaveAttribute('data-fade')
+    fireEvent.animationEnd(screen.getByRole('tabpanel'))
+    expect(screen.getByRole('tabpanel')).not.toHaveAttribute('data-fade')
+  })
+
+  it('a child animation ending inside a Disclosure body keeps the marker', () => {
+    render(
+      <Disclosure summary="More">
+        <span>inner</span>
+      </Disclosure>,
+    )
+    const details = screen.getByText('More').closest('details')!
+    details.open = true
+    fireEvent(details, new Event('toggle'))
+    const body = screen.getByText('inner').parentElement!
+    fireEvent.animationEnd(screen.getByText('inner'))
+    expect(body).toHaveAttribute('data-fade')
+    fireEvent.animationEnd(body)
+    expect(body).not.toHaveAttribute('data-fade')
+  })
+
   it('defaultOpen does not fade, even when the browser fires its initial toggle', () => {
     render(
       <Disclosure summary="More" defaultOpen>

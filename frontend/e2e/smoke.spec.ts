@@ -822,7 +822,7 @@ test('reduced motion: after a Submit no animation marker is left on the result p
     page.evaluate(() =>
       [
         ...document.querySelectorAll(
-          'main:not([hidden]) :is([data-enter], [data-draw], [data-dealing], [data-flip])',
+          'main:not([hidden]) :is([data-enter], [data-draw], [data-dealing], [data-flip], [data-fade], [data-new], [data-bump], [data-entering])',
         ),
       ].map(
         (el) =>

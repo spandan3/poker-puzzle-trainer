@@ -93,7 +93,9 @@ function TabsInner<T extends string>(
           tabIndex={t.id === selected ? 0 : undefined}
           className={styles.tabPanel}
           data-fade={t.id === fading ? '' : undefined}
-          onAnimationEnd={() => setFading((f) => (f === t.id ? null : f))}
+          onAnimationEnd={(e) => {
+            if (e.target === e.currentTarget) setFading((f) => (f === t.id ? null : f))
+          }}
           // a page hidden mid-fade cancels it instead of ending it; React has no prop for that
           ref={(node) => {
             if (!node) return

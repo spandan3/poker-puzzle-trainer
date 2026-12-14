@@ -91,7 +91,7 @@ describe('RangePanel', () => {
   it('shows the headline with both clauses', () => {
     render(<RangePanel decision={betDecision()} />)
     expect(
-      screen.getByText("You're ahead of 47% of this range; your equity is 46%."),
+      screen.getByText('You’re ahead of 47% of this range; your equity is 46%.'),
     ).toBeInTheDocument()
   })
 
