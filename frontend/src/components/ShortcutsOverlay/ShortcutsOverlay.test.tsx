@@ -7,6 +7,14 @@ import { AnswerPanel } from '../AnswerPanel/AnswerPanel'
 import { ShortcutsOverlay } from './ShortcutsOverlay'
 
 describe('ShortcutsOverlay', () => {
+  it('opens with the fade-and-scale class', () => {
+    render(<ShortcutsOverlay open page="puzzles" onClose={() => {}} />)
+    const dialog = screen.getByRole('dialog', { name: 'Keyboard shortcuts' })
+    expect(dialog.className).toMatch(/dialog/)
+    expect(dialog.parentElement?.className).toMatch(/backdrop/)
+    expect(dialog).toHaveAttribute('data-enter')
+  })
+
   it('on Play lists no guess shortcuts, and N is Next hand', () => {
     render(<ShortcutsOverlay open page="play" onClose={() => {}} />)
     const dialog = screen.getByRole('dialog', { name: 'Keyboard shortcuts' })

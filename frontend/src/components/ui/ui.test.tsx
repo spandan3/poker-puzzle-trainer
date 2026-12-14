@@ -149,6 +149,14 @@ describe('ConfirmDialog', () => {
     )
   }
 
+  it('opens with the fade-and-scale class and keeps its focus handling', async () => {
+    render(<Harness />)
+    await userEvent.click(screen.getByRole('button', { name: 'Open' }))
+    const dialog = screen.getByRole('dialog', { hidden: true })
+    expect(dialog).toHaveAttribute('data-enter')
+    expect(screen.getByRole('button', { name: 'Stay' })).toHaveFocus()
+  })
+
   it('focuses the cancel button on open', async () => {
     render(<Harness />)
     await userEvent.click(screen.getByRole('button', { name: 'Open' }))

@@ -72,6 +72,7 @@ export function ShortcutsOverlay({ open, page = 'puzzles', onClose }: ShortcutsO
     >
       <div
         className={styles.dialog}
+        data-enter=""
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}

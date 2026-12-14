@@ -70,6 +70,7 @@ export function ConfirmDialog({
     <dialog
       ref={dialogRef}
       className={styles.dialog}
+      data-enter=""
       aria-labelledby={titleId}
       aria-describedby={bodyId}
       onCancel={(e) => {
