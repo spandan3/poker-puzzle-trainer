@@ -1,8 +1,7 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { StrictMode, useState } from 'react'
+import { StrictMode, createRef, useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { createRef } from 'react'
 import { Badge, Button, ConfirmDialog, Disclosure, Panel, Select, Tabs, Toggle } from '.'
 import type { TabsHandle } from '.'
 
@@ -328,5 +327,56 @@ describe('Disclosure', () => {
     )
     expect(screen.getByText('More').closest('details')!.open).toBe(true)
     expect(screen.getByText('body')).toBeVisible()
+  })
+})
+
+describe('fade markers', () => {
+  const cancel = () => new Event('animationcancel', { bubbles: true })
+
+  it('a Tabs panel has no marker on mount, gets one on a change, and loses it on end or cancel', async () => {
+    render(<Harness />)
+    expect(screen.getByRole('tabpanel')).not.toHaveAttribute('data-fade')
+    await userEvent.click(screen.getByRole('tab', { name: 'Beta' }))
+    expect(screen.getByRole('tabpanel')).toHaveAttribute('data-fade')
+    fireEvent.animationEnd(screen.getByRole('tabpanel'))
+    expect(screen.getByRole('tabpanel')).not.toHaveAttribute('data-fade')
+    await userEvent.click(screen.getByRole('tab', { name: 'Gamma' }))
+    expect(screen.getByRole('tabpanel')).toHaveAttribute('data-fade')
+    fireEvent(screen.getByText('panel c'), cancel())
+    expect(screen.getByRole('tabpanel')).toHaveAttribute('data-fade')
+    fireEvent(screen.getByRole('tabpanel'), cancel())
+    expect(screen.getByRole('tabpanel')).not.toHaveAttribute('data-fade')
+  })
+
+  it('a Disclosure body has no marker on mount, gets one when opened, and loses it on end or cancel', () => {
+    render(<Disclosure summary="More">body</Disclosure>)
+    const details = screen.getByText('More').closest('details')!
+    const body = screen.getByText('body')
+    expect(body).not.toHaveAttribute('data-fade')
+    const toggle = (open: boolean) => {
+      details.open = open
+      fireEvent(details, new Event('toggle'))
+    }
+    toggle(true)
+    expect(body).toHaveAttribute('data-fade')
+    fireEvent.animationEnd(body)
+    expect(body).not.toHaveAttribute('data-fade')
+    toggle(false)
+    toggle(true)
+    expect(body).toHaveAttribute('data-fade')
+    fireEvent(body, cancel())
+    expect(body).not.toHaveAttribute('data-fade')
+  })
+
+  it('defaultOpen does not fade, even when the browser fires its initial toggle', () => {
+    render(
+      <Disclosure summary="More" defaultOpen>
+        body
+      </Disclosure>,
+    )
+    const details = screen.getByText('More').closest('details')!
+    expect(screen.getByText('body')).not.toHaveAttribute('data-fade')
+    fireEvent(details, new Event('toggle'))
+    expect(screen.getByText('body')).not.toHaveAttribute('data-fade')
   })
 })
