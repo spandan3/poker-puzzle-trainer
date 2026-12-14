@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { LineChart } from './LineChart'
 
 const fmt = (y: number) => `${y.toFixed(1)} bb`
@@ -17,6 +17,10 @@ function openData() {
   details.open = true
   fireEvent(details, new Event('toggle'))
 }
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
 
 describe('LineChart', () => {
   it('renders the data table rows only while the disclosure is open', () => {
@@ -80,6 +84,31 @@ describe('LineChart', () => {
     expect(off.container.querySelector('[data-mark="area"]')).not.toHaveClass('areaIn')
     // the area is there either way
     expect(off.container.querySelector('[data-mark="area"]')).not.toBeNull()
+  })
+
+  it('sets no draw or area-in class under reduced motion', () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query.includes('prefers-reduced-motion'),
+    }))
+    const { container } = render(
+      <LineChart
+        title="EV lost"
+        yLabel="bb"
+        format={fmt}
+        drawIn
+        series={[
+          {
+            label: 'A',
+            points: [
+              { x: 1, y: 1 },
+              { x: 2, y: 2 },
+            ],
+          },
+        ]}
+      />,
+    )
+    expect(container.querySelector('[data-series]')).not.toHaveClass('draw')
+    expect(container.querySelector('[data-mark="area"]')).not.toHaveClass('areaIn')
   })
 
   it('clears the draw marker when the area animation ends', () => {
@@ -210,7 +239,7 @@ describe('LineChart', () => {
       const { container } = setup([{ label: 'A', points }])
       hover(container, 560) // the far right: the last point
       const tip = screen.getByTestId('chart-tooltip')
-      expect(tip).toHaveTextContent('Puzzle 3 · rolling average: 4.5 bb')
+      expect(tip).toHaveTextContent('Puzzle 3, rolling average: 4.5 bb')
       expect(tip).toHaveAttribute('aria-hidden', 'true')
       // the value text is the one the last-value label draws
       const lastLabel = container.querySelector('text[class*="last"]')
