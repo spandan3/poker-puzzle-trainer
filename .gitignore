@@ -9,3 +9,4 @@ dist/
 .superpowers/
 playwright-report/
 test-results/
+.hallmark/
