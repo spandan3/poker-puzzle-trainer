@@ -106,6 +106,15 @@ describe('ProgressPage', () => {
     )
   })
 
+  it('still counts the figures up once under StrictMode, whose second render reads the flag as seen', async () => {
+    // the flag is set by the first call, so a double-invoked initialiser sees false, then true
+    vi.mocked(seenThisLoad).mockReturnValueOnce(false).mockReturnValue(true)
+    setup(fakeApi())
+    await screen.findByTestId('progress-totals')
+    expect(within(tile('ev')).getByTestId('figure-shown')).toHaveTextContent(/^0\D/)
+    expect(within(tile('ev')).getByTestId('figure-final')).toHaveTextContent('1.44 bb')
+  })
+
   it('shows the final figures with no count on a later visit', async () => {
     vi.mocked(seenThisLoad).mockReturnValue(true)
     setup(fakeApi())

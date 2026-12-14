@@ -23,6 +23,9 @@ describe('HistoryPanel', () => {
     expect(items).toHaveLength(4)
     expect(fresh()).toHaveLength(1)
     expect(items[3]).toHaveAttribute('data-new', 'true')
+    // a re-render with the same lines, before the animation ends, keeps the one marker
+    rerender(<HistoryPanel view={{ ...four }} resetKey="a" />)
+    expect(fresh()).toHaveLength(1)
     fireEvent.animationEnd(items[3]!)
     expect(fresh()).toHaveLength(0)
     rerender(<HistoryPanel view={{ ...four }} resetKey="a" />)

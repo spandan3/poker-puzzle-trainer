@@ -88,6 +88,7 @@ describe('optionMaths', () => {
     const stored = check.branches.find((b) => /^Villain bets \d+ — Hero/.test(b.label))
     expect(stored).toBeDefined()
     const parsed = m.branches.find((b) => b.label === bbLabel(stored?.label ?? ''))
+    expect(parsed).toBeDefined()
     expect(parsed?.formula).not.toBeNull()
     // labels in bb, "you fold"
     expect(bets[0]?.label).toBe('Villain bets 4.5 bb: you fold')

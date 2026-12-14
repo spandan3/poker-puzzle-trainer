@@ -725,8 +725,23 @@ for (const [width, height] of FIT_SIZES) {
   })
 }
 
+/** attempt_bet as a Blunder with a long chosen-play line ("Raise to 97.5 bb, 12.34 bb behind all-in"). */
+function worseAttemptJson(): string {
+  const r = JSON.parse(fixtureJson('attempt_bet')) as {
+    answer: { custom_to: number | null; action: { kind: string; to: number }; chosen_label: string }
+    grade: { verdict: string; ev_loss_bb: number; ev_loss_chips: number; best_label: string }
+  }
+  r.answer.custom_to = 195
+  r.answer.action = { ...r.answer.action, kind: 'raise', to: 195 }
+  r.grade.verdict = 'blunder'
+  r.grade.ev_loss_bb = 12.34
+  r.grade.ev_loss_chips = 24.68
+  r.grade.best_label = 'all-in'
+  return JSON.stringify(r)
+}
+
 /** Serves attempt_bet's puzzle as the current one and attempt_bet as its result. */
-async function routeBet(page: Page) {
+async function routeBet(page: Page, worse = false) {
   await page.route('**/api/puzzles/current', (route) =>
     route.fulfill({
       status: 200,
@@ -738,7 +753,7 @@ async function routeBet(page: Page) {
     route.fulfill({
       status: 201,
       contentType: 'application/json',
-      body: fixtureJson('attempt_bet'),
+      body: worse ? worseAttemptJson() : fixtureJson('attempt_bet'),
     }),
   )
   await page.route('**/api/puzzles', (route) =>
@@ -752,12 +767,15 @@ async function routeBet(page: Page) {
   )
 }
 
-for (const [width, height] of FIT_SIZES) {
-  test(`layout: the result panel fits ${width}×${height} with the details closed`, async ({
+for (const [width, height, worse] of [
+  ...FIT_SIZES.map((s) => [...s, false] as const),
+  [1024, 768, true] as const,
+]) {
+  test(`layout: the result panel fits ${width}×${height} with the details closed${worse ? ' (a blunder with a long play line)' : ''}`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height })
-    await routeBet(page)
+    await routeBet(page, worse)
     await page.goto('/')
     await wideFont(page)
     await submitAnyAnswer(page)
@@ -780,6 +798,31 @@ for (const [width, height] of FIT_SIZES) {
     expect(next.x + next.width, `${state}: Next right`).toBeLessThanOrEqual(width)
   })
 }
+
+test('reduced motion: after a Submit no animation marker is left on the result panel or the table', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await routeBet(page)
+  await page.goto('/')
+  await submitAnyAnswer(page)
+  const result = page.getByRole('region', { name: 'Result' })
+  await expect(result).toBeVisible()
+  // the whole visible page (the table and the result panel, itself included)
+  const left = () =>
+    page.evaluate(() =>
+      [
+        ...document.querySelectorAll(
+          'main:not([hidden]) :is([data-enter], [data-draw], [data-dealing], [data-flip])',
+        ),
+      ].map(
+        (el) =>
+          el.tagName + JSON.stringify(el.getAttributeNames().filter((n) => n.startsWith('data-'))),
+      ),
+    )
+  await expect.poll(left).toEqual([])
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
+})
 
 test('acting mid-animation: X and Enter during the deal, N during the result, each act at once', async ({
   page,
