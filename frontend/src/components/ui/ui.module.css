@@ -35,7 +35,7 @@
 .button[data-variant='primary'] {
   background: var(--answer-submit-bg);
   color: var(--answer-submit-text);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-semibold);
 }
 
 .button[data-variant='primary']:hover:not([aria-disabled='true'], :disabled) {

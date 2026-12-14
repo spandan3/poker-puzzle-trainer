@@ -40,7 +40,7 @@ h2 + .street {
 .streetName {
   margin: 0;
   font-size: var(--text-sm);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-semibold);
 }
 
 .board {
@@ -148,7 +148,7 @@ h2 + .street {
   border-radius: var(--radius-md);
   color: var(--color-brass);
   font-size: var(--text-sm);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-semibold);
 }
 
 .toActDot {
@@ -178,7 +178,7 @@ h2 + .street {
   order: -1;
   color: var(--color-brass);
   font-size: var(--text-2xs);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-semibold);
 }
 
 @media (prefers-reduced-motion: reduce) {

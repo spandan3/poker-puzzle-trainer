@@ -65,7 +65,7 @@
   align-items: center;
   gap: var(--space-2);
   font-size: var(--text-sm);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-semibold);
   letter-spacing: 0.01em;
 }
 
@@ -235,7 +235,7 @@
   border: 0;
   background: transparent;
   font-size: var(--text-lg);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-semibold);
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
@@ -296,7 +296,7 @@
   background: var(--answer-control-bg);
   color: var(--color-text);
   font-size: var(--text-md);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-semibold);
   cursor: pointer;
   transition:
     background-color var(--dur-short) var(--ease-out),
@@ -402,7 +402,7 @@
 }
 
 .sizeName {
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-semibold);
 }
 
 /* a gap only: the visible text has no middle dot (the accessible name keeps it) */
@@ -445,7 +445,7 @@
   border: 1px solid var(--control-border);
   border-radius: var(--answer-radius);
   background: var(--answer-input-bg);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-semibold);
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
@@ -662,7 +662,7 @@
   background: var(--answer-submit-bg);
   color: var(--answer-submit-text);
   font-size: var(--text-md);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-semibold);
   letter-spacing: 0.01em;
   cursor: pointer;
   transition:

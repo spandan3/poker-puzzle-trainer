@@ -4,6 +4,8 @@
  * axes: dark/serif/brass · posture: a private card room at night · contrast: pass · v2.0.0
  * idea: "a private card room at night" · vibe: "warm charcoal, oxblood baize, bone cards, brass" */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: V, the screens are recomposed in the later M13 tasks */
+/* Hallmark · dropped onClick={() => select(tab)}, onClick={() => select(tab.id)}, onClick={onDetails}, onDetails={() => detailsRef.current?.reveal()}, onDetails={() => {}}, onDetails={onDetails}, onNext={onNext} · the spec moved Details behind Why (onWhy, reveal('why')) and the tab buttons into the shared Tabs primitive; Next is wired straight to the flow */
+/* Hallmark · waive 39b · the Settings toggle is a whole row (role switch: label, description and switch, two lines) · a row target, not a button, so it stands as tall as its text */
 @import './tokens.css';
 @import './tokens.answer.css';
 @import './tokens.results.css';

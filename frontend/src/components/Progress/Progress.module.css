@@ -192,6 +192,12 @@
   font-weight: var(--weight-semibold);
 }
 
+.leakCost {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
 .leakDetail {
   margin: var(--space-1) 0 0;
   color: var(--color-text-muted);
@@ -265,7 +271,7 @@
   background: var(--color-accent);
   border-radius: var(--radius-md);
   color: var(--color-text-on-accent);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-semibold);
   text-decoration: none;
 }
 

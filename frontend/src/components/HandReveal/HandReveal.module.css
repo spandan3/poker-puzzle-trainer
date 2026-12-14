@@ -37,7 +37,7 @@
 
 .profile {
   color: var(--color-profile-text);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-semibold);
 }
 
 .muted {

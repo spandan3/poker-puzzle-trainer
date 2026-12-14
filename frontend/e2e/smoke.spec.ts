@@ -725,14 +725,18 @@ for (const [width, height] of FIT_SIZES) {
   })
 }
 
-/** attempt_bet as a Blunder with a long chosen-play line ("Raise to 97.5 bb, 12.34 bb behind all-in"). */
+/** attempt_bet as a Blunder with a long chosen-play line ("Bet 97.5 bb, 12.34 bb behind All-in"). */
+const WORSE_LINE = 'Bet 97.5 bb, 12.34 bb behind All-in'
+
 function worseAttemptJson(): string {
   const r = JSON.parse(fixtureJson('attempt_bet')) as {
     answer: { custom_to: number | null; action: { kind: string; to: number }; chosen_label: string }
     grade: { verdict: string; ev_loss_bb: number; ev_loss_chips: number; best_label: string }
   }
   r.answer.custom_to = 195
-  r.answer.action = { ...r.answer.action, kind: 'raise', to: 195 }
+  // a bet on the unopened flop, as the puzzle on screen allows
+  r.answer.action = { ...r.answer.action, kind: 'bet', to: 195 }
+  r.answer.chosen_label = 'bet 195'
   r.grade.verdict = 'blunder'
   r.grade.ev_loss_bb = 12.34
   r.grade.ev_loss_chips = 24.68
@@ -784,6 +788,11 @@ for (const [width, height, worse] of [
     await expect(result.locator('[data-gauge]')).toHaveCount(2)
     await expect(result.locator('[data-intent-flag]')).toBeVisible()
     await expect(page.getByRole('tablist', { name: 'Details' })).toHaveCount(0)
+    if (worse) {
+      // the premise: the blunder and its long line are what is on screen
+      await expect(result).toContainText('Blunder')
+      await expect(result).toContainText(WORSE_LINE)
+    }
     await fontsReady(page)
     const fit = await page.evaluate(() => ({
       scrollHeight: document.documentElement.scrollHeight,

@@ -142,3 +142,13 @@ describe('back room rules', () => {
     for (const m of rules) expect(m[2]).not.toMatch(/opacity:\s*0\s*;/)
   })
 })
+
+describe('motion tokens', () => {
+  it('--dur-countup in tokens.css equals COUNT_UP_MS in useCountUp.ts', async () => {
+    const { COUNT_UP_MS } = await import('../lib/useCountUp')
+    const tokens = readFileSync(join(SRC, 'styles/tokens.css'), 'utf8')
+    const m = tokens.match(/--dur-countup:\s*(\d+)ms;/)
+    expect(m).not.toBeNull()
+    expect(Number(m![1])).toBe(COUNT_UP_MS)
+  })
+})
