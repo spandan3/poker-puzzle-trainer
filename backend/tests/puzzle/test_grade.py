@@ -160,7 +160,7 @@ def test_intent_truths_and_flag():
     g = grade(p, Answer(bet, 0.5, intent="value"))
     assert g.intent_truth == "bluff"
     assert g.intent_flag == (
-        "You labelled this a value bet, but only better hands continue, so it's a bluff."
+        "You labelled this a value bet, but only better hands continue, so it’s a bluff."
     )
     p, bet = _intent_puzzle(ahead=None, eq_c=None, equity=0.3)
     g = grade(p, Answer(bet, 0.5, intent="value"))
@@ -180,7 +180,7 @@ def test_semi_bluff_truth_before_river():
     )
     g = grade(p, Answer(bet, 0.5, intent="bluff"))
     assert g.intent_truth == "semi_bluff"
-    assert g.intent_flag is not None and g.intent_flag.endswith(", so it's a semi-bluff.")
+    assert g.intent_flag is not None and g.intent_flag.endswith(", so it’s a semi-bluff.")
     p = _flop_puzzle(
         [_ev("bet", bet, 2.0, fold=0.4, eq_c=0.25, ahead_c=0.2, req=0.25, put=5), _ev("c", chk, 1)]
     )
@@ -316,7 +316,7 @@ def test_preflop_intent_is_value_or_bluff_by_allin_equity():
     # AKo jams: eq vs the calling range 0.505, but only 30% of it is behind now.
     g = grade(puzzle(0.505, 0.3), Answer(jam, 0.5, intent="semi_bluff"))
     assert g.intent_truth == "value"
-    assert g.intent_flag is not None and g.intent_flag.endswith(", so it's a value raise.")
+    assert g.intent_flag is not None and g.intent_flag.endswith(", so it’s a value raise.")
     # Pre-flop is never a semi-bluff, even with real equity.
     assert grade(puzzle(0.40, 0.2), Answer(jam, 0.5)).intent_truth == "bluff"
 
@@ -330,7 +330,7 @@ def test_semi_bluff_flag_text():
     g = grade(p, Answer(bet, 0.5, intent="value"))
     assert g.intent_flag == (
         "You labelled this a value bet, but better hands usually continue, "
-        "though you still have real equity, so it's a semi-bluff."
+        "though you still have real equity, so it’s a semi-bluff."
     )
 
 
@@ -349,7 +349,7 @@ def test_intent_flag_has_no_raw_enum():
     assert g.intent_truth == "bluff"
     assert g.intent_flag is not None
     assert g.intent_flag.startswith("You labelled this a semi-bluff, but ")
-    assert g.intent_flag.endswith(", so it's a bluff.")
+    assert g.intent_flag.endswith(", so it’s a bluff.")
     assert "(" not in g.intent_flag
 
 
@@ -365,9 +365,9 @@ def test_intent_flag_never_continues():
     assert g.intent_truth == "bluff"
     assert g.intent_flag == (
         "You labelled this a value raise, but Villain always folds here, so this raise wins "
-        "the pot uncontested; it's a bluff with fold equity only."
+        "the pot uncontested; it’s a bluff with fold equity only."
     )
-    assert "so it's" not in g.intent_flag and "(" not in g.intent_flag
+    assert "so it’s" not in g.intent_flag and "(" not in g.intent_flag
     # A bet keeps "this bet".
     p, bet = _intent_puzzle(ahead=None, eq_c=None, equity=0.7)
     g = grade(p, Answer(bet, 0.5, intent="bluff"))

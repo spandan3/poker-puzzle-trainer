@@ -73,7 +73,7 @@ export function bb2(x: number): string {
 
 /**
  * A server label with chips in it, shown in bb: "Villain raises to 40 — Hero folds" becomes
- * "Villain raises to 20 bb — you fold". Labels without chips pass through.
+ * "Villain raises to 20 bb: you fold". Labels without chips pass through.
  */
 export function bbLabel(label: string): string {
   return label
@@ -81,4 +81,5 @@ export function bbLabel(label: string): string {
       return `${word} ${formatBb(Number(chips))}`
     })
     .replace(/\bHero (fold|call)s\b/g, 'you $1')
+    .replace(' — ', ': ')
 }

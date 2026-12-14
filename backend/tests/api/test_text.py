@@ -23,4 +23,4 @@ def test_text_covers_all_codes():
     assert "out of position 80% pre-flop" in simplification_text("realisation_position")
     assert CATEGORY_NAMES["strong_draw"] == "Strong draw"
     assert HAND_CLASS_NAMES[HandClass.TWO_PAIR] == "Two pair"
-    assert "whole range" in JUDGED_ON_RANGE
+    assert JUDGED_ON_RANGE == "Graded against Villain’s range."

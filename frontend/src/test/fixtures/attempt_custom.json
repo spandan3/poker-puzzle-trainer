@@ -108,10 +108,10 @@
       {
         "id": "verdict",
         "paragraphs": [
-          "You chose Bet 1 bb (EV 2.22 bb), the top play against Villain's range. Verdict: Best.",
-          "Your equity against Villain's whole range is 24.9%.",
+          "You chose Bet 1 bb (EV 2.22 bb), the top play against Villain\u2019s range. Verdict: Best.",
+          "Your equity against Villain\u2019s range is 24.9%.",
           "Bet 1 bb: Villain folds 39% of the time, more than the 16.7% a bet this size needs to profit on folds alone (1 bb / (5 bb + 1 bb)), so folds alone pay for it, even when every hand that continues beats you. On top of that, you have 23.3% equity against the hands that continue.",
-          "Right now you are ahead of 8.8% of Villain's range. The largest parts of the range are Air (31.9% of it; your equity 28%) and Weak made hand (31.2% of it; your equity 24%)."
+          "Right now you are ahead of 8.8% of Villain\u2019s range. The largest parts of the range are Air (31.9% of it; your equity 28%) and Weak made hand (31.2% of it; your equity 24%)."
         ],
         "title": "The verdict"
       },
@@ -119,7 +119,7 @@
         "id": "villain",
         "paragraphs": [
           "Villain is a LAG player. Loose-aggressive: wide ranges, frequent pressure, more bluffs.",
-          "Villain's range narrowed with each action: Pre-flop: calls; Flop: checks.",
+          "Villain\u2019s range narrowed with each action: Pre-flop: calls; Flop: checks.",
           "The range in the Range tab is the range this puzzle was graded on."
         ],
         "title": "Villain"
@@ -152,7 +152,7 @@
     "range_read_score": "off",
     "verdict": "best"
   },
-  "judged_on_range_note": "Graded against Villain's whole range, not this run-out.",
+  "judged_on_range_note": "Graded against Villain\u2019s range.",
   "options": [
     {
       "ahead_vs_continue": null,

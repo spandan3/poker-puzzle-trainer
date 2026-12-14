@@ -133,8 +133,8 @@ export function heroFolded(result: AttemptResult): boolean {
   return result.answer.action.kind === 'fold'
 }
 
-/** The one note on how a hand was judged: after a fold the sampled run-out doesn't apply. */
-export const FOLD_NOTE = "Graded against Villain's whole range."
+/** The one note on how a hand was judged: after a fold there is no run-out and no showdown. */
+export const FOLD_NOTE = 'Graded against Villain’s range, not the cards he showed.'
 
 /** The API's judged-on-range note, or the fold wording when Hero folded (no run-out was dealt). */
 export function judgedNote(apiNote: string, heroFoldedHand: boolean): string {

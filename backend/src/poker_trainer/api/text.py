@@ -35,7 +35,7 @@ HAND_CLASS_NAMES: Mapping[HandClass, str] = MappingProxyType(
     }
 )
 
-JUDGED_ON_RANGE = "Graded against Villain's whole range, not this run-out."
+JUDGED_ON_RANGE = "Graded against Villain’s range."
 
 
 def simplification_text(code: str) -> str:

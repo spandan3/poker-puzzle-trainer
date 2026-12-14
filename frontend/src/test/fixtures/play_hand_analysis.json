@@ -18,10 +18,10 @@
           {
             "id": "verdict",
             "paragraphs": [
-              "You chose Raise 2.5x (EV \u22120.17 bb). The top play was Fold (EV 0 bb), so your choice gives up 0.17 bb against Villain's range. That is close to the top play, so the verdict is Best.",
-              "Your equity against Villain's whole range is 39.7%.",
-              "Raise 2.5x: Villain folds 16% of the time, less than the 57.1% a raise this size needs to profit on folds alone (2 bb / (1.5 bb + 2 bb)), so folds alone don't pay for it: it relies on your 36.9% equity against the hands that continue.",
-              "Right now you are ahead of 20.3% of Villain's range."
+              "You chose Raise 2.5x (EV \u22120.17 bb). The top play was Fold (EV 0 bb), so your choice gives up 0.17 bb against Villain\u2019s range. That is close to the top play, so the verdict is Best.",
+              "Your equity against Villain\u2019s range is 39.7%.",
+              "Raise 2.5x: Villain folds 16% of the time, less than the 57.1% a raise this size needs to profit on folds alone (2 bb / (1.5 bb + 2 bb)), so folds alone don\u2019t pay for it: it relies on your 36.9% equity against the hands that continue.",
+              "Right now you are ahead of 20.3% of Villain\u2019s range."
             ],
             "title": "The verdict"
           },
@@ -5908,7 +5908,7 @@
       "simplifications": [
         {
           "code": "preflop_size",
-          "text": "Pre-flop, Villain's responses don't depend on Hero's raise size."
+          "text": "Pre-flop, Villain\u2019s responses don\u2019t depend on Hero\u2019s raise size."
         },
         {
           "code": "realisation_position",
@@ -6061,7 +6061,7 @@
       "chosen_label": "check",
       "explanation": {
         "fallback": null,
-        "headline": "Bet 33% was the top play; checking loses 0.83 bb against Villain's range.",
+        "headline": "Bet 33% was the top play; checking loses 0.83 bb against Villain\u2019s range.",
         "model": null,
         "sections": [
           {
@@ -6075,10 +6075,10 @@
           {
             "id": "verdict",
             "paragraphs": [
-              "You chose Check (EV 1.2 bb). The top play was Bet 33% (EV 2.03 bb), so your choice gives up 0.83 bb against Villain's range. Verdict: Mistake.",
-              "Your equity against Villain's whole range is 24.0%.",
+              "You chose Check (EV 1.2 bb). The top play was Bet 33% (EV 2.03 bb), so your choice gives up 0.83 bb against Villain\u2019s range. Verdict: Mistake.",
+              "Your equity against Villain\u2019s range is 24.0%.",
               "Bet 33%: Villain folds 44% of the time, more than the 23.1% a bet this size needs to profit on folds alone (1.5 bb / (5 bb + 1.5 bb)), so folds alone pay for it, even when every hand that continues beats you. On top of that, you have 20.4% equity against the hands that continue.",
-              "Right now you are ahead of 10.7% of Villain's range. The largest parts of the range are Air (38.3% of it; your equity 30%) and Weak made hand (21.6% of it; your equity 21%)."
+              "Right now you are ahead of 10.7% of Villain\u2019s range. The largest parts of the range are Air (38.3% of it; your equity 30%) and Weak made hand (21.6% of it; your equity 21%)."
             ],
             "title": "The verdict"
           },
@@ -6086,7 +6086,7 @@
             "id": "villain",
             "paragraphs": [
               "Villain is a LAG player. Loose-aggressive: wide ranges, frequent pressure, more bluffs.",
-              "Villain's range narrowed with each action: Pre-flop: calls; Flop: checks.",
+              "Villain\u2019s range narrowed with each action: Pre-flop: calls; Flop: checks.",
               "The range in the Range tab is the range this hand was graded on."
             ],
             "title": "Villain"
@@ -18851,7 +18851,7 @@
       "chosen_label": "check",
       "explanation": {
         "fallback": null,
-        "headline": "Bet 33% was the top play; checking loses 0.7 bb against Villain's range.",
+        "headline": "Bet 33% was the top play; checking loses 0.7 bb against Villain\u2019s range.",
         "model": null,
         "sections": [
           {
@@ -18865,10 +18865,10 @@
           {
             "id": "verdict",
             "paragraphs": [
-              "You chose Check (EV 0.85 bb). The top play was Bet 33% (EV 1.55 bb), so your choice gives up 0.7 bb against Villain's range. Verdict: Mistake.",
-              "Your equity against Villain's whole range is 16.9%.",
+              "You chose Check (EV 0.85 bb). The top play was Bet 33% (EV 1.55 bb), so your choice gives up 0.7 bb against Villain\u2019s range. Verdict: Mistake.",
+              "Your equity against Villain\u2019s range is 16.9%.",
               "Bet 33%: Villain folds 40% of the time, more than the 23.1% a bet this size needs to profit on folds alone (1.5 bb / (5 bb + 1.5 bb)), so folds alone pay for it, even when every hand that continues beats you. On top of that, you have 12.6% equity against the hands that continue.",
-              "Right now you are ahead of 11.2% of Villain's range. The largest parts of the range are Air (36.4% of it; your equity 25%) and Medium made hand (17.0% of it; your equity 6%)."
+              "Right now you are ahead of 11.2% of Villain\u2019s range. The largest parts of the range are Air (36.4% of it; your equity 25%) and Medium made hand (17.0% of it; your equity 6%)."
             ],
             "title": "The verdict"
           },
@@ -18876,7 +18876,7 @@
             "id": "villain",
             "paragraphs": [
               "Villain is a LAG player. Loose-aggressive: wide ranges, frequent pressure, more bluffs.",
-              "Villain's range narrowed with each action: Pre-flop: calls; Flop: checks; Turn: checks.",
+              "Villain\u2019s range narrowed with each action: Pre-flop: calls; Flop: checks; Turn: checks.",
               "The range in the Range tab is the range this hand was graded on."
             ],
             "title": "Villain"
@@ -34489,7 +34489,7 @@
       "chosen_label": "check",
       "explanation": {
         "fallback": null,
-        "headline": "Bet 33% was the top play; checking loses 1.47 bb against Villain's range.",
+        "headline": "Bet 33% was the top play; checking loses 1.47 bb against Villain\u2019s range.",
         "model": null,
         "sections": [
           {
@@ -34503,8 +34503,8 @@
           {
             "id": "verdict",
             "paragraphs": [
-              "You chose Check (EV 0.26 bb). The top play was Bet 33% (EV 1.73 bb), so your choice gives up 1.47 bb against Villain's range. Verdict: Blunder.",
-              "Your equity against Villain's whole range is 5.3%.",
+              "You chose Check (EV 0.26 bb). The top play was Bet 33% (EV 1.73 bb), so your choice gives up 1.47 bb against Villain\u2019s range. Verdict: Blunder.",
+              "Your equity against Villain\u2019s range is 5.3%.",
               "Bet 33%: Villain folds 49% of the time, more than the 23.1% a bet this size needs to profit on folds alone (1.5 bb / (5 bb + 1.5 bb)), so folds alone pay for it, even when every hand that continues beats you. On top of that, you have 1.2% equity against the hands that continue.",
               "The largest parts of the range are Air (45.9% of it; your equity 11%) and Medium made hand (24.2% of it; your equity 0%)."
             ],
@@ -34514,7 +34514,7 @@
             "id": "villain",
             "paragraphs": [
               "Villain is a LAG player. Loose-aggressive: wide ranges, frequent pressure, more bluffs.",
-              "Villain's range narrowed with each action: Pre-flop: calls; Flop: checks; Turn: checks; River: checks.",
+              "Villain\u2019s range narrowed with each action: Pre-flop: calls; Flop: checks; Turn: checks; River: checks.",
               "The range in the Range tab is the range this hand was graded on."
             ],
             "title": "Villain"
@@ -52535,7 +52535,7 @@
     }
   ],
   "hand_id": 1,
-  "judged_on_range_note": "Graded against Villain's whole range, not this run-out.",
+  "judged_on_range_note": "Graded against Villain\u2019s range.",
   "model_changed": false,
   "reveal": {
     "board": [

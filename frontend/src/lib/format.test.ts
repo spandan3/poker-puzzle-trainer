@@ -96,10 +96,10 @@ describe('formatEvBb', () => {
 
 describe('bbLabel', () => {
   it('shows chips in bb and Hero as you', () => {
-    expect(bbLabel('Villain raises to 40 — Hero folds')).toBe('Villain raises to 20 bb — you fold')
-    expect(bbLabel('Villain bets 14 — Hero calls')).toBe('Villain bets 7 bb — you call')
-    expect(bbLabel('Villain bets 14 — Hero folds')).toBe('Villain bets 7 bb — you fold')
-    expect(bbLabel('Villain raises to 9 — Hero calls')).toBe('Villain raises to 4.5 bb — you call')
+    expect(bbLabel('Villain raises to 40 — Hero folds')).toBe('Villain raises to 20 bb: you fold')
+    expect(bbLabel('Villain bets 14 — Hero calls')).toBe('Villain bets 7 bb: you call')
+    expect(bbLabel('Villain bets 14 — Hero folds')).toBe('Villain bets 7 bb: you fold')
+    expect(bbLabel('Villain raises to 9 — Hero calls')).toBe('Villain raises to 4.5 bb: you call')
   })
 
   it('leaves labels without chips alone', () => {

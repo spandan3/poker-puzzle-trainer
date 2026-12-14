@@ -84,8 +84,10 @@ describe('optionMaths', () => {
     expect(back?.formula).not.toBeNull()
     expect(bets.length).toBeGreaterThan(0)
     for (const b of bets) expect(b.formula).not.toBeNull()
+    // the stored label keeps its em dash and still parses; only the display uses a colon
+    expect(check.branches.some((b) => b.label.includes(' — '))).toBe(true)
     // labels in bb, "you fold"
-    expect(bets[0]?.label).toBe('Villain bets 4.5 bb — you fold')
+    expect(bets[0]?.label).toBe('Villain bets 4.5 bb: you fold')
     expect(bets[0]?.formula).toContain('max(')
   })
 
@@ -120,7 +122,7 @@ describe('optionMaths', () => {
     expect(m.branches.map((b) => b.label)).toEqual([
       'Villain folds',
       'Villain calls',
-      'Villain raises to 4.5 bb — you call',
+      'Villain raises to 4.5 bb: you call',
     ])
     // re-raise: value only
     expect(m.branches[2]?.formula).toBeNull()

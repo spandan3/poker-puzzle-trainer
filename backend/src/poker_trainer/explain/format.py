@@ -103,4 +103,4 @@ def bb_label(label: str) -> str:
     ``"Pre-flop: opens to 5"`` -> ``"Pre-flop: opens to 2.5 bb"``.
     """
     out = _BB_LABEL.sub(lambda m: f"{m.group(1)} {bb(int(m.group(2)))}", label)
-    return _HERO_VERB.sub(r"you \1", out)
+    return _HERO_VERB.sub(r"you \1", out).replace(" — ", ": ")

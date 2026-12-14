@@ -49,7 +49,7 @@ def headline(f: Facts) -> str:
         return f"{f.chosen_label} was close: within {f.ev_loss} of the top play, {f.best_label}."
     return (
         f"{f.best_label} was the top play; {gerund(f.chosen_label)} loses {f.ev_loss} "
-        "against Villain's range."
+        "against Villain’s range."
     )
 
 
@@ -95,7 +95,7 @@ def _choice(f: Facts) -> str:
             else f"which matched or beat the top listed play ({f.best_label})"
         )
         return (
-            f"You chose {f.chosen_label} (EV {chosen.ev}), {top} against Villain's range. "
+            f"You chose {f.chosen_label} (EV {chosen.ev}), {top} against Villain’s range. "
             f"Verdict: {f.verdict}."
         )
     verdict = (
@@ -105,7 +105,7 @@ def _choice(f: Facts) -> str:
     )
     return (
         f"You chose {f.chosen_label} (EV {chosen.ev}). The top play was {f.best_label} "
-        f"(EV {best.ev}), so your choice gives up {f.ev_loss} against Villain's range. {verdict}"
+        f"(EV {best.ev}), so your choice gives up {f.ev_loss} against Villain’s range. {verdict}"
     )
 
 
@@ -141,7 +141,7 @@ def _pot_odds(f: Facts) -> str:
 
 
 def _equity(f: Facts) -> str:
-    text = f"Your equity against Villain's whole range is {f.equity}."
+    text = f"Your equity against Villain’s range is {f.equity}."
     if f.pot_odds is not None and f.call_amount is not None:
         text += " " + _pot_odds(f)
     if f.check_best and f.best_bet is not None:
@@ -169,11 +169,11 @@ def _fold_equity(o: OptionFact) -> str:
         return text
     if eq is not None:
         return (
-            text + f", so folds alone don't pay for it: it relies on your {eq} equity against "
+            text + f", so folds alone don’t pay for it: it relies on your {eq} equity against "
             "the hands that continue."
         )
     return text + (
-        ", so folds alone don't pay for it: it relies on your equity when Villain continues."
+        ", so folds alone don’t pay for it: it relies on your equity when Villain continues."
     )
 
 
@@ -203,7 +203,7 @@ def _aggression(f: Facts) -> str | None:
 def _range(f: Facts) -> str | None:
     parts = []
     if f.ahead_now is not None:
-        parts.append(f"Right now you are ahead of {f.ahead_now} of Villain's range.")
+        parts.append(f"Right now you are ahead of {f.ahead_now} of Villain’s range.")
     cats = [f"{c.name} ({c.share} of it; your equity {c.equity})" for c in f.categories]
     if len(cats) == 1:
         parts.append(f"The largest part of the range is {cats[0]}.")
@@ -240,7 +240,7 @@ def _grouped_steps(steps: tuple[str, ...]) -> str:
 def villain_paragraphs(f: Facts) -> list[str]:
     out = [f"Villain is a {f.profile_label} player. {f.profile_description}"]
     if f.range_steps:
-        out.append(f"Villain's range narrowed with each action: {_grouped_steps(f.range_steps)}.")
+        out.append(f"Villain’s range narrowed with each action: {_grouped_steps(f.range_steps)}.")
     else:
         out.append("Villain had not acted yet, so the range is every hand Villain can hold.")
     out.append(GRADED_ON_RANGE.format(subject=f.subject))

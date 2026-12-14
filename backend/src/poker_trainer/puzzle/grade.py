@@ -33,7 +33,7 @@ _INTENT_REASON = {
 _NEVER_CONTINUES_REASON = {
     "bluff": (
         "Villain always folds here, so this bet wins the pot uncontested; "
-        "it's a bluff with fold equity only"
+        "it’s a bluff with fold equity only"
     ),
     "value": (
         "Villain always folds here, so this bet wins the pot uncontested, "
@@ -54,7 +54,7 @@ def _intent_flag(chosen: Intent, truth: Intent, kind: ActionKind, never: bool) -
         if kind == ActionKind.RAISE:
             reason = reason.replace("this bet", "this raise")
         return f"You labelled this {said}, but {reason}."
-    return f"You labelled this {said}, but {_INTENT_REASON[truth]}, so it's {intent_text(truth, kind)}."
+    return f"You labelled this {said}, but {_INTENT_REASON[truth]}, so it’s {intent_text(truth, kind)}."
 
 
 @dataclass(frozen=True)
