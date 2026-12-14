@@ -367,6 +367,7 @@ export function App({ api, progressApi = client, playApi }: AppProps = {}) {
                   <TableCentre
                     board={result && !heroFolded(result) ? result.reveal.runout : view.board}
                     potChips={view.pot}
+                    betsChips={view.street_bets.reduce((a, b) => a + b, 0)}
                     potOdds={view.pot_odds}
                     showPotOdds={showPotOdds}
                     dealFrom={runOut ? view.board.length : 0}

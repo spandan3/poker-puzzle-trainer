@@ -39,9 +39,16 @@
   animation: fade-update var(--duration-slow) var(--ease-out);
 }
 
-/* a pot that grew bumps once, with a light spring (the line is a new element, so this runs once) */
-.pot[data-bump] {
-  animation: pot-bump var(--dur-short) var(--ease-spring);
+/*
+ * The street's bets were collected: the pot bumps once, after the bets' slide (--dur-med) has
+ * landed. fade-update stays first in the list, by the same name and values as above, so adding
+ * and removing the bump never starts or restarts it: a browser starts a CSS animation only when
+ * its name is new to the element's animation list, and ends one only when its name leaves it.
+ */
+.pot[data-fade][data-bump] {
+  animation:
+    fade-update var(--duration-slow) var(--ease-out),
+    pot-bump var(--dur-short) var(--ease-spring) var(--dur-med);
 }
 
 @keyframes pot-bump {
@@ -62,7 +69,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .pot[data-fade],
-  .pot[data-bump] {
+  .pot[data-fade][data-bump] {
     animation: none;
   }
 }
