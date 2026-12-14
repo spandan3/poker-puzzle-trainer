@@ -1,7 +1,9 @@
+import { useState } from 'react'
 import type { TrendPoint } from '../../api/types'
 import { LineChart } from '../Charts/LineChart'
 import { Panel } from '../ui'
 import { formatEvBb } from '../../lib/format'
+import { seenThisLoad } from '../../lib/onceFlag'
 import { rollingWindowOf } from '../../lib/stats'
 import styles from './Progress.module.css'
 
@@ -16,6 +18,8 @@ const formatPoints = (points: number) => `${points.toFixed(1)} pts`
 
 /** The EV-lost trend (full width), then equity error and range-read error side by side; all are rolling means over the API's window. */
 export function TrendCharts({ trend, rollingWindow }: TrendChartsProps) {
+  // the lines draw in on the first visit of a page load, decided once at mount
+  const [drawIn] = useState(() => !seenThisLoad('progress-charts'))
   // a payload without the window gets no band and no number, never "rolling undefined"
   const n = rollingWindowOf(rollingWindow)
   const rolling = n === null ? '' : `, rolling ${n} puzzles`
@@ -38,6 +42,7 @@ export function TrendCharts({ trend, rollingWindow }: TrendChartsProps) {
           width={900}
           height={240}
           warmUp={warmUp}
+          drawIn={drawIn}
           series={[
             {
               label: 'EV lost (bb)',
@@ -55,6 +60,7 @@ export function TrendCharts({ trend, rollingWindow }: TrendChartsProps) {
             width={420}
             height={220}
             warmUp={warmUp}
+            drawIn={drawIn}
             series={[
               {
                 label: 'Equity error (pts)',
@@ -71,6 +77,7 @@ export function TrendCharts({ trend, rollingWindow }: TrendChartsProps) {
             width={420}
             height={220}
             warmUp={warmUp}
+            drawIn={drawIn}
             empty="No range reads yet. Answer a puzzle with a range read to start this chart."
             series={[
               {

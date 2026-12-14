@@ -1,9 +1,8 @@
-import type { KeyboardEvent } from 'react'
-import { useId, useRef, useState } from 'react'
+import { useId, useState } from 'react'
 import type { BreakdownRow, StatsView } from '../../api/types'
 import { bb2 } from '../../lib/format'
 import { pct, pts } from '../../lib/stats'
-import { Panel } from '../ui'
+import { Panel, Tabs } from '../ui'
 import styles from './Progress.module.css'
 
 type TabId = 'street' | 'action' | 'profile'
@@ -74,65 +73,23 @@ function BreakdownTable({ rows, first }: { rows: BreakdownRow[]; first: string }
 
 /** Accuracy by street, by action and by Villain profile, as WAI-ARIA tabs (rows in the API's order). */
 export function Breakdowns({ breakdowns }: BreakdownsProps) {
-  const baseId = useId()
+  const titleId = useId()
   const [selected, setSelected] = useState<TabId>('street')
-  const tabRefs = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({})
-
-  const select = (tab: TabId, focus = false) => {
-    setSelected(tab)
-    if (focus) tabRefs.current[tab]?.focus()
-  }
-
-  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    const at = TABS.findIndex((t) => t.id === selected)
-    let next: number
-    if (e.key === 'ArrowRight') next = (at + 1) % TABS.length
-    else if (e.key === 'ArrowLeft') next = (at - 1 + TABS.length) % TABS.length
-    else if (e.key === 'Home') next = 0
-    else if (e.key === 'End') next = TABS.length - 1
-    else return
-    e.preventDefault()
-    select(TABS[next]!.id, true)
-  }
-
   return (
-    <section aria-labelledby={`${baseId}-title`} className={styles.section}>
-      <h3 id={`${baseId}-title`} className={styles.sectionTitle}>
+    <section aria-labelledby={titleId} className={styles.section}>
+      <h3 id={titleId} className={styles.sectionTitle}>
         Breakdown
       </h3>
       <Panel>
-        <div role="tablist" aria-label="Breakdown by" className={styles.tabs} onKeyDown={onKeyDown}>
-          {TABS.map((tab) => (
-            <button
-              key={tab.id}
-              ref={(el) => {
-                tabRefs.current[tab.id] = el
-              }}
-              type="button"
-              role="tab"
-              id={`${baseId}-tab-${tab.id}`}
-              aria-selected={tab.id === selected}
-              aria-controls={`${baseId}-panel-${tab.id}`}
-              tabIndex={tab.id === selected ? 0 : -1}
-              className={styles.tab}
-              onClick={() => select(tab.id)}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-        {TABS.map((tab) => (
-          <div
-            key={tab.id}
-            role="tabpanel"
-            id={`${baseId}-panel-${tab.id}`}
-            aria-labelledby={`${baseId}-tab-${tab.id}`}
-            hidden={tab.id !== selected}
-            tabIndex={tab.id === selected ? 0 : undefined}
-          >
-            {tab.id === selected && <BreakdownTable rows={breakdowns[tab.id]} first={tab.label} />}
-          </div>
-        ))}
+        <Tabs
+          label="Breakdown by"
+          tabs={TABS}
+          selected={selected}
+          onSelect={setSelected}
+          panel={(id) => (
+            <BreakdownTable rows={breakdowns[id]} first={TABS.find((t) => t.id === id)!.label} />
+          )}
+        />
       </Panel>
     </section>
   )

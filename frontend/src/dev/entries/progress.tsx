@@ -30,6 +30,7 @@ const entry: GalleryEntry = {
           yLabel="bb"
           format={(y) => `${y.toFixed(2)} bb`}
           warmUp={50}
+          drawIn
           width={560}
           series={[
             {

@@ -15,6 +15,11 @@ describe('DailyGoal', () => {
     expect(screen.queryByRole('spinbutton')).toBeNull()
   })
 
+  it('has no middle dot in its text', () => {
+    const { container } = render(<DailyGoal days={days} />)
+    expect(container.textContent).not.toContain('\u00b7')
+  })
+
   it('links to Settings; a plain click goes through onNavigate', async () => {
     const onNavigate = vi.fn()
     render(<DailyGoal days={days} onNavigate={onNavigate} />)

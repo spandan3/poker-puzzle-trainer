@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { MouseEvent } from 'react'
+import type { AnimationEvent, MouseEvent } from 'react'
 import { chartScale } from '../../lib/stats'
 import styles from './Charts.module.css'
 import utilities from '../../styles/utilities.module.css'
@@ -34,6 +34,12 @@ export interface LineChartProps {
   warmUp?: number
   /** the pointer tooltip's text (default "Puzzle n · rolling average: value") */
   tooltipLabel?: (x: number, y: number) => string
+  /** draw each line in once (the area fades in after it); the parent owns "once", the chart only plays it */
+  drawIn?: boolean
+}
+
+function reducedMotion(): boolean {
+  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 }
 
 const M = { top: 22, right: 64, bottom: 26, left: 40 }
@@ -50,7 +56,10 @@ export function LineChart({
   empty,
   warmUp,
   tooltipLabel,
+  drawIn = false,
 }: LineChartProps) {
+  // the draw marker is set at mount and cleared when the area's fade ends or is cancelled
+  const [drawing, setDrawing] = useState(drawIn && !reducedMotion())
   // the data table's rows exist only while it is open (a 500-row table would otherwise sit in the DOM)
   const [open, setOpen] = useState(false)
   // the point under the pointer (a pointer aid only: keyboard users have the data table)
@@ -91,6 +100,32 @@ export function LineChart({
     }
     return d
   }
+
+  // the area under each unbroken run of a series, down to the axis
+  const areaOf = (points: LinePoint[]): string => {
+    const base = sy(0).toFixed(1)
+    let d = ''
+    let run: LinePoint[] = []
+    const flush = () => {
+      if (run.length > 1) {
+        const first = run[0]!
+        const last = run[run.length - 1]!
+        d += `M${sx(first.x).toFixed(1)} ${base}`
+        for (const p of run) d += `L${sx(p.x).toFixed(1)} ${sy(p.y!).toFixed(1)}`
+        d += `L${sx(last.x).toFixed(1)} ${base}Z`
+      }
+      run = []
+    }
+    for (const p of points) {
+      if (p.y === null) flush()
+      else run.push(p)
+    }
+    flush()
+    return d
+  }
+  const areas = series.map((s) => areaOf(s.points))
+  // with no area there is nothing to end the sequence, so nothing is marked
+  const play = drawing && areas.some((a) => a !== '')
 
   // one sentence per series for screen readers: where it started, ended and peaked
   const summary = series
@@ -135,6 +170,19 @@ export function LineChart({
     setHover(best)
   }
 
+  const endDraw = (e: AnimationEvent<SVGSVGElement>) => {
+    if ((e.target as Element).getAttribute('data-mark') === 'area') setDrawing(false)
+  }
+  // a chart hidden mid-draw cancels its animation instead of ending it; React has no prop for that
+  const cancelDraw = (node: SVGSVGElement | null) => {
+    if (!node) return
+    const onCancel = (e: Event) => {
+      if ((e.target as Element).getAttribute('data-mark') === 'area') setDrawing(false)
+    }
+    node.addEventListener('animationcancel', onCancel)
+    return () => node.removeEventListener('animationcancel', onCancel)
+  }
+
   return (
     <figure className={styles.figure}>
       {series.length > 1 && (
@@ -156,6 +204,8 @@ export function LineChart({
           data-testid="line-chart"
           onMouseMove={onMove}
           onMouseLeave={() => setHover(null)}
+          onAnimationEnd={endDraw}
+          ref={cancelDraw}
         >
           {warmUpOn && (
             <g data-testid="warm-up">
@@ -197,7 +247,19 @@ export function LineChart({
             const last = [...s.points].reverse().find((p) => p.y !== null)
             return (
               <g key={s.label} className={styles[`s${i % 2}`]}>
-                <path className={styles.line} d={pathOf(s.points)} data-series={s.label} />
+                {areas[i] !== '' && (
+                  <path
+                    className={play ? `${styles.area} ${styles.areaIn}` : styles.area}
+                    d={areas[i]}
+                    data-mark="area"
+                  />
+                )}
+                <path
+                  className={play ? `${styles.line} ${styles.draw}` : styles.line}
+                  d={pathOf(s.points)}
+                  pathLength={1}
+                  data-series={s.label}
+                />
                 {last && last.y !== null && (
                   <>
                     <circle className={styles.dot} cx={sx(last.x)} cy={sy(last.y)} r={3.5} />

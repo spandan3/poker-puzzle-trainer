@@ -7,6 +7,9 @@ import { historyFixture, statsEmptyFixture, statsFixture } from '../../test/fixt
 import { formatEvBb } from '../../lib/format'
 import type { ProgressApi } from './ProgressPage'
 import { ProgressPage } from './ProgressPage'
+import { seenThisLoad } from '../../lib/onceFlag'
+
+vi.mock('../../lib/onceFlag', () => ({ seenThisLoad: vi.fn(() => true) }))
 
 function fakeApi(over: Partial<ProgressApi> = {}) {
   return {
@@ -28,6 +31,8 @@ function setup(api: ProgressApi) {
 
 afterEach(() => {
   vi.restoreAllMocks()
+  vi.mocked(seenThisLoad).mockReset()
+  vi.mocked(seenThisLoad).mockReturnValue(true)
 })
 
 /** A browser whose zone isn't UTC, whatever the machine's own. */
@@ -53,7 +58,7 @@ describe('ProgressPage', () => {
     setup(fakeApi())
     const stats = statsFixture()
     expect(await screen.findByTestId('progress-totals')).toHaveTextContent(
-      `${stats.totals.first_attempts} puzzles answered · ${stats.totals.retries} practice attempts`,
+      `${stats.totals.first_attempts} puzzles answered, ${stats.totals.retries} practice attempts`,
     )
     // 1.4352 -> "1.44 bb", the change against the 50 before (1.8502) is an improvement
     expect(tile('ev')).toHaveTextContent('1.44 bb')
@@ -67,12 +72,67 @@ describe('ProgressPage', () => {
     expect(tile('today')).toHaveTextContent(`${stats.days.current_streak}-day streak`)
   })
 
+  it('shows the figures in a row with no box, labels in sentence case, and no middle dot', async () => {
+    setup(fakeApi())
+    await screen.findByTestId('progress-totals')
+    const ids = ['ev', 'accuracy', 'equity', 'range', 'streak', 'today']
+    for (const id of ids) {
+      expect(tile(id)).not.toHaveClass('tile')
+      expect(tile(id).closest('ul')).toHaveClass('figures')
+    }
+    const labels = ids.map((id) => tile(id).querySelector('[data-label]')!.textContent!)
+    expect(labels).toEqual([
+      'EV lost per decision',
+      'Accuracy',
+      'Equity error',
+      'Range-read error',
+      'Streak',
+      'Today',
+    ])
+    expect(screen.getByTestId('progress-page').textContent).not.toContain('\u00b7')
+  })
+
+  it('counts the figures up on the first visit of a page load, with the final value readable at once', async () => {
+    vi.mocked(seenThisLoad).mockReturnValue(false)
+    setup(fakeApi())
+    await screen.findByTestId('progress-totals')
+    // the eye sees a frame of the count (it starts at zero); the accessible text is final
+    expect(within(tile('ev')).getByTestId('figure-shown')).toHaveTextContent(/^0\D/)
+    expect(within(tile('ev')).getByTestId('figure-shown')).toHaveAttribute('aria-hidden', 'true')
+    expect(within(tile('ev')).getByTestId('figure-final')).toHaveTextContent('1.44 bb')
+    expect(within(tile('accuracy')).getByTestId('figure-final')).toHaveTextContent('88%')
+    expect(within(tile('today')).getByTestId('figure-final')).toHaveTextContent(
+      `${statsFixture().days.today} / ${statsFixture().days.goal}`,
+    )
+  })
+
+  it('shows the final figures with no count on a later visit', async () => {
+    vi.mocked(seenThisLoad).mockReturnValue(true)
+    setup(fakeApi())
+    await screen.findByTestId('progress-totals')
+    expect(within(tile('ev')).getByTestId('figure-shown')).toHaveTextContent('1.44')
+    expect(within(tile('accuracy')).getByTestId('figure-shown')).toHaveTextContent('88')
+  })
+
+  it('draws the lines on the first visit only', async () => {
+    vi.mocked(seenThisLoad).mockReturnValue(false)
+    const first = render(<ProgressPage api={fakeApi()} onReplay={vi.fn()} onResult={vi.fn()} />)
+    await screen.findByTestId('progress-totals')
+    expect(first.container.querySelector('[data-series]')).toHaveClass('draw')
+    first.unmount()
+    vi.mocked(seenThisLoad).mockReturnValue(true)
+    const later = render(<ProgressPage api={fakeApi()} onReplay={vi.fn()} onResult={vi.fn()} />)
+    await screen.findByTestId('progress-totals')
+    expect(later.container.querySelector('[data-series]')).not.toHaveClass('draw')
+    expect(seenThisLoad).toHaveBeenCalledWith('progress-charts')
+  })
+
   it('says "1 puzzle answered" and "1 practice attempt" in the singular', async () => {
     const stats = structuredClone(statsFixture())
     stats.totals = { ...stats.totals, first_attempts: 1, retries: 1 }
     setup(fakeApi({ getStats: async () => stats }))
     expect(await screen.findByTestId('progress-totals')).toHaveTextContent(
-      /^1 puzzle answered · 1 practice attempt$/,
+      /^1 puzzle answered, 1 practice attempt$/,
     )
   })
 

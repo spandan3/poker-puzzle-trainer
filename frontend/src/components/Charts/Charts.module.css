@@ -1,3 +1,4 @@
+/* Hallmark · stamp: see styles/global.css (theme: custom, redesign: full) */
 .figure {
   position: relative;
   margin: 0;
@@ -57,6 +58,51 @@
   stroke: var(--series);
 }
 
+/* the area under the line: a flat tint of the line's colour, no gradient */
+.area {
+  fill: var(--series);
+  fill-opacity: 0.12;
+  stroke: none;
+}
+
+/* first visit of a page load: the line draws itself (pathLength is 1, so the dash is the whole
+   line), then the area fades in behind it. The chart clears the classes when the area ends. */
+.draw {
+  stroke-dasharray: 1 1;
+  animation: line-draw 900ms var(--ease-out) backwards;
+}
+
+.areaIn {
+  animation: area-in var(--dur-med) var(--ease-out) 900ms backwards;
+}
+
+@keyframes line-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes area-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .draw,
+  .areaIn {
+    animation: none;
+  }
+}
+
 .dot {
   fill: var(--color-panel);
   stroke-width: 2;
@@ -92,7 +138,7 @@
 }
 
 .bar {
-  fill: var(--color-text-faint);
+  fill: var(--control-border);
 }
 
 .bar[data-met] {
@@ -100,13 +146,13 @@
 }
 
 .goalLine {
-  stroke: var(--color-warning);
-  stroke-width: 1.5;
+  stroke: var(--color-text-muted);
+  stroke-width: 1;
   stroke-dasharray: 5 4;
 }
 
 .goalLabel {
-  fill: var(--color-warning);
+  fill: var(--color-text-muted);
   font-size: var(--text-2xs);
   font-weight: 600;
   paint-order: stroke;
@@ -183,7 +229,6 @@
   background: var(--color-bg-sunken);
   border: 1px solid var(--control-border);
   border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-raised);
   color: var(--color-text);
   font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
@@ -194,4 +239,10 @@
 
 .tooltip[data-side='left'] {
   transform: translate(calc(-100% - 10px), calc(-100% - 10px));
+}
+
+.data summary:focus-visible {
+  border-radius: var(--radius-sm);
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
