@@ -60,6 +60,7 @@ TEXT_ON_SURFACE.push(
   // Villain's name on the panel and on a seat plate
   ['--color-text-on-accent', '--color-brass'],
   ['--color-text', '--color-selection'],
+  ['--color-brass', '--color-selection'],
   ['--color-text-muted', '--color-plate'],
   ['--color-villain', '--color-plate'],
   ['--color-villain', '--color-seat-bg'],
@@ -103,6 +104,18 @@ describe('text contrast (4.5:1)', () => {
         expect(contrastRatio(fg, over('--color-badge-bg', surface))).toBeGreaterThanOrEqual(4.5)
       }
     }
+  })
+
+  it('the Submit key hint: its text over its translucent fill on the brass button', () => {
+    expect(
+      contrastRatio(t('--answer-submit-text'), over('--answer-submit-kbd-bg', '--color-brass')),
+    ).toBeGreaterThanOrEqual(4.5)
+    expect(
+      contrastRatio(
+        t('--answer-submit-text'),
+        over('--answer-submit-kbd-bg', '--answer-submit-bg-hover'),
+      ),
+    ).toBeGreaterThanOrEqual(4.5)
   })
 
   it('selected states: body text on the tint over the control it replaces', () => {
