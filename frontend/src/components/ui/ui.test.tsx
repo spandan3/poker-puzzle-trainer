@@ -2,7 +2,9 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { StrictMode, useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { Badge, Button, ConfirmDialog, Panel, Select, Toggle } from '.'
+import { createRef } from 'react'
+import { Badge, Button, ConfirmDialog, Disclosure, Panel, Select, Tabs, Toggle } from '.'
+import type { TabsHandle } from '.'
 
 describe('Button', () => {
   it('shows its variant and size as data attributes', () => {
@@ -216,5 +218,115 @@ describe('ConfirmDialog', () => {
     render(<Harness />)
     await userEvent.click(screen.getByRole('button', { name: 'Open' }))
     expect(screen.getByRole('dialog', { hidden: true })).toHaveAccessibleDescription(/\S/)
+  })
+})
+
+type Id = 'a' | 'b' | 'c'
+const TABS: { id: Id; label: string }[] = [
+  { id: 'a', label: 'Alpha' },
+  { id: 'b', label: 'Beta' },
+  { id: 'c', label: 'Gamma' },
+]
+
+function Harness({ start = 'a', handle }: { start?: Id; handle?: React.Ref<TabsHandle<Id>> }) {
+  const [sel, setSel] = useState<Id>(start)
+  return (
+    <Tabs
+      ref={handle}
+      label="Letters"
+      tabs={TABS}
+      selected={sel}
+      onSelect={setSel}
+      panel={(id) => <p>panel {id}</p>}
+    />
+  )
+}
+
+describe('Tabs', () => {
+  it('has the ARIA roles, links, roving tabindex and a labelled list', () => {
+    render(<Harness />)
+    expect(screen.getByRole('tablist', { name: 'Letters' })).toBeInTheDocument()
+    const alpha = screen.getByRole('tab', { name: 'Alpha' })
+    expect(alpha).toHaveAttribute('aria-selected', 'true')
+    expect(alpha).toHaveAttribute('tabindex', '0')
+    expect(screen.getByRole('tab', { name: 'Beta' })).toHaveAttribute('tabindex', '-1')
+    expect(screen.getByRole('tab', { name: 'Beta' })).toHaveAttribute('aria-selected', 'false')
+    const panel = document.getElementById(alpha.getAttribute('aria-controls')!)!
+    expect(panel).toHaveAttribute('role', 'tabpanel')
+    expect(panel).toHaveAttribute('aria-labelledby', alpha.id)
+    expect(screen.getByRole('tabpanel')).toHaveAccessibleName('Alpha')
+    expect(screen.getByText('panel a')).toBeVisible()
+    expect(screen.queryByText('panel b')).toBeNull()
+  })
+
+  it('clicking a tab selects it', async () => {
+    render(<Harness />)
+    await userEvent.click(screen.getByRole('tab', { name: 'Gamma' }))
+    expect(screen.getByRole('tab', { name: 'Gamma' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByText('panel c')).toBeVisible()
+  })
+
+  it('the arrow keys wrap, and Home and End jump, moving selection and focus', async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+    screen.getByRole('tab', { name: 'Alpha' }).focus()
+    await user.keyboard('{ArrowLeft}')
+    expect(screen.getByRole('tab', { name: 'Gamma' })).toHaveFocus()
+    expect(screen.getByRole('tab', { name: 'Gamma' })).toHaveAttribute('aria-selected', 'true')
+    await user.keyboard('{ArrowRight}')
+    expect(screen.getByRole('tab', { name: 'Alpha' })).toHaveFocus()
+    await user.keyboard('{ArrowRight}')
+    expect(screen.getByRole('tab', { name: 'Beta' })).toHaveAttribute('aria-selected', 'true')
+    await user.keyboard('{End}')
+    expect(screen.getByRole('tab', { name: 'Gamma' })).toHaveFocus()
+    await user.keyboard('{Home}')
+    expect(screen.getByRole('tab', { name: 'Alpha' })).toHaveFocus()
+    expect(screen.getByRole('tab', { name: 'Beta' })).toHaveAttribute('tabindex', '-1')
+  })
+
+  it('has exactly one tab stop', async () => {
+    render(<Harness start="b" />)
+    const stops = screen.getAllByRole('tab').filter((t) => t.getAttribute('tabindex') === '0')
+    expect(stops).toEqual([screen.getByRole('tab', { name: 'Beta' })])
+  })
+
+  it('focus(id) focuses that tab, and focus() the selected one', () => {
+    const handle = createRef<TabsHandle<Id>>()
+    render(<Harness handle={handle} start="b" />)
+    handle.current!.focus('c')
+    expect(screen.getByRole('tab', { name: 'Gamma' })).toHaveFocus()
+    handle.current!.focus()
+    expect(screen.getByRole('tab', { name: 'Beta' })).toHaveFocus()
+  })
+
+  it('the indicator follows the selection', async () => {
+    render(<Harness />)
+    const list = screen.getByRole('tablist')
+    expect(list.style.getPropertyValue('--tab-index')).toBe('0')
+    expect(list.style.getPropertyValue('--tab-count')).toBe('3')
+    await userEvent.click(screen.getByRole('tab', { name: 'Beta' }))
+    expect(list.style.getPropertyValue('--tab-index')).toBe('1')
+  })
+})
+
+describe('Disclosure', () => {
+  it('is closed by default and toggles on a summary click', async () => {
+    render(<Disclosure summary="More">body</Disclosure>)
+    const details = screen.getByText('More').closest('details')!
+    expect(details.open).toBe(false)
+    await userEvent.click(screen.getByText('More'))
+    expect(details.open).toBe(true)
+    await userEvent.click(screen.getByText('More'))
+    expect(details.open).toBe(false)
+  })
+
+  it('is open with defaultOpen', () => {
+    render(
+      <Disclosure summary="More" defaultOpen>
+        body
+      </Disclosure>,
+    )
+    expect(screen.getByText('More').closest('details')!.open).toBe(true)
+    expect(screen.getByText('body')).toBeVisible()
   })
 })
