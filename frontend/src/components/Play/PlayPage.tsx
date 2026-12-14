@@ -10,6 +10,7 @@ import {
   HOLE_STAGGER_MS,
 } from '../../lib/dealTiming'
 import type { Page } from '../../lib/page'
+import type { PageEnterProps } from '../../lib/usePageEnter'
 import { seatLogAt } from '../../lib/history'
 import type { SeatInfo } from '../../lib/seats'
 import { seatsFromPlayTable, seatsFromView } from '../../lib/seats'
@@ -52,6 +53,8 @@ export interface PlayPageProps {
   hidden?: boolean
   /** the page's root element: `main` in the app, `div` where it sits inside another `main` */
   as?: 'main' | 'div'
+  /** the page fade: the marker and its end handlers (the app passes them for a navigation) */
+  enterProps?: PageEnterProps
 }
 
 const NO_CUSTOM: CustomSizes = { allowed: false, min_to: null, max_to: null }
@@ -66,6 +69,7 @@ export function PlayPage({
   headingRef,
   hidden = false,
   as: Root = 'main',
+  enterProps,
 }: PlayPageProps) {
   const { session, shownCount, revealing, busy } = flow
   const hand = session?.hand ?? null
@@ -194,7 +198,7 @@ export function PlayPage({
 
   if (session === null || hand === null) {
     return (
-      <Root className={layout.main} hidden={hidden} aria-busy={busy || undefined}>
+      <Root className={layout.main} hidden={hidden} aria-busy={busy || undefined} {...enterProps}>
         {heading}
         {flow.state.kind === 'loading' ? (
           <div className={styles.startWrap}>
@@ -264,6 +268,7 @@ export function PlayPage({
       className={layout.main}
       hidden={hidden}
       aria-busy={busy || (revealing && !skippable) || undefined}
+      {...enterProps}
     >
       {heading}
       {analysing !== null ? (

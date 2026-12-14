@@ -1,3 +1,4 @@
+/* Hallmark · stamp: see styles/global.css (theme: custom, redesign: full) */
 .bar {
   display: flex;
   flex-wrap: nowrap;
@@ -13,59 +14,68 @@
 .title {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
   margin: 0;
   font-size: var(--text-md);
-  font-weight: var(--weight-bold);
-  letter-spacing: 0.01em;
+  font-weight: var(--weight-regular);
   white-space: nowrap;
 }
 
-/* Below 1400 px only the mark shows (the name stays for assistive tech and in the tab title),
-   so the bar keeps one row at 1280 even with a wide fallback font such as DejaVu Sans. */
-@media (max-width: 1399px) {
-  .titleText {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
+.wordmark {
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 400;
+  letter-spacing: 0;
 }
 
+/* three equal cells; the brass indicator slides under the current one by --nav-index */
 .nav {
-  display: flex;
-  gap: var(--space-1);
+  position: relative;
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
 }
 
 .navLink {
-  padding: var(--space-1) var(--space-2);
+  display: grid;
+  place-items: center;
+  height: var(--control-h-md);
+  padding: 0 var(--space-3);
   border-radius: var(--radius-md);
   color: var(--color-text-muted);
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
   text-decoration: none;
+  transition: color var(--dur-micro) var(--ease-out);
 }
 
-.navLink:hover {
+.navLink:hover,
+.navLink[aria-current='page'] {
   color: var(--color-text);
 }
 
-.navLink[aria-current='page'] {
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
+.navLink:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
-.mark {
-  display: inline-grid;
-  place-items: center;
-  width: 1.6rem;
-  height: 1.6rem;
-  background: var(--color-accent-soft);
-  border-radius: var(--radius-sm);
-  color: var(--color-accent);
+.indicator {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: calc(100% / 3);
+  height: 2px;
+  background: var(--color-accent);
+  border-radius: 1px;
+  transform: translateX(calc(var(--nav-index, 0) * 100%));
+  transition:
+    transform var(--dur-med) var(--ease-out),
+    opacity var(--dur-micro) var(--ease-out);
+}
+
+/* on Settings no nav link is current */
+.nav[data-settings] .indicator {
+  opacity: 0;
 }
 
 .controls {
@@ -79,27 +89,10 @@
 
 .help {
   width: var(--control-h-sm);
-  height: var(--control-h-sm);
   padding: 0;
-  background: transparent;
-  border: 1px solid var(--control-border);
   border-radius: var(--radius-pill);
   color: var(--color-text-muted);
   font-weight: var(--weight-bold);
-  cursor: pointer;
-}
-
-.help:hover {
-  color: var(--color-text);
-}
-
-.help:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.helpGlyph {
-  font: inherit;
 }
 
 .tabularNums {
@@ -114,8 +107,8 @@
   display: inline-grid;
   flex: none;
   place-items: center;
-  width: var(--control-h-sm);
-  height: var(--control-h-sm);
+  width: var(--control-h-md);
+  height: var(--control-h-md);
   border-radius: var(--radius-md);
   color: var(--color-text-muted);
 }
@@ -125,11 +118,21 @@
 }
 
 .settingsLink[aria-current='page'] {
-  background: var(--color-accent-soft);
   color: var(--color-accent);
 }
 
 .settingsLink:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
+}
+
+.helpGlyph {
+  font: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .indicator,
+  .navLink {
+    transition: none;
+  }
 }

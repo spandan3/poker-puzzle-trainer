@@ -489,12 +489,12 @@ describe('App', () => {
         window.history.replaceState(null, '', '/play')
         const { calls } = fakeServer({ playSession: playSessionFixture('hand_over_fold') })
         const { user } = setup()
-        expect(await screen.findByText('−52.5 bb · 13 hands')).toBeVisible()
+        expect(await screen.findByText('−52.5 bb, 13 hands')).toBeVisible()
         expect(screen.queryByRole('combobox', { name: 'Street' })).toBeNull()
         await user.click(screen.getByRole('button', { name: 'End session' }))
         expect(await screen.findByRole('button', { name: 'Start session' })).toBeVisible()
         expect(playPosts(calls).map((c) => c.url)).toEqual(['/api/play/sessions/1/end'])
-        expect(screen.queryByText('−52.5 bb · 13 hands')).toBeNull()
+        expect(screen.queryByText('−52.5 bb, 13 hands')).toBeNull()
       })
 
       describe('End session', () => {
@@ -543,7 +543,7 @@ describe('App', () => {
           window.history.replaceState(null, '', '/play')
           const { calls } = fakeServer({ playSession: playSessionFixture('hand_over_fold') })
           const { user } = setup()
-          await screen.findByText('−52.5 bb · 13 hands')
+          await screen.findByText('−52.5 bb, 13 hands')
           await user.click(screen.getByRole('button', { name: 'End session' }))
           expect(screen.queryByRole('dialog', { name: 'End this session?' })).toBeNull()
           expect(await screen.findByRole('button', { name: 'Start session' })).toBeVisible()
@@ -575,7 +575,7 @@ describe('App', () => {
             holdEnd,
           })
           const { user } = setup()
-          await screen.findByText('−52.5 bb · 13 hands')
+          await screen.findByText('−52.5 bb, 13 hands')
           const end = screen.getByRole('button', { name: 'End session' })
           await user.click(end)
           await waitFor(() => expect(end).toHaveAttribute('aria-disabled', 'true'))

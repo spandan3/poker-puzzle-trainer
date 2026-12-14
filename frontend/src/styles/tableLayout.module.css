@@ -33,6 +33,23 @@
   display: none;
 }
 
+/* a page fades up once when the user navigates to it (`data-entering`, see lib/usePageEnter) */
+.main[data-entering] {
+  animation: page-in var(--dur-med) var(--ease-out);
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @media (width < 1100px) {
   .main {
     --side-w: 16rem;
@@ -99,5 +116,11 @@
     align-self: auto;
     contain: none;
     overflow: visible;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .main[data-entering] {
+    animation: none;
   }
 }

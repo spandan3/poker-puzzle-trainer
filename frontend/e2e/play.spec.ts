@@ -65,14 +65,14 @@ test('a session end to end: start, play hands, tally, next hand, resume, end', a
   await expect(hero.getByRole('img', FACE_UP)).toHaveCount(2)
   await expect(villain.getByRole('img', { name: 'face-down card' })).toHaveCount(2)
   // the tally is on the bar from the start (a bot that folds first ends hand one at once)
-  await expect(page.getByLabel('Session tally')).toHaveText(/^[+−]?\d+(\.5)? bb · [01] hands?$/)
+  await expect(page.getByLabel('Session tally')).toHaveText(/^[+−]?\d+(\.5)? bb, [01] hands?$/)
 
   // the first hand, to its end
   await playToTheEnd(page)
   await expect(page.getByRole('status').filter({ hasText: /won|Split pot|gave up/ })).toHaveText(
     /^(You won|Villain won) \d+(\.5)? bb( at showdown)?$|^Split pot$/,
   )
-  await expect(page.getByLabel('Session tally')).toHaveText(/^[+−]?\d+(\.5)? bb · 1 hand$/)
+  await expect(page.getByLabel('Session tally')).toHaveText(/^[+−]?\d+(\.5)? bb, 1 hand$/)
   await expect(nextButton(page)).toBeFocused()
 
   // N deals the next hand

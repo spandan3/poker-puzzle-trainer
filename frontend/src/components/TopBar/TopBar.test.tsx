@@ -27,6 +27,30 @@ function setup(over: Partial<TopBarProps> = {}) {
 }
 
 describe('TopBar', () => {
+  it('no emoji in the bar', () => {
+    setup()
+    expect(screen.getByRole('banner').textContent).not.toMatch(/[♠♣♥♦]/)
+  })
+
+  it('the wordmark uses the display face', () => {
+    setup()
+    expect(screen.getByText('Poker Puzzle Trainer').className).toMatch(/wordmark/)
+  })
+
+  it('the nav indicator follows the page', () => {
+    setup({ page: 'puzzles' })
+    expect(
+      screen.getByRole('navigation', { name: 'Main' }).style.getPropertyValue('--nav-index'),
+    ).toBe('0')
+  })
+
+  it('the nav indicator is on Progress at index 2', () => {
+    setup({ page: 'progress' })
+    expect(
+      screen.getByRole('navigation', { name: 'Main' }).style.getPropertyValue('--nav-index'),
+    ).toBe('2')
+  })
+
   it('has a Settings link (the gear) outside the nav, current on /settings, with no page controls there', async () => {
     const { props, user } = setup()
     const gear = screen.getByRole('link', { name: 'Settings' })
@@ -90,7 +114,7 @@ describe('TopBar', () => {
   it.each(['puzzles', 'play', 'progress', 'settings'] as const)(
     'on %s: the nav and the Settings link are there, the Settings link is the last control, and there is no switch',
     (page) => {
-      setup({ page, tally: '0 bb · 0 hands' })
+      setup({ page, tally: '0 bb, 0 hands' })
       const nav = screen.getByRole('navigation', { name: 'Main' })
       expect(within(nav).getAllByRole('link')).toHaveLength(3)
       const header = screen.getByRole('banner')
@@ -170,8 +194,8 @@ describe('TopBar', () => {
     })
 
     it('shows the tally and End session instead of the puzzle controls', async () => {
-      const { props, user } = setup({ page: 'play', tally: '+12.5 bb · 14 hands' })
-      expect(screen.getByText('+12.5 bb · 14 hands')).toBeInTheDocument()
+      const { props, user } = setup({ page: 'play', tally: '+12.5 bb, 14 hands' })
+      expect(screen.getByText('+12.5 bb, 14 hands')).toBeInTheDocument()
       await user.click(screen.getByRole('button', { name: 'End session' }))
       expect(props.onEndSession).toHaveBeenCalledTimes(1)
       expect(screen.queryByRole('combobox', { name: 'Street' })).toBeNull()
@@ -180,7 +204,7 @@ describe('TopBar', () => {
     })
 
     it('keeps help, and the tally uses tabular numbers in the sans font, not the monospace one', () => {
-      setup({ page: 'play', tally: '0 bb · 0 hands' })
+      setup({ page: 'play', tally: '0 bb, 0 hands' })
       expect(screen.getByRole('button', { name: 'Keyboard shortcuts help' })).toBeInTheDocument()
       const tally = screen.getByLabelText('Session tally')
       expect(tally.className).toMatch(/tabularNums/)
