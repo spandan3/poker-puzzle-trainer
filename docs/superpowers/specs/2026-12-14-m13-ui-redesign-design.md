@@ -1,6 +1,6 @@
 # M13: UI redesign ("Back room")
 
-Date: 2026-12-14. Branch: `m13-ui-redesign`. Status: design, for approval.
+Date: 2026-12-14. Branch: `m13-ui-redesign`. Status: design. The user chose the look (B, Back room), the card face (large index, corner suit) and Hallmark's full depth, and handed the rest to Claude (2026-12-14).
 
 ## Why
 
@@ -161,6 +161,15 @@ Open UI items from M11 and M12 folded in where the redesign touches them: the se
 
 - Hallmark runs as a full redesign in app scope with a custom direction (`theme.mjs scaffold --custom --redesign full --scope app`), its stamp at the top of the token stylesheet, and `sloplint <changed files> --scope app --render --kept --url <route>` against the running app as each screen's gate, ending at 0 FAIL. The render tier needs `puppeteer-core` (not installed): the builder installs it as a dev dependency or points `HALLMARK_PUPPETEER` at it, or runs the static tier and says so. `.hallmark/` holds the before record and is git-ignored, apart from what Hallmark itself says to keep.
 - unslop runs once over the finished screens before the final review; its findings are fixed or answered in the PR.
+
+## Decisions from the builder check (Claude's calls, listed for the user)
+
+1. **Details are hidden until asked for.** After Submit, the result panel shows; the Details row (Why, Options, Maths, Range, Hand) stays closed. **Why** (and a new `W` shortcut, free today, listed in the shortcuts overlay) opens it on the Why tab; the tab buttons then work as now. Once opened, Details stays open for later results until closed (remembered in `localStorage` like the current tab choice), so a user who always reads it is not clicking every time. Focus moves to the Why tab when it opens. Play's hand analysis keeps its own open/close flow (already behind Analyse). `layout.spec.ts` and `smoke.spec.ts` open Details before clicking tabs.
+2. **The Why tab shows the headline, then the verdict section open, with "The hand" and "Villain" collapsed** under their headings (native `<details>`/`<summary>` or the shared disclosure). This works for template and LLM text alike, because it keys on the API's sections, not on wording. The verdict section keeps its numbers in view.
+3. **Other graded results stay on the result panel, compactly.** The range read, when asked, is a second gauge row the same shape as the equity row (estimate, actual, error). The score word (great, good, off) sits at the end of each gauge row as a small tag. The `intent_flag` sentence, when present, is one muted line under the gauges. The "one line" rule applies to the verdict line itself; the panel's height is fitted to the 1024×768 layout through `--below-table` as now, and the e2e fit tests are the judge.
+4. **Backend display strings: change the few that show on the main screens, leave stored history as it is.** Change `JUDGED_ON_RANGE` in `api/text.py` to "Graded against Villain's range" and replace the em dashes in option labels (`puzzle/solve.py`) with a comma or colon, so the copy rules hold on new puzzles. Intent-flag sentences and the simplification notes get curly apostrophes and no em dashes, words otherwise unchanged. Labels already stored with past attempts keep their old wording (recorded as a known exception, not rewritten in the frontend). Fixtures that carry these strings are regenerated (only those; restore unrelated float changes per `CLAUDE.md`). No numbers, formulas or API fields change.
+
+Also the builder's own calls, recorded: error and warning colours are added to the palette in the same warm family (error near the blunder red, warning near the mistake amber, each at least 4.5:1 on the panel); a stored result opened from Progress does not play the Submit animations; a page shown again (tab switch, back from Settings) does not replay the deal.
 
 ## Left to the builder
 
