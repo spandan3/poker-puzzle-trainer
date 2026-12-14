@@ -1,6 +1,7 @@
 import { useEffect, useId, useState, type AnimationEvent } from 'react'
 import { formatBb } from '../../lib/format'
 import type { SeatInfo, SeatProfile } from '../../lib/seats'
+import { useFadeOnChange } from '../../lib/useFadeOnChange'
 import { Card } from '../Card/Card'
 import { ChipStack } from './ChipStack'
 import styles from './Seat.module.css'
@@ -46,6 +47,7 @@ export function Seat({ seat, className }: SeatProps) {
   const allIn = !folded && (seat.allIn ?? seat.stackChips === 0)
   const profile = seat.showProfile ? seat.profile : undefined
   const [ghostChips, ghostProps] = useLeavingBet(seat.betChips)
+  const [stackFading, stackFaded] = useFadeOnChange(seat.stackChips)
   return (
     <div
       className={[styles.seat, className].filter(Boolean).join(' ')}
@@ -81,7 +83,23 @@ export function Seat({ seat, className }: SeatProps) {
               <span className={utilities.srOnly}>Stack 0 bb, </span>All-in
             </span>
           ) : (
-            <span key={seat.stackChips} className={styles.stack} data-fade="">
+            <span
+              key={seat.stackChips}
+              className={styles.stack}
+              data-fade={stackFading ? '' : undefined}
+              onAnimationEnd={(e: AnimationEvent<HTMLElement>) => {
+                if (e.target === e.currentTarget) stackFaded()
+              }}
+              // a page hidden mid-fade cancels it instead of ending it; React has no prop for that
+              ref={(node) => {
+                if (!node) return
+                const onCancel = (e: Event) => {
+                  if (e.target === node) stackFaded()
+                }
+                node.addEventListener('animationcancel', onCancel)
+                return () => node.removeEventListener('animationcancel', onCancel)
+              }}
+            >
               <span className={utilities.srOnly}>Stack </span>
               {formatBb(seat.stackChips)}
             </span>

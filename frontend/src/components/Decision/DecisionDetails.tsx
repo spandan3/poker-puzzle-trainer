@@ -9,7 +9,7 @@ import utilities from '../../styles/utilities.module.css'
 
 const TAB_KEY = 'ppt.resultTab.v2'
 
-type TabId = 'why' | 'options' | 'maths' | 'range' | 'hand'
+export type TabId = 'why' | 'options' | 'maths' | 'range' | 'hand'
 
 const TAB_LABELS: Record<TabId, string> = {
   why: 'Why',
@@ -30,8 +30,11 @@ export interface DecisionDetailsProps {
 }
 
 export interface DecisionDetailsHandle {
-  /** scroll the region into view and focus the selected tab */
-  reveal: () => void
+  /**
+   * Scroll the region into view and focus a tab: `tab` when given (selected and stored, as a
+   * click would), else the selected one.
+   */
+  reveal: (tab?: TabId) => void
 }
 
 function readTab(): string | null {
@@ -73,13 +76,16 @@ export const DecisionDetails = forwardRef<DecisionDetailsHandle, DecisionDetails
     }
 
     useImperativeHandle(handleRef, () => ({
-      reveal: () => {
+      reveal: (tab) => {
+        const target = tab !== undefined && tabs.includes(tab) ? tab : selected
+        if (target !== selected) select(target)
+        else if (tab !== undefined) writeTab(target)
         const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
         rootRef.current?.scrollIntoView?.({
           block: 'start',
           behavior: reduced ? 'instant' : 'smooth',
         })
-        tabRefs.current[selected]?.focus({ preventScroll: true })
+        tabRefs.current[target]?.focus({ preventScroll: true })
       },
     }))
 

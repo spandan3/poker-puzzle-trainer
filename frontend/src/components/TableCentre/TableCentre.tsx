@@ -3,6 +3,7 @@ import { cardName } from '../../lib/cards'
 import { formatBb, formatPct } from '../../lib/format'
 import type { Award } from '../../lib/play'
 import { awardText } from '../../lib/play'
+import { useFadeOnChange } from '../../lib/useFadeOnChange'
 import { Card } from '../Card/Card'
 import styles from './TableCentre.module.css'
 import utilities from '../../styles/utilities.module.css'
@@ -88,6 +89,9 @@ export function TableCentre({
         !award,
     )
   }
+  // the pot line is keyed by what it says, so a change re-mounts it and it fades in once
+  const potKey = award ? `award-${award.potChips}` : (pots ?? [potChips]).join('-')
+  const [potFading, potFaded] = useFadeOnChange(potKey)
   const pct = potOdds !== null && showPotOdds ? formatPct(potOdds) : null
   return (
     <div className={styles.centre} data-centre-budget="">
@@ -108,22 +112,24 @@ export function TableCentre({
         ))}
       </div>
       <p
-        key={award ? `award-${award.potChips}` : (pots ?? [potChips]).join('-')}
+        key={potKey}
         className={styles.pot}
-        data-fade=""
+        data-fade={potFading ? '' : undefined}
         data-bump={bump ? 'true' : undefined}
         data-testid="pot-label"
         onAnimationEnd={(e: AnimationEvent<HTMLElement>) => {
-          // the fade that runs alongside ends on its own and says nothing about the bump
-          if (e.target === e.currentTarget && !(e.animationName ?? '').includes('fade-update')) {
-            setBump(false)
-          }
+          // the fade and the bump run alongside and end on their own
+          if (e.target !== e.currentTarget) return
+          if ((e.animationName ?? '').includes('fade-update')) potFaded()
+          else setBump(false)
         }}
         // a page hidden mid-animation cancels it instead of ending it; React has no prop for that
         ref={(node) => {
           if (!node) return
           const onCancel = (e: Event) => {
-            if (e.target === node) setBump(false)
+            if (e.target !== node) return
+            setBump(false)
+            potFaded()
           }
           node.addEventListener('animationcancel', onCancel)
           return () => node.removeEventListener('animationcancel', onCancel)

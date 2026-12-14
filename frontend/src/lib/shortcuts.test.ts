@@ -46,6 +46,7 @@ describe('keyToCommand', () => {
     ['Enter', 'submit'],
     ['Escape', 'escape'],
     ['n', 'next'],
+    ['w', 'why'],
     ['?', 'help'],
     ['h', 'help'],
   ]
@@ -205,5 +206,12 @@ describe('shortcuts per page', () => {
     }
     expect(isOnPage('fold', 'play')).toBe(true)
     expect(isOnPage('next', 'play')).toBe(true)
+  })
+
+  it('W opens the explanation, on Puzzles only, in the Results group', () => {
+    expect(isOnPage('why', 'puzzles')).toBe(true)
+    expect(isOnPage('why', 'play')).toBe(false)
+    expect(groupOn('why', 'puzzles')).toBe('Results')
+    expect(describeShortcut('why', 'puzzles')).toBe('Open the explanation')
   })
 })

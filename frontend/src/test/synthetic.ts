@@ -115,3 +115,11 @@ export function potOddsTieAttempt(equity: number): AttemptResult {
     options: options.map((o) => ({ ...o, is_best: o === best, is_chosen: o === call })),
   }
 }
+
+// SYNTHETIC: a Blunder, for the result panel's look (no fixture spot grades one). attempt_check_river
+// with only the verdict word changed; its numbers are the fixture's. Not API output.
+/** attempt_check_river (puzzle_river) graded Blunder. */
+export function blunderAttempt(): AttemptResult {
+  const base = attemptFixture('check_river')
+  return { ...base, grade: { ...base.grade, verdict: 'blunder' } }
+}

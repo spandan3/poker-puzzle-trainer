@@ -682,6 +682,44 @@ describe('deferred start', () => {
   })
 })
 
+describe('fresh: a result straight after a Submit (it animates), not a stored one', () => {
+  it('is true after a submit', async () => {
+    const { result } = setup(fakeApi())
+    await answering(result)
+    act(() => result.current.submit(BODY))
+    await waitFor(() => expect(result.current.state.kind).toBe('result'))
+    expect(result.current.state).toMatchObject({ kind: 'result', fresh: true })
+  })
+
+  it('is false after openAttempt, even straight after a submit', async () => {
+    const { result } = setup(fakeApi())
+    await answering(result)
+    act(() => result.current.submit(BODY))
+    await waitFor(() => expect(result.current.state.kind).toBe('result'))
+    act(() => result.current.openAttempt(41))
+    await waitFor(() =>
+      expect(result.current.state).toMatchObject({ kind: 'result', fresh: false }),
+    )
+  })
+
+  it('is false for a result shown after a reload', async () => {
+    // a reload resumes only an unanswered puzzle (the API's current puzzle 404s once answered),
+    // so the only result a reloaded page shows is a stored one, opened from history
+    const api = fakeApi()
+    const first = setup(api)
+    await answering(first.result)
+    act(() => first.result.current.submit(BODY))
+    await waitFor(() => expect(first.result.current.state.kind).toBe('result'))
+    first.unmount()
+    const { result } = setup(api)
+    await answering(result)
+    act(() => result.current.openAttempt(41))
+    await waitFor(() =>
+      expect(result.current.state).toMatchObject({ kind: 'result', fresh: false }),
+    )
+  })
+})
+
 describe('opening stored puzzles and results', () => {
   it('openPuzzle shows that puzzle, answering', async () => {
     const api = fakeApi()

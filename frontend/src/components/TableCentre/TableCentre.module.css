@@ -34,9 +34,16 @@
   line-height: 1.3;
 }
 
-/* the pot fades in when it changes (the line is keyed by its value) */
+/*
+ * The pot fades in when it changes (the line is keyed by its value). `data-fade` is a marker,
+ * cleared when the fade ends, so the pot does not fade again when a hidden page is shown.
+ */
 .pot[data-fade] {
   animation: fade-update var(--duration-slow) var(--ease-out);
+}
+
+.pot[data-bump] {
+  animation: pot-bump var(--dur-short) var(--ease-spring) var(--dur-med);
 }
 
 /*
@@ -69,6 +76,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .pot[data-fade],
+  .pot[data-bump],
   .pot[data-fade][data-bump] {
     animation: none;
   }

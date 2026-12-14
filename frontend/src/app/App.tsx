@@ -43,6 +43,9 @@ import utilities from '../styles/utilities.module.css'
 import layout from '../styles/tableLayout.module.css'
 
 const SHORTCUTS_KEY = 'ppt.shortcuts'
+const DETAILS_KEY = 'ppt.detailsOpen.v1'
+/** the details region under a result (the Why button's `aria-controls`) */
+const DETAILS_ID = 'result-details'
 
 const TITLES: Record<Page, string> = {
   puzzles: 'Poker Puzzle Trainer',
@@ -62,6 +65,23 @@ function readShortcutsOn(): boolean {
 function writeShortcutsOn(on: boolean): void {
   try {
     window.localStorage.setItem(SHORTCUTS_KEY, on ? 'on' : 'off')
+  } catch {
+    // storage blocked: the choice lasts for this page only
+  }
+}
+
+/** Whether the details under a result are open (closed until first asked for). */
+function readDetailsOpen(): boolean {
+  try {
+    return window.localStorage.getItem(DETAILS_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+function writeDetailsOpen(open: boolean): void {
+  try {
+    window.localStorage.setItem(DETAILS_KEY, open ? '1' : '0')
   } catch {
     // storage blocked: the choice lasts for this page only
   }
@@ -106,6 +126,33 @@ export function App({ api, progressApi = client, playApi }: AppProps = {}) {
     writeShortcutsOn(on)
   }
 
+  // The details under a result (Why, Options, Maths, Range, Hand) stay closed until asked for;
+  // once open they stay open for later results (remembered). Asking (Why, W) focuses the Why tab,
+  // from an effect, because the details mount only when open.
+  const [detailsOpen, setDetailsOpenState] = useState(readDetailsOpen)
+  const revealWhy = useRef(false)
+  const setDetailsOpen = (open: boolean) => {
+    setDetailsOpenState(open)
+    writeDetailsOpen(open)
+  }
+  const openWhy = () => {
+    if (detailsOpen) {
+      detailsRef.current?.reveal('why')
+      return
+    }
+    revealWhy.current = true
+    setDetailsOpen(true)
+  }
+  const toggleWhy = () => {
+    if (detailsOpen) setDetailsOpen(false)
+    else openWhy()
+  }
+  useEffect(() => {
+    if (!detailsOpen || !revealWhy.current) return
+    revealWhy.current = false
+    detailsRef.current?.reveal('why')
+  }, [detailsOpen])
+
   const skipPending = state.kind === 'answering' && state.skipPending
 
   const onCommand = (cmd: Command): boolean => {
@@ -113,6 +160,11 @@ export function App({ api, progressApi = client, playApi }: AppProps = {}) {
       case 'next':
         if (!onPuzzles) return false
         flow.requestSkip()
+        return true
+      case 'why':
+        // a result only: W opens the details on Why, or focuses the Why tab when open (no toggle)
+        if (!onPuzzles || state.kind !== 'result') return false
+        openWhy()
         return true
       case 'help':
         setHelpOpen((open) => !open)
@@ -152,6 +204,9 @@ export function App({ api, progressApi = client, playApi }: AppProps = {}) {
   const view = shown?.view ?? null
   const result = shown?.result ?? null
   const runOut = result !== null && !heroFolded(result)
+  // straight after a Submit: the result animates in (a stored one, or one kept on screen while the
+  // next puzzle loads, shows at once)
+  const fresh = state.kind === 'result' && state.fresh
 
   // Keep keyboard focus on the page when the panel under it is swapped: the Next button when a
   // result arrives, else the panel slot (never a text box: that would pause the shortcuts).
@@ -368,7 +423,7 @@ export function App({ api, progressApi = client, playApi }: AppProps = {}) {
                   dealDelaysMs: result
                     ? undefined
                     : HOLE_DEAL_MS.map((ms) => ms + (seat.isHero ? 0 : HOLE_STAGGER_MS)),
-                  flip: result !== null && !seat.isHero,
+                  flip: fresh && !seat.isHero,
                 }))}
                 centre={
                   <TableCentre
@@ -377,7 +432,10 @@ export function App({ api, progressApi = client, playApi }: AppProps = {}) {
                     betsChips={view.street_bets.reduce((a, b) => a + b, 0)}
                     potOdds={view.pot_odds}
                     showPotOdds={showPotOdds}
-                    dealFrom={runOut ? view.board.length : 0}
+                    // a stored result shows the run-out at once (no deal)
+                    dealFrom={
+                      result === null ? 0 : !fresh ? undefined : runOut ? view.board.length : 0
+                    }
                     // after a fold the board keeps its own deal timing, or a changed delay could
                     // replay the animation on cards already dealt
                     dealBaseMs={runOut ? RUNOUT_BASE_MS : BOARD_DEAL_BASE_MS}
@@ -388,12 +446,17 @@ export function App({ api, progressApi = client, playApi }: AppProps = {}) {
               <div ref={slotRef} className={styles.slot} tabIndex={-1} aria-label="Answer">
                 {result ? (
                   <ResultSummary
+                    // a new result re-mounts it, so a fresh one animates once
+                    key={result.attempt.id}
                     ref={nextRef}
                     result={result}
                     onNext={flow.newPuzzle}
                     loading={state.kind === 'loading'}
                     shortcutsOn={shortcutsOn}
-                    onDetails={() => detailsRef.current?.reveal()}
+                    onWhy={toggleWhy}
+                    whyExpanded={detailsOpen}
+                    detailsId={DETAILS_ID}
+                    animate={fresh}
                   />
                 ) : (
                   <AnswerPanel
@@ -417,8 +480,9 @@ export function App({ api, progressApi = client, playApi }: AppProps = {}) {
               resetKey={view.id}
               className={layout.side}
             />
-            {result && (
+            {result && detailsOpen && (
               <div
+                id={DETAILS_ID}
                 className={`${layout.details} ${styles.details}`}
                 data-pending={pending || undefined}
               >

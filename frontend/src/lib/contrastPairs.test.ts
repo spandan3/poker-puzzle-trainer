@@ -167,6 +167,16 @@ describe('action colours (3:1 on the panel and the control fill)', () => {
   })
 })
 
+describe('the result gauges (3:1): each mark on the track and on the gap over the track', () => {
+  it.each(['--gauge-estimate', '--gauge-actual'])('%s', (mark) => {
+    expect(contrastRatio(t(mark), t('--gauge-track'))).toBeGreaterThanOrEqual(3)
+    expect(
+      contrastRatio(t(mark), composite(t('--gauge-gap'), 1, t('--gauge-track'))),
+    ).toBeGreaterThanOrEqual(3)
+    expect(contrastRatio(t(mark), t('--color-panel'))).toBeGreaterThanOrEqual(3)
+  })
+})
+
 describe('control boundaries (3:1)', () => {
   // --answer-control-bg-hover: a hovered secondary Button or Select, and a hovered step button
   it.each([

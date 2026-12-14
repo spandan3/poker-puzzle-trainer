@@ -8,6 +8,12 @@
   --badge-best: var(--color-verdict-best);
   --badge-you: var(--color-brass);
 
+  /* the result panel's gauges: the estimate mark, the actual mark, the gap between them */
+  --gauge-track: var(--color-line);
+  --gauge-estimate: var(--color-text);
+  --gauge-actual: var(--color-brass);
+  --gauge-gap: rgb(212 168 90 / 30%);
+
   /* maths tab: the formula boxes */
   --maths-formula-bg: var(--color-bg-sunken);
 }

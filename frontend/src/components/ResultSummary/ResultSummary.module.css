@@ -1,111 +1,165 @@
-.strip {
+/* Hallmark · stamp: see styles/global.css (theme: custom, redesign: full) */
+/*
+ * The result panel, in the answer panel's slot: the verdict word, one line of facts and the
+ * actions on top; a gauge per estimate; the intent flag; the judged note. A fresh result fades
+ * up, the verdict lands and each gap draws once (markers set by the component, cleared when
+ * their animation ends); a stored result shows at once.
+ */
+.panel {
   display: grid;
   gap: var(--space-3);
   min-width: 0;
   padding: var(--space-4) var(--space-5);
   background: var(--answer-bg);
-  border: 1px solid var(--verdict-colour, var(--answer-border));
+  border: 1px solid var(--answer-border);
   border-radius: var(--radius-lg);
   font-variant-numeric: tabular-nums;
-  animation: result-in var(--duration-slow) var(--ease-out) both;
 }
 
-.strip[data-verdict='best'],
+.panel[data-enter] {
+  animation: result-in var(--dur-med) var(--ease-out) both;
+}
+
 .verdict[data-verdict='best'] {
   --verdict-colour: var(--color-verdict-best);
 }
 
-.strip[data-verdict='fine'],
 .verdict[data-verdict='fine'] {
   --verdict-colour: var(--color-verdict-fine);
 }
 
-.strip[data-verdict='mistake'],
 .verdict[data-verdict='mistake'] {
   --verdict-colour: var(--color-verdict-mistake);
 }
 
-.strip[data-verdict='blunder'],
 .verdict[data-verdict='blunder'] {
   --verdict-colour: var(--color-verdict-blunder);
 }
 
 .head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-2) var(--space-3);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
 }
 
 .verdict {
-  padding: 0.15rem var(--space-3);
-  border: 1px solid var(--verdict-colour);
-  border-radius: var(--radius-pill);
+  margin: 0;
   color: var(--verdict-colour);
-  font-size: var(--text-lg);
-  font-weight: var(--weight-black);
-  letter-spacing: 0.01em;
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  font-weight: var(--weight-regular);
+  line-height: 1;
+}
+
+.verdict[data-enter] {
+  animation: verdict-in 520ms var(--ease-spring) both;
 }
 
 .line {
+  margin: 0;
   font-size: var(--text-md);
   font-weight: var(--weight-semibold);
 }
 
-.facts {
+.actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.gauges {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
-  gap: var(--space-1) var(--space-5);
+  gap: var(--space-2);
   margin: 0;
 }
 
-.fact {
+.gauge {
   display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
+  align-items: center;
+  gap: var(--space-3);
   min-width: 0;
   font-size: var(--text-sm);
 }
 
-.fact dt {
+.label {
   flex: none;
   width: 5.5rem;
   color: var(--color-text-muted);
-  font-size: var(--text-label);
-  font-weight: var(--weight-semibold);
 }
 
-.fact dd {
+.figures {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-3);
   min-width: 0;
   margin: 0;
 }
 
-.score {
-  margin-left: var(--space-2);
+/* 0 to 100%: the estimate (muted), the actual (brass) and the gap between them */
+.track {
+  position: relative;
+  flex: 1 1 8rem;
+  min-width: 4rem;
+  max-width: 16rem;
+  height: 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--gauge-track);
 }
 
-.muted {
+.gap {
+  position: absolute;
+  inset-block: 0;
+  left: var(--from);
+  width: calc(var(--to) - var(--from));
+  border-radius: var(--radius-pill);
+  background: var(--gauge-gap);
+  transform-origin: left;
+}
+
+.gap[data-draw] {
+  animation: gap-draw var(--dur-med) var(--ease-out) 150ms backwards;
+}
+
+.mark {
+  position: absolute;
+  top: -0.25rem;
+  left: var(--at);
+  width: 3px;
+  height: 1rem;
+  margin-left: -1.5px;
+  border-radius: 2px;
+}
+
+.mark[data-mark='estimate'] {
+  background: var(--gauge-estimate);
+}
+
+.mark[data-mark='actual'] {
+  background: var(--gauge-actual);
+}
+
+.text {
+  flex: none;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.actual {
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+}
+
+.flag {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: var(--text-label);
+  font-size: var(--text-sm);
 }
 
 .note {
   margin: 0;
-  color: var(--color-warning);
-  font-size: var(--text-sm);
-}
-
-.foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.foot > .muted {
-  flex: 1 1 12rem;
-  margin-right: var(--space-2);
+  color: var(--color-text-faint);
+  font-size: var(--text-label);
 }
 
 @keyframes result-in {
@@ -120,8 +174,34 @@
   }
 }
 
+@keyframes verdict-in {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes gap-draw {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+/* instant under reduced motion; the markers still clear, because a 0 s animation still ends */
 @media (prefers-reduced-motion: reduce) {
-  .strip {
-    animation: none;
+  .panel[data-enter],
+  .verdict[data-enter],
+  .gap[data-draw] {
+    animation-duration: 0s;
+    animation-delay: 0s;
   }
 }

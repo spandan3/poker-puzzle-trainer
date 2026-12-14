@@ -89,7 +89,7 @@ describe('HandAnalysis', () => {
     const heading = screen.getByText('Decision 2 · Flop')
     expect(screen.queryByRole('heading', { name: 'Decision 2 · Flop' })).toBeNull()
     const gradeLine = heading.nextElementSibling as HTMLElement
-    expect(gradeLine).toHaveTextContent(/^You: Check · Top EV: /)
+    expect(gradeLine).toHaveTextContent(/^Check, \d+(\.\d+)? bb behind /)
     expect(gradeLine.querySelector('[data-tone], [data-verdict]')).toBeNull()
     for (const verdict of ['Best', 'Fine', 'Mistake', 'Blunder']) {
       expect(within(gradeLine).queryByText(verdict)).toBeNull()
@@ -166,7 +166,7 @@ describe('HandAnalysis', () => {
     const { user } = setup(FULL, { show_range: true })
     await screen.findByRole('region', { name: 'Summary' })
     await user.click(within(steps()).getAllByRole('button')[1]!)
-    expect(screen.getByText(/^You: Check · Top EV: /)).toBeInTheDocument()
+    expect(screen.getByText(/^Check, \d+(\.\d+)? bb behind /)).toBeInTheDocument()
     const tabs = within(screen.getByRole('tablist', { name: 'Details' })).getAllByRole('tab')
     expect(tabs.map((t) => t.textContent)).toEqual(['Why', 'Options', 'Maths', 'Range', 'Hand'])
   })

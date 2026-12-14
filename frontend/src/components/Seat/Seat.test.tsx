@@ -131,6 +131,18 @@ describe('Seat', () => {
     expect(screen.getByText('Folded')).toBeInTheDocument()
   })
 
+  it('the stack fades once when it changes, then the marker clears', () => {
+    const { rerender } = render(<Seat seat={villain} />)
+    const stack = () => screen.getByText('97.5 bb').closest('span[class]') as HTMLElement
+    expect(stack()).toHaveAttribute('data-fade')
+    fireEvent.animationEnd(stack())
+    expect(stack()).not.toHaveAttribute('data-fade')
+    rerender(<Seat seat={villain} />)
+    expect(stack()).not.toHaveAttribute('data-fade')
+    rerender(<Seat seat={{ ...villain, stackChips: 185 }} />)
+    expect(screen.getByText('92.5 bb').closest('span[class]')).toHaveAttribute('data-fade')
+  })
+
   it('a bet that is taken away slides out once, then is gone', () => {
     const { rerender, container } = render(<Seat seat={villain} />)
     rerender(<Seat seat={{ ...villain, betChips: 0 }} />)

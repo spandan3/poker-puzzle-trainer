@@ -341,7 +341,8 @@
   }
 }
 
-/* the stack fades in when it changes (the span is keyed by its value) */
+/* the stack fades in when it changes (the span is keyed by its value; `data-fade` is a marker
+   cleared when the fade ends, so it never replays) */
 .stack[data-fade] {
   animation: fade-update var(--duration-slow) var(--ease-out);
 }
