@@ -191,7 +191,7 @@ describe('HandAnalysis', () => {
     expect(screen.getByText(FULL.judged_on_range_note)).toBeInTheDocument()
   })
 
-  it('words the judged-on note for a fold without "this run-out", as the result page does', async () => {
+  it('shows the API note after a fold, the same as on every hand', async () => {
     const last = FULL.decisions.length - 1
     const folded: Analysis = {
       ...FULL,
@@ -199,10 +199,7 @@ describe('HandAnalysis', () => {
     }
     setup(folded)
     await screen.findByRole('region', { name: 'Summary' })
-    expect(
-      screen.getByText('Graded against Villain’s range, not the cards he showed.'),
-    ).toBeInTheDocument()
-    expect(screen.queryByText(/this run-out/)).toBeNull()
+    expect(screen.getByText(FULL.judged_on_range_note)).toBeInTheDocument()
   })
 
   it('keeps the API note when Hero did not fold', async () => {
