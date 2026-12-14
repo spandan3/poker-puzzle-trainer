@@ -1,114 +1,132 @@
 :root {
   color-scheme: dark;
 
-  /* surfaces */
-  --color-bg: #0c0f14;
-  --color-bg-raised: #151a21;
-  --color-bg-sunken: #080a0e;
-  --color-panel: #171c24;
-  --color-panel-border: #283140;
-  --color-bg-glow: rgb(26 92 70 / 18%);
+  /* surfaces (Back room: warm charcoal; elevation by lightness: ground < panel < plate) */
+  --color-bg: #1d1a18;
+  --color-bar: #181513;
+  --color-panel: #24201d;
+  --color-plate: #2b2622;
+  --color-line: #3a332d;
+  --color-selection: #33291b;
+  /* a solid scrim behind modals (no blur) */
+  --color-backdrop: rgb(12 10 9 / 82%);
+  --color-bg-raised: var(--color-plate);
+  --color-bg-sunken: var(--color-bar);
+  --color-panel-border: var(--color-line);
+  /* no glow behind the page: kept only so the name still resolves */
+  --color-bg-glow: rgb(0 0 0 / 0%);
 
-  /* table: felt */
-  --color-felt: #0f5c44;
-  --color-felt-dark: #0a3b2c;
-  --color-felt-light: #156a4f;
-  --color-felt-edge: #062619;
-  --color-felt-line: rgb(255 255 255 / 9%);
+  /* table: oxblood felt (a radial: light centre, dark edge) */
+  --color-felt: #561a1b;
+  --color-felt-dark: #431415;
+  --color-felt-light: #6e2323;
+  --color-felt-edge: #2a0d0e;
+  --color-felt-line: rgb(241 233 220 / 8%);
   --color-felt-shade: rgb(0 0 0 / 55%);
 
-  /* table: rail (dark leather with a lit upper edge) */
-  --color-rail: #2b1e15;
-  --color-rail-light: #4a3424;
-  --color-rail-dark: #150e09;
-  --color-rail-highlight: rgb(255 226 186 / 16%);
-  --color-rail-trim: rgb(214 176 112 / 28%);
+  /* table: rail (dark wood, no bright trim) */
+  --color-rail: #2e211b;
+  --color-rail-light: #4a362a;
+  --color-rail-dark: #1c130f;
+  --color-rail-highlight: rgb(241 233 220 / 6%);
+  --color-rail-trim: rgb(241 233 220 / 0%);
 
   /* text */
-  --color-text: #e8edf3;
-  --color-text-muted: #a3adba;
-  --color-text-faint: #8691a0;
-  --color-text-on-accent: #07140e;
+  --color-text: #f1e9dc;
+  --color-text-muted: #a99d8d;
+  --color-text-faint: #9a8e7e;
+  /* disabled ink, read on the --color-bar fill a disabled control takes (kept at 4.5:1 for the
+     Hallmark gate 40 render check, which does not exempt inactive text); the fill and the cursor
+     change too, never the ink alone */
+  --color-text-disabled: #8c8071;
+  --color-text-on-accent: #1d1a18;
   /* text drawn on the felt (AA on its lightest point) */
-  --color-text-on-felt: #f4f8f6;
-  --color-text-on-felt-muted: #d3e6dc;
+  --color-text-on-felt: #f6efe3;
+  --color-text-on-felt-muted: #dccfba;
 
-  /* accents and states */
-  --color-accent: #3ddc97;
-  --color-accent-strong: #27b87b;
-  --color-accent-soft: rgb(61 220 151 / 16%);
-  --color-focus: #8ab4ff;
-  --color-danger: #ff6b6b;
-  --color-warning: #f5b84a;
-  --color-info: #6cb6ff;
+  /* accents and states: brass marks only the primary action, the current selection, the user's
+     seat and line, focus rings, chips and chart lines */
+  --color-brass: #d4a85a;
+  --color-accent: var(--color-brass);
+  --color-accent-strong: #e3bd78;
+  --color-accent-soft: rgb(212 168 90 / 16%);
+  --color-focus: var(--color-brass);
+  --color-villain: #e0a08f;
+  --color-error: #e87a68;
+  --color-danger: var(--color-error);
+  --color-warning: #e0a05a;
+  --color-info: #a9b7a0;
 
   /* verdicts */
-  --color-verdict-best: #3ddc97;
-  --color-verdict-fine: #8ecbff;
-  --color-verdict-mistake: #f5b84a;
-  --color-verdict-blunder: #ff6b6b;
+  --color-verdict-best: #9fc98a;
+  --color-verdict-fine: #c9c27a;
+  --color-verdict-mistake: #e0a05a;
+  --color-verdict-blunder: #ec8472;
 
-  /* cards */
-  --color-card-face: #fbfaf6;
-  --color-card-face-shade: #efece3;
-  --color-card-edge: #c9c4b6;
-  --color-suit-red: #c8202f;
-  --color-suit-black: #17202b;
-  --color-card-back: #1b3a7a;
-  --color-card-back-dark: #12285a;
-  --color-card-back-pattern: rgb(140 170 235 / 38%);
-  --color-card-back-frame: #e9eef8;
-  --color-slot-outline: rgb(255 255 255 / 30%);
+  /* cards: bone face, two-colour deck, oxblood back */
+  --color-card-face: #f6efe3;
+  --color-card-face-shade: #ebe2d1;
+  --color-card-edge: #c8baa3;
+  --color-suit-red: #a3261f;
+  --color-suit-black: #1d1a18;
+  --color-card-back: #7a2a26;
+  --color-card-back-dark: #5a1d1b;
+  --color-card-back-pattern: rgb(246 239 227 / 24%);
+  --color-card-back-frame: #f6efe3;
+  --color-slot-outline: rgb(241 233 220 / 30%);
   --color-slot-fill: rgb(0 0 0 / 14%);
 
   /* seats */
-  --color-seat-bg: #121820;
-  --color-seat-bg-top: #1b232e;
-  --color-seat-border: rgb(255 255 255 / 10%);
-  --color-seat-hero-border: rgb(61 220 151 / 55%);
-  --color-seat-hero-glow: rgb(61 220 151 / 18%);
-  --color-badge-bg: rgb(255 255 255 / 8%);
-  --color-badge-border: rgb(255 255 255 / 14%);
-  --color-badge-text: #c9d1dc;
-  --color-profile-bg: rgb(245 184 74 / 14%);
-  --color-profile-border: rgb(245 184 74 / 45%);
-  --color-profile-text: #f6c873;
-  --color-allin-bg: rgb(255 107 107 / 16%);
-  --color-allin-text: #ff9a9a;
-  --color-tooltip-bg: #f1f4f8;
-  --color-tooltip-text: #121820;
-  --color-dealer-face: #f7f5ef;
-  --color-dealer-ring: #c9c4b6;
-  --color-dealer-text: #141a22;
-  --color-bet-bg: rgb(6 20 14 / 72%);
-  --color-bet-text: #f2f5f8;
+  --color-seat-bg: var(--color-plate);
+  --color-seat-bg-top: #2f2a25;
+  --color-seat-border: var(--color-line);
+  --color-seat-hero-border: var(--color-brass);
+  --color-seat-hero-glow: rgb(0 0 0 / 0%);
+  --color-badge-bg: rgb(241 233 220 / 8%);
+  --color-badge-border: rgb(241 233 220 / 14%);
+  --color-badge-text: #cfc4b2;
+  --color-profile-bg: rgb(169 157 141 / 14%);
+  --color-profile-border: rgb(169 157 141 / 40%);
+  --color-profile-text: #cfc4b2;
+  --color-allin-bg: rgb(224 112 95 / 16%);
+  --color-allin-text: #f2a595;
+  --color-tooltip-bg: #f1e9dc;
+  --color-tooltip-text: #1d1a18;
+  --color-dealer-face: #f6efe3;
+  --color-dealer-ring: #c8baa3;
+  --color-dealer-text: #1d1a18;
+  --color-bet-bg: rgb(24 21 19 / 72%);
+  --color-bet-text: #f1e9dc;
 
-  /* chips */
-  --color-chip: #e9edf2;
-  --color-chip-edge: #c23b3b;
-  --color-chip-side: #9b2c2c;
-  --color-chip-text: #1a2029;
-  --color-chip-alt: #2f6fd0;
-  --color-chip-alt-side: #224f96;
-  --color-chip-stripe: rgb(255 255 255 / 85%);
+  /* chips: brass, with a bone alternate */
+  --color-chip: #d4a85a;
+  --color-chip-edge: #8f6a2c;
+  --color-chip-side: #8f6a2c;
+  --color-chip-text: #1d1a18;
+  --color-chip-alt: #e6dcc9;
+  --color-chip-alt-side: #b3a68e;
+  --color-chip-stripe: rgb(29 26 24 / 55%);
 
   /* typography */
   --font-sans:
-    system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+    'Hanken Grotesk Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Gloock', ui-serif, serif;
   --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
-  --font-card: 'Helvetica Neue', Arial, system-ui, sans-serif;
+  --font-card: var(--font-sans);
+  /* a ratio of about 1.2 from the 16 px body; nothing under 11 px */
   --text-2xs: 0.6875rem;
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-md: 1rem;
-  --text-lg: 1.25rem;
-  --text-xl: 1.625rem;
+  --text-lg: 1.2rem;
+  --text-xl: 1.44rem;
+  --text-2xl: 1.728rem;
+  --text-display: 2.5rem;
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
   --weight-bold: 700;
   --weight-black: 800;
-  --tracking-caps: 0.06em;
 
   /* spacing */
   --space-1: 0.25rem;
@@ -122,7 +140,7 @@
   /* radii */
   --radius-sm: 4px;
   --radius-md: 8px;
-  --radius-lg: 14px;
+  --radius-lg: 10px;
   --radius-pill: 999px;
 
   /* card sizes (width; height follows the 5:7 card ratio) */
@@ -150,14 +168,18 @@
   --focus-ring: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-focus);
 
   /* motion */
-  --duration-fast: 120ms;
-  --duration-base: 200ms;
-  --duration-slow: 350ms;
-  --duration-deal: 120ms;
-  --duration-deal-in: 320ms;
-  --duration-flip: 380ms;
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-med: 420ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.3, 1.35, 0.5, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --duration-fast: var(--dur-micro);
+  --duration-base: var(--dur-short);
+  --duration-slow: var(--dur-med);
+  --duration-deal: 120ms;
+  --duration-deal-in: var(--dur-med);
+  --duration-flip: var(--dur-med);
 
   /* z-index */
   --z-table: 1;

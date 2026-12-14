@@ -1,3 +1,9 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: custom · redesign: full
+ * paper: dark warm charcoal (#1d1a18) · accent: warm brass (#d4a85a) · display: Gloock (high-contrast serif) · body: Hanken Grotesk
+ * nav: kept · signature: oxblood baize table under a dark wooden rail · states: disabled, selected, focus, busy, result
+ * axes: dark/serif/brass · posture: a private card room at night · contrast: pass · v2.0.0
+ * idea: "a private card room at night" · vibe: "warm charcoal, oxblood baize, bone cards, brass" */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: V, the screens are recomposed in the later M13 tasks */
 @import './tokens.css';
 @import './tokens.answer.css';
 @import './tokens.results.css';
@@ -15,6 +21,20 @@ body,
   height: 100%;
 }
 
+html,
+body {
+  overflow-x: clip;
+}
+
+html {
+  scrollbar-color: var(--color-line) var(--color-bg);
+}
+
+::selection {
+  background: var(--color-brass);
+  color: var(--color-bg);
+}
+
 body {
   margin: 0;
   background: var(--color-bg);
@@ -22,6 +42,7 @@ body {
   font-family: var(--font-sans);
   font-size: var(--text-md);
   line-height: 1.45;
+  font-synthesis: none;
   -webkit-font-smoothing: antialiased;
 }
 

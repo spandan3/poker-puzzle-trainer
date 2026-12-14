@@ -4,10 +4,8 @@
   min-width: 0;
   padding: var(--space-4) var(--space-5);
   background: var(--answer-bg);
-  border: 1px solid var(--answer-border);
-  border-left: 4px solid var(--verdict-colour, var(--answer-border));
+  border: 1px solid var(--verdict-colour, var(--answer-border));
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-panel);
   font-variant-numeric: tabular-nums;
   animation: result-in var(--duration-slow) var(--ease-out) both;
 }
@@ -75,8 +73,6 @@
   color: var(--color-text-muted);
   font-size: var(--text-label);
   font-weight: var(--weight-semibold);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .fact dd {

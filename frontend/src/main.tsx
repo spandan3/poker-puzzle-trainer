@@ -1,5 +1,7 @@
 import { lazy, StrictMode, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
+import '@fontsource-variable/hanken-grotesk'
+import '@fontsource/gloock'
 import { App } from './app/App'
 import './styles/global.css'
 

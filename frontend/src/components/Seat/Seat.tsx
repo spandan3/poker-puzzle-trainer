@@ -4,6 +4,7 @@ import type { SeatInfo, SeatProfile } from '../../lib/seats'
 import { Card } from '../Card/Card'
 import { ChipStack } from './ChipStack'
 import styles from './Seat.module.css'
+import utilities from '../../styles/utilities.module.css'
 
 export interface SeatProps {
   seat: SeatInfo
@@ -47,11 +48,11 @@ export function Seat({ seat, className }: SeatProps) {
         <div className={styles.row}>
           {allIn ? (
             <span className={styles.allIn}>
-              <span className={styles.srOnly}>Stack 0 bb, </span>All-in
+              <span className={utilities.srOnly}>Stack 0 bb, </span>All-in
             </span>
           ) : (
             <span key={seat.stackChips} className={styles.stack} data-fade="">
-              <span className={styles.srOnly}>Stack </span>
+              <span className={utilities.srOnly}>Stack </span>
               {formatBb(seat.stackChips)}
             </span>
           )}
@@ -69,7 +70,7 @@ export function Seat({ seat, className }: SeatProps) {
         <div className={styles.bet} data-part="bet">
           <ChipStack chips={seat.betChips} />
           <span className={styles.betAmount}>
-            <span className={styles.srOnly}>Bet </span>
+            <span className={utilities.srOnly}>Bet </span>
             {formatBb(seat.betChips)}
           </span>
         </div>

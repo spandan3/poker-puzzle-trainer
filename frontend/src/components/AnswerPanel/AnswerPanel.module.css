@@ -27,7 +27,6 @@
   font-size: var(--text-2xs);
   font-weight: var(--weight-medium);
   line-height: 1;
-  text-transform: uppercase;
 }
 
 /* ---------------------------------------------------------------- equity and range read */
@@ -675,15 +674,6 @@
   overflow: hidden;
 }
 
-.srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 .reason {
   margin: 0;
   color: var(--color-text-muted);
@@ -709,7 +699,6 @@
   font-size: var(--text-md);
   font-weight: var(--weight-bold);
   letter-spacing: 0.01em;
-  box-shadow: 0 4px 14px rgb(61 220 151 / 25%);
   cursor: pointer;
   transition:
     background var(--duration-fast) var(--ease-out),
@@ -726,10 +715,9 @@
 }
 
 .submit .kbd {
-  border-color: rgb(0 0 0 / 22%);
-  background: rgb(0 0 0 / 10%);
+  border-color: var(--answer-submit-kbd-border);
+  background: var(--answer-submit-kbd-bg);
   color: var(--answer-submit-text);
-  text-transform: none;
 }
 
 .submit:disabled {

@@ -1,12 +1,12 @@
 /* Tokens for the results view (M6): all defined here, so later tasks only use them. */
 :root {
   /* range grid */
-  --range-fill: var(--color-accent);
-  --range-blocked-hatch: rgb(255 255 255 / 18%);
+  --range-fill: var(--color-villain);
+  --range-blocked-hatch: rgb(241 233 220 / 18%);
 
   /* Best / You badges in the options table */
   --badge-best: var(--color-verdict-best);
-  --badge-you: var(--color-info);
+  --badge-you: var(--color-brass);
 
   /* maths tab: the formula boxes */
   --maths-formula-bg: var(--color-bg-sunken);

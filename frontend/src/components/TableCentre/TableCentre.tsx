@@ -4,6 +4,7 @@ import type { Award } from '../../lib/play'
 import { awardText } from '../../lib/play'
 import { Card } from '../Card/Card'
 import styles from './TableCentre.module.css'
+import utilities from '../../styles/utilities.module.css'
 
 export interface TableCentreProps {
   /** Dealt board cards (0 to 5). */
@@ -63,7 +64,7 @@ export function TableCentre({
   const pct = potOdds !== null && showPotOdds ? formatPct(potOdds) : null
   return (
     <div className={styles.centre} data-centre-budget="">
-      <span className={styles.srOnly}>Board: {summary}</span>
+      <span className={utilities.srOnly}>Board: {summary}</span>
       <div className={styles.board} aria-hidden="true">
         {slots.map((card, i) => (
           <Card

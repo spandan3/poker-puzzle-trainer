@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
-import { endOpenSession, expectBarFits, wideFont } from './helpers'
+import { endOpenSession, expectBarFits, fontsReady, wideFont } from './helpers'
 
 // 5-max Play: one live hand through the real backend (there is no seeded hook, so the test is
 // built to hold for any deal), and the table's layout states on routed `play5_*` fixtures.
@@ -153,6 +153,7 @@ async function routePlay5(page: Page, session: 'hero_to_act' | 'side_pot' | 'her
 
 /** No page scroll in either direction, a one-row bar, and no seat or control cut off. */
 async function expectFits(page: Page, width: number, height: number, state: string) {
+  await fontsReady(page)
   const over = await page.evaluate(() => {
     const html = document.documentElement
     return {

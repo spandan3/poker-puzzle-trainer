@@ -5,6 +5,7 @@ import { MathsPanel } from './MathsPanel'
 import { OptionsTable } from './OptionsTable'
 import { RangePanel } from './RangePanel'
 import styles from './DecisionDetails.module.css'
+import utilities from '../../styles/utilities.module.css'
 
 const TAB_KEY = 'ppt.resultTab.v2'
 
@@ -111,7 +112,7 @@ export const DecisionDetails = forwardRef<DecisionDetailsHandle, DecisionDetails
 
     return (
       <section ref={rootRef} className={styles.details} aria-label="Details">
-        <h2 className={styles.srOnly}>Details</h2>
+        <h2 className={utilities.srOnly}>Details</h2>
         <div role="tablist" aria-label="Details" className={styles.tabs} onKeyDown={onKeyDown}>
           {tabs.map((tab) => (
             <button

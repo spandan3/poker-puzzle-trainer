@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { MouseEvent } from 'react'
 import { chartScale } from '../../lib/stats'
 import styles from './Charts.module.css'
+import utilities from '../../styles/utilities.module.css'
 
 export interface LinePoint {
   x: number
@@ -233,7 +234,7 @@ export function LineChart({
           </div>
         )}
       </div>
-      <p className={styles.srOnly}>{summary}</p>
+      <p className={utilities.srOnly}>{summary}</p>
       <details
         className={styles.data}
         onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)}

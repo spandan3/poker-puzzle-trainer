@@ -28,6 +28,7 @@ import type { SessionHandsApi } from './SessionHands'
 import { SessionHands } from './SessionHands'
 import { StartPanel } from './StartPanel'
 import styles from './Play.module.css'
+import utilities from '../../styles/utilities.module.css'
 import layout from '../../styles/tableLayout.module.css'
 
 export type PlayPageApi = HandAnalysisApi & SessionHandsApi
@@ -186,7 +187,7 @@ export function PlayPage({
 
   // visually hidden: the table needs the height, but every page has an h2
   const heading = (
-    <h2 className={styles.srOnly} ref={headingRef} data-play-heading tabIndex={-1}>
+    <h2 className={utilities.srOnly} ref={headingRef} data-play-heading tabIndex={-1}>
       Play
     </h2>
   )
