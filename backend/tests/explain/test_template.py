@@ -81,11 +81,11 @@ def river_call(res):
         ],
         "verdict": [
             (
-                f"You chose Call (EV {_ev(res, 'Call')}), the top play against Villain's range. "
+                f"You chose Call (EV {_ev(res, 'Call')}), the top play against Villain’s range. "
                 "Verdict: Best."
             ),
             (
-                f"Your equity against Villain's whole range is {n['eq']}. Calling 10 bb into a "
+                f"Your equity against Villain’s range is {n['eq']}. Calling 10 bb into a "
                 f"pot of 23 bb needs 10 bb / (23 bb + 10 bb) = {n['pot_odds']} equity; "
                 f"{n['eq']} is above that, so calling beats folding."
             ),
@@ -97,7 +97,7 @@ def river_call(res):
         "villain": [
             LAG,
             (
-                "Villain's range narrowed with each action: Pre-flop: calls; Flop: bets 1.5 bb "
+                "Villain’s range narrowed with each action: Pre-flop: calls; Flop: bets 1.5 bb "
                 "(30% pot); Turn: bets 2.5 bb (31% pot); River: bets 10 bb (77% pot)."
             ),
             GRADED_ON_RANGE.format(subject="puzzle"),
@@ -118,10 +118,10 @@ def flop_bet_best(res):
         ],
         "verdict": [
             (
-                f"You chose Bet 33% (EV {_ev(res, 'Bet 33%')}), the top play against Villain's "
+                f"You chose Bet 33% (EV {_ev(res, 'Bet 33%')}), the top play against Villain’s "
                 "range. Verdict: Best."
             ),
-            f"Your equity against Villain's whole range is {n['eq']}.",
+            f"Your equity against Villain’s range is {n['eq']}.",
             (
                 f"Bet 33%: Villain folds {_folds(res, 'Bet 33%')} of the time, more than the "
                 f"{n['needs']} a bet this size needs to profit on folds alone "
@@ -130,13 +130,13 @@ def flop_bet_best(res):
                 f"{_eq_continue(res, 'Bet 33%')} equity against the hands that continue."
             ),
             (
-                f"Right now you are ahead of {n['ahead']} of Villain's range. The largest parts "
+                f"Right now you are ahead of {n['ahead']} of Villain’s range. The largest parts "
                 f"of the range are {_cat(res, 'Weak draw')} and {_cat(res, 'Air')}."
             ),
         ],
         "villain": [
             LAG,
-            "Villain's range narrowed with each action: Pre-flop: opens to 2.5 bb.",
+            "Villain’s range narrowed with each action: Pre-flop: opens to 2.5 bb.",
             GRADED_ON_RANGE.format(subject="puzzle"),
         ],
     }
@@ -156,16 +156,16 @@ def preflop_fold(res):
             (
                 f"You chose Fold (EV {_ev(res, 'Fold')}). The top play was Raise 2.5x "
                 f"(EV {_ev(res, 'Raise 2.5x')}), so your choice gives up {n['loss']} against "
-                "Villain's range. That is close to the top play, so the verdict is Fine."
+                "Villain’s range. That is close to the top play, so the verdict is Fine."
             ),
-            f"Your equity against Villain's whole range is {n['eq']}.",
+            f"Your equity against Villain’s range is {n['eq']}.",
             (
                 f"Raise 2.5x: Villain folds {_folds(res, 'Raise 2.5x')} of the time, less than "
                 f"the {_needs(res, 'Raise 2.5x')} a raise this size needs to profit on folds "
-                "alone (2 bb / (1.5 bb + 2 bb)), so folds alone don't pay for it: it relies on "
+                "alone (2 bb / (1.5 bb + 2 bb)), so folds alone don’t pay for it: it relies on "
                 f"your {_eq_continue(res, 'Raise 2.5x')} equity against the hands that continue."
             ),
-            f"Right now you are ahead of {n['ahead']} of Villain's range.",
+            f"Right now you are ahead of {n['ahead']} of Villain’s range.",
         ],
         "villain": [
             LAG,
@@ -179,7 +179,7 @@ def river_check_best_bet_chosen(res):
     n = _numbers(res)
     return {
         "headline": (
-            f"Check was the top play; betting 75% loses {n['loss']} against Villain's range."
+            f"Check was the top play; betting 75% loses {n['loss']} against Villain’s range."
         ),
         "hand": [
             (
@@ -196,16 +196,16 @@ def river_check_best_bet_chosen(res):
             (
                 f"You chose Bet 75% (EV {_ev(res, 'Bet 75%')}). The top play was Check "
                 f"(EV {_ev(res, 'Check')}), so your choice gives up {n['loss']} against "
-                "Villain's range. Verdict: Mistake."
+                "Villain’s range. Verdict: Mistake."
             ),
             (
-                f"Your equity against Villain's whole range is {n['eq']}. Checking does better "
+                f"Your equity against Villain’s range is {n['eq']}. Checking does better "
                 f"than the most profitable bet, Bet 33% (EV {_ev(res, 'Bet 33%')})."
             ),
             (
                 f"Bet 75%: Villain folds {_folds(res, 'Bet 75%')} of the time, less than the "
                 f"{n['needs']} a bet this size needs to profit on folds alone "
-                "(6 bb / (8 bb + 6 bb)), so folds alone don't pay for it: it relies on your "
+                "(6 bb / (8 bb + 6 bb)), so folds alone don’t pay for it: it relies on your "
                 f"{_eq_continue(res, 'Bet 75%')} equity against the hands that continue."
             ),
             (
@@ -216,7 +216,7 @@ def river_check_best_bet_chosen(res):
         "villain": [
             STICKY,
             (
-                "Villain's range narrowed with each action: Pre-flop: opens to 2.5 bb; Flop: "
+                "Villain’s range narrowed with each action: Pre-flop: opens to 2.5 bb; Flop: "
                 "calls; Turn: checks."
             ),
             GRADED_ON_RANGE.format(subject="puzzle"),
@@ -230,7 +230,7 @@ def custom_matched(res):
         "headline": "Bet 1 bb was the top play, and you found it.",
         "verdict_0": (
             f"You chose Bet 1 bb (EV {fmt.ev_bb(_chosen(res)['ev_bb'])}), which matched or "
-            "beat the top listed play (Bet 33%) against Villain's range. Verdict: Best."
+            "beat the top listed play (Bet 33%) against Villain’s range. Verdict: Best."
         ),
     }
 
@@ -276,7 +276,7 @@ _LOSS = re.compile(r"\byou (won|lost|win|lose)\b", re.IGNORECASE)
 
 def _assert_sound(p, res):
     """The template passes the guardrail against its own facts' values, and never mentions
-    Villain's cards, the run-out after the decision or who won."""
+    Villain’s cards, the run-out after the decision or who won."""
     f = facts(res, p)
     text = text_of(res["explanation"])
     assert res["explanation"] == render(f)
@@ -338,7 +338,7 @@ def test_custom_size_that_beats_the_top_play_is_the_top_play():
     assert e["headline"] == "Bet 1 bb was the top play, and you found it."
     assert e["sections"][1]["paragraphs"][0] == (
         f"You chose Bet 1 bb (EV {fmt.ev_bb(_chosen(res)['ev_bb'])}), the top play against "
-        "Villain's range. Verdict: Best."
+        "Villain’s range. Verdict: Best."
     )
 
 
@@ -361,7 +361,7 @@ def test_headline_follows_verdict_line():
     p = puzzle(17, "flop")  # facing a raise: call best (2.26 bb), raise 2.5x fine, fold lost
     texts = [result(p, option=i)["explanation"]["headline"] for i in range(3)]
     assert texts == [
-        "Call was the top play; folding loses 2.26 bb against Villain's range.",
+        "Call was the top play; folding loses 2.26 bb against Villain’s range.",
         "Call was the top play, and you found it.",
         "Raise 2.5x was close: within 0.67 bb of the top play, Call.",
     ]
@@ -384,7 +384,7 @@ def test_range_steps_are_grouped_by_street():
     res = result(puzzle(17, "flop"), option=1)  # attempt_call: Villain checks, then raises
     villain = res["explanation"]["sections"][2]["paragraphs"][1]
     assert villain == (
-        "Villain's range narrowed with each action: Pre-flop: calls; "
+        "Villain’s range narrowed with each action: Pre-flop: calls; "
         "Flop: checks, then raises to 4.5 bb."
     )
 
@@ -429,7 +429,7 @@ def test_fold_equity_close_to_when_the_shown_numbers_disagree():
     options = tuple(best if o.is_best else o for o in f.options)
     text = render(_with(f, options=options))["sections"][1]["paragraphs"][2]
     assert text.startswith(f"Bet 33%: Villain folds {f.best.fold_freq} of the time, close to the ")
-    assert "so folds alone don't pay for it: it relies on your" in text
+    assert "so folds alone don’t pay for it: it relies on your" in text
 
 
 def test_pot_odds_against_realised_equity_out_of_position():

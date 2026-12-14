@@ -108,10 +108,10 @@
       {
         "id": "verdict",
         "paragraphs": [
-          "You chose Bet 33% (EV 2.29 bb), the top play against Villain's range. Verdict: Best.",
-          "Your equity against Villain's whole range is 46.4%.",
+          "You chose Bet 33% (EV 2.29 bb), the top play against Villain\u2019s range. Verdict: Best.",
+          "Your equity against Villain\u2019s range is 46.4%.",
           "Bet 33%: Villain folds 34% of the time, more than the 23.1% a bet this size needs to profit on folds alone (1.5 bb / (5 bb + 1.5 bb)), so folds alone pay for it, even when every hand that continues beats you. On top of that, you have 37.1% equity against the hands that continue.",
-          "Right now you are ahead of 47.0% of Villain's range. The largest parts of the range are Weak draw (20.6% of it; your equity 61%) and Air (20.6% of it; your equity 80%)."
+          "Right now you are ahead of 47.0% of Villain\u2019s range. The largest parts of the range are Weak draw (20.6% of it; your equity 61%) and Air (20.6% of it; your equity 80%)."
         ],
         "title": "The verdict"
       },
@@ -119,7 +119,7 @@
         "id": "villain",
         "paragraphs": [
           "Villain is a LAG player. Loose-aggressive: wide ranges, frequent pressure, more bluffs.",
-          "Villain's range narrowed with each action: Pre-flop: opens to 2.5 bb.",
+          "Villain\u2019s range narrowed with each action: Pre-flop: opens to 2.5 bb.",
           "The range in the Range tab is the range this puzzle was graded on."
         ],
         "title": "Villain"
@@ -144,7 +144,7 @@
     "ev_loss_bb": 0.0,
     "ev_loss_chips": 0.0,
     "intent": "value",
-    "intent_flag": "You labelled this a value bet, but better hands usually continue, though you still have real equity, so it's a semi-bluff.",
+    "intent_flag": "You labelled this a value bet, but better hands usually continue, though you still have real equity, so it\u2019s a semi-bluff.",
     "intent_truth": "semi_bluff",
     "pot_odds": null,
     "range_read_error": 0.03040173724,
@@ -152,7 +152,7 @@
     "range_read_score": "great",
     "verdict": "best"
   },
-  "judged_on_range_note": "Graded against Villain's whole range, not this run-out.",
+  "judged_on_range_note": "Graded against Villain\u2019s range.",
   "options": [
     {
       "ahead_vs_continue": null,
@@ -9826,7 +9826,7 @@
   "simplifications": [
     {
       "code": "check_reply",
-      "text": "After Hero checks, Villain's bet and Hero's response are simplified: on the river Hero only folds or calls; before the river Villain's bet behind is not modelled."
+      "text": "After Hero checks, Villain\u2019s bet and Hero\u2019s response are simplified: on the river Hero only folds or calls; before the river Villain\u2019s bet behind is not modelled."
     },
     {
       "code": "realisation_position",

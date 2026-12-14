@@ -74,7 +74,7 @@
   ],
   "explanation": {
     "fallback": null,
-    "headline": "Bet 33% was the top play; checking loses 2.62 bb against Villain's range.",
+    "headline": "Bet 33% was the top play; checking loses 2.62 bb against Villain\u2019s range.",
     "model": null,
     "sections": [
       {
@@ -88,8 +88,8 @@
       {
         "id": "verdict",
         "paragraphs": [
-          "You chose Check (EV 0.55 bb). The top play was Bet 33% (EV 3.17 bb), so your choice gives up 2.62 bb against Villain's range. Verdict: Mistake.",
-          "Your equity against Villain's whole range is 5.4%.",
+          "You chose Check (EV 0.55 bb). The top play was Bet 33% (EV 3.17 bb), so your choice gives up 2.62 bb against Villain\u2019s range. Verdict: Mistake.",
+          "Your equity against Villain\u2019s range is 5.4%.",
           "Bet 33%: Villain folds 43% of the time, more than the 25.7% a bet this size needs to profit on folds alone (4.5 bb / (13 bb + 4.5 bb)), so folds alone pay for it, even when every hand that continues beats you. On top of that, you have 1.0% equity against the hands that continue.",
           "The largest parts of the range are Air (35.3% of it; your equity 15%) and Weak made hand (24.7% of it; your equity 0%)."
         ],
@@ -99,7 +99,7 @@
         "id": "villain",
         "paragraphs": [
           "Villain is a LAG player. Loose-aggressive: wide ranges, frequent pressure, more bluffs.",
-          "Villain's range narrowed with each action: Pre-flop: opens to 2.5 bb; Flop: checks; Turn: bets 4 bb (80% pot).",
+          "Villain\u2019s range narrowed with each action: Pre-flop: opens to 2.5 bb; Flop: checks; Turn: bets 4 bb (80% pot).",
           "The range in the Range tab is the range this puzzle was graded on."
         ],
         "title": "Villain"
@@ -129,7 +129,7 @@
     "range_read_score": null,
     "verdict": "mistake"
   },
-  "judged_on_range_note": "Graded against Villain's whole range, not this run-out.",
+  "judged_on_range_note": "Graded against Villain\u2019s range.",
   "options": [
     {
       "ahead_vs_continue": null,
@@ -16319,7 +16319,7 @@
   "simplifications": [
     {
       "code": "check_reply",
-      "text": "After Hero checks, Villain's bet and Hero's response are simplified: on the river Hero only folds or calls; before the river Villain's bet behind is not modelled."
+      "text": "After Hero checks, Villain\u2019s bet and Hero\u2019s response are simplified: on the river Hero only folds or calls; before the river Villain\u2019s bet behind is not modelled."
     },
     {
       "code": "reraise_reply",

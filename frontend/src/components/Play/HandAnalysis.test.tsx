@@ -199,7 +199,9 @@ describe('HandAnalysis', () => {
     }
     setup(folded)
     await screen.findByRole('region', { name: 'Summary' })
-    expect(screen.getByText("Graded against Villain's whole range.")).toBeInTheDocument()
+    expect(
+      screen.getByText('Graded against Villain’s range, not the cards he showed.'),
+    ).toBeInTheDocument()
     expect(screen.queryByText(/this run-out/)).toBeNull()
   })
 

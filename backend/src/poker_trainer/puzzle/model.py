@@ -139,10 +139,10 @@ SIMPLIFICATIONS: Mapping[str, str] = MappingProxyType(
         "realisation": "Before the river, Hero is assumed to realise full equity.",
         "realisation_position": realisation_text(load_config().realisation),
         "reraise_reply": "After a Villain re-raise, Hero only folds or calls.",
-        "preflop_size": "Pre-flop, Villain's responses don't depend on Hero's raise size.",
+        "preflop_size": "Pre-flop, Villain’s responses don’t depend on Hero’s raise size.",
         "check_reply": (
-            "After Hero checks, Villain's bet and Hero's response are simplified: on the river "
-            "Hero only folds or calls; before the river Villain's bet behind is not modelled."
+            "After Hero checks, Villain’s bet and Hero’s response are simplified: on the river "
+            "Hero only folds or calls; before the river Villain’s bet behind is not modelled."
         ),
     }
 )
