@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import type { AnimationEvent, MouseEvent } from 'react'
 import { chartScale } from '../../lib/stats'
 import styles from './Charts.module.css'
@@ -32,7 +32,7 @@ export interface LineChartProps {
   empty?: string
   /** points with x below this sit on a shaded band ("Fewer than N puzzles") */
   warmUp?: number
-  /** the pointer tooltip's text (default "Puzzle n · rolling average: value") */
+  /** the pointer tooltip's text (default "Puzzle n, rolling average: value") */
   tooltipLabel?: (x: number, y: number) => string
   /** draw each line in once (the area fades in after it); the parent owns "once", the chart only plays it */
   drawIn?: boolean
@@ -60,6 +60,15 @@ export function LineChart({
 }: LineChartProps) {
   // the draw marker is set at mount and cleared when the area's fade ends or is cancelled
   const [drawing, setDrawing] = useState(drawIn && !reducedMotion())
+  // a chart hidden mid-draw cancels its animation instead of ending it; React has no prop for that
+  const cancelDraw = useCallback((node: SVGSVGElement | null) => {
+    if (!node) return
+    const onCancel = (e: Event) => {
+      if ((e.target as Element).getAttribute('data-mark') === 'area') setDrawing(false)
+    }
+    node.addEventListener('animationcancel', onCancel)
+    return () => node.removeEventListener('animationcancel', onCancel)
+  }, [])
   // the data table's rows exist only while it is open (a 500-row table would otherwise sit in the DOM)
   const [open, setOpen] = useState(false)
   // the point under the pointer (a pointer aid only: keyboard users have the data table)
@@ -151,7 +160,7 @@ export function LineChart({
   const warmUpOn = warmUp !== undefined && xs.length > 0 && xMin < warmUp
   const warmUpRight = warmUp === undefined ? 0 : sx(Math.min(warmUp, xMax))
   const tip =
-    tooltipLabel ?? ((x: number, y: number) => `${xLabel} ${x} · rolling average: ${format(y)}`)
+    tooltipLabel ?? ((x: number, y: number) => `${xLabel} ${x}, rolling average: ${format(y)}`)
 
   // the nearest point by x, from the pointer's place in the SVG's own coordinates
   const onMove = (event: MouseEvent<SVGSVGElement>) => {
@@ -173,16 +182,6 @@ export function LineChart({
   const endDraw = (e: AnimationEvent<SVGSVGElement>) => {
     if ((e.target as Element).getAttribute('data-mark') === 'area') setDrawing(false)
   }
-  // a chart hidden mid-draw cancels its animation instead of ending it; React has no prop for that
-  const cancelDraw = (node: SVGSVGElement | null) => {
-    if (!node) return
-    const onCancel = (e: Event) => {
-      if ((e.target as Element).getAttribute('data-mark') === 'area') setDrawing(false)
-    }
-    node.addEventListener('animationcancel', onCancel)
-    return () => node.removeEventListener('animationcancel', onCancel)
-  }
-
   return (
     <figure className={styles.figure}>
       {series.length > 1 && (

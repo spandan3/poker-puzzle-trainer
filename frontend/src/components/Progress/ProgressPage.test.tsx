@@ -308,7 +308,7 @@ describe('ProgressPage', () => {
     fireEvent.mouseMove(chart, { clientX: 900 })
     const last = statsFixture().trend.at(-1)!
     expect(screen.getByTestId('chart-tooltip')).toHaveTextContent(
-      `Puzzle ${last.n} · rolling average: ${formatEvBb(last.ev_lost_bb_avg)}`,
+      `Puzzle ${last.n}, rolling average: ${formatEvBb(last.ev_lost_bb_avg)}`,
     )
   })
 
