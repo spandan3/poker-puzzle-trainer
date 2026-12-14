@@ -38,6 +38,18 @@ describe('Breakdowns', () => {
     expect(screen.getByRole('tab', { name: 'Street' })).toHaveFocus()
   })
 
+  it('is built on the shared Tabs: End and Home move the selection, every panel is in the DOM', async () => {
+    const user = userEvent.setup()
+    render(<Breakdowns breakdowns={breakdowns} />)
+    expect(screen.getByRole('tablist', { name: 'Breakdown by' })).toBeVisible()
+    expect(screen.getAllByRole('tabpanel', { hidden: true })).toHaveLength(3)
+    screen.getByRole('tab', { name: 'Street' }).focus()
+    await user.keyboard('{End}')
+    expect(screen.getByRole('tab', { name: 'Villain', selected: true })).toHaveFocus()
+    await user.keyboard('{ArrowRight}')
+    expect(screen.getByRole('tab', { name: 'Street', selected: true })).toHaveFocus()
+  })
+
   it('shows EV lost with two fixed decimals so the column lines up', async () => {
     const user = userEvent.setup()
     const rows = [

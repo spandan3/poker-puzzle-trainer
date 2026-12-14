@@ -25,8 +25,8 @@ export function DailyGoal({ days, onNavigate, utcNote = false }: DailyGoalProps)
       </h3>
       <Panel>
         <div className={styles.goalRow}>
-          <p className={styles.goalSummary}>
-            Goal: {days.goal} a day ·{' '}
+          <div className={styles.goalLeft}>
+            <p className={styles.goalSummary}>Goal: {days.goal} a day</p>
             <a
               href={pathOf('settings')}
               className={styles.textLink}
@@ -39,9 +39,9 @@ export function DailyGoal({ days, onNavigate, utcNote = false }: DailyGoalProps)
             >
               Change in Settings
             </a>
-          </p>
+          </div>
           <p className={styles.goalSummary}>
-            Today {days.today} / {days.goal} · current streak {days.current_streak} · best{' '}
+            Today {days.today} / {days.goal}, current streak {days.current_streak}, best{' '}
             {days.best_streak}
           </p>
         </div>

@@ -56,7 +56,52 @@ describe('LineChart', () => {
         ],
       },
     ])
-    expect(container.querySelectorAll('path')).toHaveLength(2)
+    expect(container.querySelectorAll('path[data-series]')).toHaveLength(2)
+  })
+
+  it('draws the line in only when drawIn is set', () => {
+    const series = [
+      {
+        label: 'A',
+        points: [
+          { x: 1, y: 1 },
+          { x: 2, y: 2 },
+        ],
+      },
+    ]
+    const on = render(<LineChart title="EV lost" series={series} yLabel="bb" format={fmt} drawIn />)
+    expect(on.container.querySelector('[data-series]')).toHaveClass('draw')
+    expect(on.container.querySelector('[data-mark="area"]')).toHaveClass('areaIn')
+    on.unmount()
+    const off = render(
+      <LineChart title="EV lost" series={series} yLabel="bb" format={fmt} drawIn={false} />,
+    )
+    expect(off.container.querySelector('[data-series]')).not.toHaveClass('draw')
+    expect(off.container.querySelector('[data-mark="area"]')).not.toHaveClass('areaIn')
+    // the area is there either way
+    expect(off.container.querySelector('[data-mark="area"]')).not.toBeNull()
+  })
+
+  it('clears the draw marker when the area animation ends', () => {
+    const { container } = render(
+      <LineChart
+        title="EV lost"
+        yLabel="bb"
+        format={fmt}
+        drawIn
+        series={[
+          {
+            label: 'A',
+            points: [
+              { x: 1, y: 1 },
+              { x: 2, y: 2 },
+            ],
+          },
+        ]}
+      />,
+    )
+    fireEvent.animationEnd(container.querySelector('[data-mark="area"]')!)
+    expect(container.querySelector('[data-series]')).not.toHaveClass('draw')
   })
 
   it('leaves a gap for a null: the path restarts with a new M', () => {
@@ -71,7 +116,7 @@ describe('LineChart', () => {
         ],
       },
     ])
-    const d = container.querySelector('path')!.getAttribute('d')!
+    const d = container.querySelector('path[data-series]')!.getAttribute('d')!
     expect(d.match(/M/g)).toHaveLength(2)
     expect(d.match(/L/g)).toHaveLength(1)
   })
