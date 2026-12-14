@@ -1,10 +1,12 @@
-import { useEffect, useId, useRef } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
+import type { AnimationEvent, ReactNode } from 'react'
 import type { ActionLogEntry, HeadsUpTable } from '../../api/types'
 import { nowrapUnits } from '../../lib/format'
 import { groupHistory, STREET_LABELS } from '../../lib/history'
 import type { SeatLog } from '../../lib/history'
 import { Card } from '../Card/Card'
 import styles from './HistoryPanel.module.css'
+import utilities from '../../styles/utilities.module.css'
 
 export interface HistoryPanelProps {
   view: HeadsUpTable
@@ -17,6 +19,70 @@ export interface HistoryPanelProps {
   /** A table with several bots: who took each entry and who is next (names, not Hero / Villain). */
   seatLog?: SeatLog
   className?: string
+}
+
+/**
+ * Lines that arrived since the previous render, for the fade-up. A line's key is its street and
+ * place in it. The first render, a new `resetKey` and a history that got shorter (another hand)
+ * mark nothing; a re-render with the same lines marks nothing either.
+ */
+function useNewLines(keys: string[], resetKey: string | number | undefined) {
+  const signature = keys.join('|')
+  const [prev, setPrev] = useState({ signature, keys, resetKey })
+  const [fresh, setFresh] = useState<ReadonlySet<string>>(new Set())
+  if (prev.signature !== signature || prev.resetKey !== resetKey) {
+    setPrev({ signature, keys, resetKey })
+    const known = new Set(prev.keys)
+    const appended =
+      prev.resetKey === resetKey && keys.length >= prev.keys.length
+        ? keys.filter((k) => !known.has(k))
+        : []
+    const alive = new Set(keys)
+    setFresh(new Set([...fresh, ...appended].filter((k) => alive.has(k))))
+  }
+  const clear = (key: string) =>
+    setFresh((now) => {
+      if (!now.has(key)) return now
+      const next = new Set(now)
+      next.delete(key)
+      return next
+    })
+  return { isNew: (key: string) => fresh.has(key), clear }
+}
+
+/** One log line. `data-new` runs the fade-up once: cleared when it ends or is cancelled. */
+function Line({
+  actor,
+  isNew,
+  onDone,
+  children,
+}: {
+  actor: string
+  isNew: boolean
+  onDone: () => void
+  children: ReactNode
+}) {
+  return (
+    <li
+      className={styles.entry}
+      data-actor={actor}
+      data-new={isNew ? 'true' : undefined}
+      onAnimationEnd={(e: AnimationEvent<HTMLLIElement>) => {
+        if (e.target === e.currentTarget) onDone()
+      }}
+      // React has no prop for animationcancel (a page shown again after `hidden` cancels it)
+      ref={(node) => {
+        if (!node) return
+        const onCancel = (e: Event) => {
+          if (e.target === node) onDone()
+        }
+        node.addEventListener('animationcancel', onCancel)
+        return () => node.removeEventListener('animationcancel', onCancel)
+      }}
+    >
+      {children}
+    </li>
+  )
 }
 
 /**
@@ -34,6 +100,11 @@ export function HistoryPanel({
 }: HistoryPanelProps) {
   const base = useId()
   const sections = groupHistory(view, answer, toAct, seatLog)
+  const lineKey = (street: string, i: number) => `${street}:${i}`
+  const newLines = useNewLines(
+    sections.flatMap((section) => section.entries.map((_, i) => lineKey(section.street, i))),
+    resetKey,
+  )
   const panelRef = useRef<HTMLElement>(null)
   const answered = answer !== undefined
   // A long history scrolls inside the panel (the table screens give it a fixed height). Start at
@@ -48,7 +119,7 @@ export function HistoryPanel({
       className={[styles.panel, className].filter(Boolean).join(' ')}
       aria-labelledby={`${base}-title`}
     >
-      <h2 id={`${base}-title`} className={styles.title}>
+      <h2 id={`${base}-title`} className={utilities.srOnly}>
         Action
       </h2>
       {sections.map((section) => {
@@ -76,7 +147,12 @@ export function HistoryPanel({
             {section.entries.length > 0 ? (
               <ol className={styles.list} aria-label={`${label} actions`}>
                 {section.entries.map((item, i) => (
-                  <li key={i} className={styles.entry} data-actor={item.actor}>
+                  <Line
+                    key={i}
+                    actor={item.actor}
+                    isNew={newLines.isNew(lineKey(section.street, i))}
+                    onDone={() => newLines.clear(lineKey(section.street, i))}
+                  >
                     <span className={styles.who}>
                       <span className={styles.dot} aria-hidden="true" />
                       <span className={styles.name}>
@@ -85,7 +161,7 @@ export function HistoryPanel({
                       <span className={styles.position}>{item.position}</span>
                     </span>
                     <span className={styles.text}>{nowrapUnits(item.text)}</span>
-                  </li>
+                  </Line>
                 ))}
               </ol>
             ) : (

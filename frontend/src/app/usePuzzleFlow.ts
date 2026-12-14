@@ -83,8 +83,8 @@ export interface PuzzleFlow {
 /** The second `N` must come within this long of the first. */
 export const SKIP_CONFIRM_MS = 3000
 
-export const GENERATION_FAILED = "Couldn't generate a puzzle — try again"
-export const SETTINGS_FAILED = "Couldn't save the setting — it was changed back"
+export const GENERATION_FAILED = 'Couldn\u2019t generate a puzzle. Try again.'
+export const SETTINGS_FAILED = 'Couldn\u2019t save the setting. It was changed back.'
 const STREET_KEY = 'ppt.street'
 
 /** The 409 that disables custom sizes (the backend's STALE_MODEL message starts so). */

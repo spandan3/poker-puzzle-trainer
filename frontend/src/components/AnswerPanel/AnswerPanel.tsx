@@ -367,7 +367,7 @@ function Panel({
     >
       {guesses && (view.attempts_so_far ?? 0) > 0 && (
         <p className={styles.practice} data-testid="practice-note">
-          Practice — this attempt won&apos;t count toward your stats.
+          Practice: this attempt won’t count toward your stats.
         </p>
       )}
       {guesses && (

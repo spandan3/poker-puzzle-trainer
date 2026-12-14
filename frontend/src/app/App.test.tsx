@@ -146,6 +146,22 @@ describe('App', () => {
     expect(calls.filter((c) => c.url === '/api/settings')).toHaveLength(1)
   })
 
+  it('acting during the deal: equity, X and Enter submit once with check', async () => {
+    const { calls } = fakeServer()
+    const view = puzzleFixture('flop_unopened')
+    const { user } = setup()
+    await user.type(await screen.findByRole('textbox', { name: 'Equity' }), '45')
+    await user.keyboard('{Escape}') // leave the text box so the single keys act
+    await user.keyboard('x')
+    await user.keyboard('{Enter}')
+    await screen.findByRole('region', { name: 'Result' })
+    const submits = calls.filter((c) => c.url.endsWith('/attempts'))
+    expect(submits).toHaveLength(1)
+    const checkIndex = view.options.find((o) => o.kind === 'check')?.index ?? -1
+    expect(checkIndex).toBeGreaterThanOrEqual(0)
+    expect(submits[0]!.body).toMatchObject({ option: checkIndex })
+  })
+
   it('hides Villain and the run-out until the submit, and calls no answer endpoint before it', async () => {
     const { calls } = fakeServer()
     const view = puzzleFixture('flop_unopened')
@@ -954,7 +970,7 @@ describe('App', () => {
       await user.click(screen.getByRole('button', { name: 'Open' }))
       expect(window.location.pathname).toBe('/')
       expect(await screen.findByTestId('practice-note')).toHaveTextContent(
-        "Practice — this attempt won't count toward your stats.",
+        'Practice: this attempt won\u2019t count toward your stats.',
       )
       expect(screen.getByRole('textbox', { name: 'Equity' })).toHaveValue('')
       expect(

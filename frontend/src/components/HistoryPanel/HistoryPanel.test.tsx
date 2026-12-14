@@ -1,10 +1,48 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { answerEntry } from '../../lib/result'
 import { attemptFixture, playSessionFixture, puzzleFixture } from '../../test/fixture'
 import { HistoryPanel } from './HistoryPanel'
 
 describe('HistoryPanel', () => {
+  it('only appended lines animate', () => {
+    const full = puzzleFixture('history_3bet_and_all_in')
+    const three = { ...full, history: full.history.slice(0, 3) }
+    const four = { ...full, history: full.history.slice(0, 4) }
+    expect(full.history.length).toBeGreaterThanOrEqual(4)
+    const fresh = () => document.querySelectorAll('[data-new]')
+    const { rerender } = render(<HistoryPanel view={three} resetKey="a" />)
+    expect(fresh()).toHaveLength(0)
+    rerender(<HistoryPanel view={four} resetKey="a" />)
+    const items = screen.getAllByRole('listitem')
+    expect(items).toHaveLength(4)
+    expect(fresh()).toHaveLength(1)
+    expect(items[3]).toHaveAttribute('data-new', 'true')
+    fireEvent.animationEnd(items[3]!)
+    expect(fresh()).toHaveLength(0)
+    rerender(<HistoryPanel view={{ ...four }} resetKey="a" />)
+    expect(fresh()).toHaveLength(0)
+  })
+
+  it('a cancelled animation clears the marker, and a new puzzle animates nothing', () => {
+    const full = puzzleFixture('history_3bet_and_all_in')
+    const three = { ...full, history: full.history.slice(0, 3) }
+    const four = { ...full, history: full.history.slice(0, 4) }
+    const { rerender } = render(<HistoryPanel view={three} resetKey="a" />)
+    rerender(<HistoryPanel view={four} resetKey="a" />)
+    fireEvent(screen.getAllByRole('listitem')[3]!, new Event('animationcancel'))
+    expect(document.querySelectorAll('[data-new]')).toHaveLength(0)
+    rerender(<HistoryPanel view={three} resetKey="b" />)
+    rerender(<HistoryPanel view={four} resetKey="c" />)
+    expect(document.querySelectorAll('[data-new]')).toHaveLength(0)
+  })
+
+  it('the heading is visually hidden', () => {
+    render(<HistoryPanel view={puzzleFixture('history_3bet_and_all_in')} />)
+    expect(screen.getByRole('heading', { name: 'Action' })).toHaveClass('srOnly')
+    expect(screen.getByRole('complementary', { name: 'Action' })).toBeInTheDocument()
+  })
+
   it('has a region heading and one heading and list per street', () => {
     render(<HistoryPanel view={puzzleFixture('history_3bet_and_all_in')} />)
     expect(screen.getByRole('heading', { name: 'Action' })).toBeInTheDocument()

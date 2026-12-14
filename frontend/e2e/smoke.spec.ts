@@ -461,7 +461,7 @@ test('replay from history is practice: it shows in history and changes no stat',
     .click()
   await expect(page).toHaveURL(/\/$/)
   await expect(page.getByTestId('practice-note')).toHaveText(
-    "Practice — this attempt won't count toward your stats.",
+    'Practice: this attempt won\u2019t count toward your stats.',
   )
   await answerOnScreen(page)
 
