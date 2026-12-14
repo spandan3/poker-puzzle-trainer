@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
-import { endOpenSession, expectBarFits, fontsReady, wideFont } from './helpers'
+import { endOpenSession, expectBarFits, fontsReady, sidewaysOverflow, wideFont } from './helpers'
 
 // 5-max Play: one live hand through the real backend (there is no seeded hook, so the test is
 // built to hold for any deal), and the table's layout states on routed `play5_*` fixtures.
@@ -156,12 +156,10 @@ async function expectFits(page: Page, width: number, height: number, state: stri
   await fontsReady(page)
   const over = await page.evaluate(() => {
     const html = document.documentElement
-    return {
-      x: html.scrollWidth - window.innerWidth,
-      y: html.scrollHeight - window.innerHeight,
-    }
+    return { y: html.scrollHeight - window.innerHeight }
   })
-  expect(over.x, `${state}: the page scrolls sideways`).toBeLessThanOrEqual(0)
+  const overX = await sidewaysOverflow(page)
+  expect(overX, `${state}: the page scrolls sideways`).toBeLessThanOrEqual(0)
   expect(over.y, `${state}: the page scrolls down`).toBeLessThanOrEqual(0)
   await expectBarFits(page, width, state)
   // every seat plate, and the action or hand-over controls, are inside the viewport

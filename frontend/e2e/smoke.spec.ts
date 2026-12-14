@@ -3,7 +3,14 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
-import { endOpenSession, expectBarFits, fontsReady, showRange, wideFont } from './helpers'
+import {
+  endOpenSession,
+  expectBarFits,
+  fontsReady,
+  showRange,
+  sidewaysOverflow,
+  wideFont,
+} from './helpers'
 
 const FACE_UP = { name: / of (spades|hearts|diamonds|clubs)$/ }
 
@@ -145,14 +152,12 @@ async function expectFits(
     return {
       scrollHeight: html.scrollHeight,
       innerHeight: window.innerHeight,
-      scrollWidth: html.scrollWidth,
-      innerWidth: window.innerWidth,
       formBottom: form.bottom,
     }
   })
   expect(fit.innerHeight, state).toBe(height)
   expect(fit.scrollHeight, `${state}: vertical scroll`).toBeLessThanOrEqual(fit.innerHeight)
-  expect(fit.scrollWidth, `${state}: horizontal scroll`).toBeLessThanOrEqual(fit.innerWidth)
+  expect(await sidewaysOverflow(page), `${state}: horizontal scroll`).toBeLessThanOrEqual(0)
   const submit = (await page.getByRole('button', { name: /^Submit/ }).boundingBox())!
   expect(submit.y, `${state}: Submit top`).toBeGreaterThanOrEqual(0)
   expect(submit.y + submit.height, `${state}: Submit bottom`).toBeLessThanOrEqual(height)
@@ -331,7 +336,7 @@ for (const [width, height] of [
     await expect(page.getByRole('region', { name: 'Result' })).toBeVisible()
     for (const tab of ['Why', 'Options', 'Maths', 'Range', 'Hand']) {
       await page.getByRole('tab', { name: tab }).click()
-      const overflow = await page.locator('html').evaluate((el) => el.scrollWidth - el.clientWidth)
+      const overflow = await sidewaysOverflow(page)
       expect(overflow, `${tab} tab`).toBeLessThanOrEqual(0)
     }
   })
@@ -499,7 +504,7 @@ for (const [width, height] of [
     await page.goto('/progress')
     await expect(page.getByTestId('progress-totals')).toBeVisible()
     await expect(page.getByTestId('history').getByRole('row')).toHaveCount(26)
-    const overflow = await page.locator('html').evaluate((el) => el.scrollWidth - el.clientWidth)
+    const overflow = await sidewaysOverflow(page)
     expect(overflow).toBeLessThanOrEqual(0)
 
     // the six stat tiles: 3 columns by 2 rows
@@ -677,14 +682,12 @@ for (const [width, height] of FIT_SIZES) {
 
     const noSideScroll = async (tab: string) => {
       const over = await page.evaluate(() => {
-        const html = document.documentElement
         const panel = document.querySelector('[role="tabpanel"]:not([hidden])')!
         return {
-          page: html.scrollWidth - html.clientWidth,
           panel: panel.scrollWidth - panel.clientWidth,
         }
       })
-      expect(over.page, `${tab}: page scrolls sideways`).toBeLessThanOrEqual(0)
+      expect(await sidewaysOverflow(page), `${tab}: page scrolls sideways`).toBeLessThanOrEqual(0)
       expect(over.panel, `${tab}: tab panel scrolls sideways`).toBeLessThanOrEqual(0)
     }
     for (const tab of ['Why', 'Options', 'Maths', 'Range', 'Hand']) {
