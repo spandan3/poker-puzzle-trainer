@@ -1151,7 +1151,7 @@ describe('App', () => {
       )
       await user.click(replay)
       await user.click(screen.getByRole('button', { name: 'Open' }))
-      expect(await screen.findByRole('alert')).toHaveTextContent("isn't stored")
+      expect(await screen.findByRole('alert')).toHaveTextContent('isn’t stored')
       expect(screen.getByRole('button', { name: 'Retry' })).toBeVisible()
     })
 

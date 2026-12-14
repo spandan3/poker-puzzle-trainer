@@ -90,7 +90,7 @@ export function RangePanel({ decision }: RangePanelProps) {
   const headline =
     grade.ahead_now === null
       ? `Your equity against this range is ${formatPct(grade.equity)}.`
-      : `You're ahead of ${formatPct(grade.ahead_now)} of this range; ${equity}`
+      : `You’re ahead of ${formatPct(grade.ahead_now)} of this range; ${equity}`
 
   return (
     <div className={styles.panel}>

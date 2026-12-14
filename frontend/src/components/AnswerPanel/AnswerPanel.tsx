@@ -17,6 +17,7 @@ import {
 import { formatBb, bbToChips } from '../../lib/format'
 import type { Command, ShortcutId } from '../../lib/shortcuts'
 import { shortcut, useShortcuts } from '../../lib/shortcuts'
+import { useAppearMarker } from '../../lib/useAppearMarker'
 import styles from './AnswerPanel.module.css'
 import utilities from '../../styles/utilities.module.css'
 
@@ -231,6 +232,8 @@ function Panel({
   const bounds = customBoundsBb(view)
   const customDisabled = customDisabledReason !== null
   const aggressive = isAggressive(state.action)
+  const sizeReveal = useAppearMarker(aggressive && aggressiveKind !== null)
+  const intentReveal = useAppearMarker(guesses && aggressive)
   const full = guesses ? validateAnswer(state, view, { customDisabled }) : null
   const act = guesses ? null : validateAction(state, view, { customDisabled })
   const result = full ?? act!
@@ -440,7 +443,7 @@ function Panel({
       </div>
 
       {aggressive && aggressiveKind && (
-        <div className={styles.sizeRow}>
+        <div className={styles.sizeRow} {...sizeReveal}>
           <div className={styles.sizes} role="group" aria-label="Size">
             {sizes.map((s, i) => {
               const key = String(i + 1)
@@ -472,7 +475,7 @@ function Panel({
 
       <div className={styles.footer}>
         {guesses && aggressive ? (
-          <div className={styles.intent} role="group" aria-label="Intent">
+          <div className={styles.intent} role="group" aria-label="Intent" {...intentReveal}>
             <span className={styles.intentLabel} aria-hidden="true">
               Intent
             </span>

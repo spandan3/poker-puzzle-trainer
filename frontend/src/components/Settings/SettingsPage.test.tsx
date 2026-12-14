@@ -139,7 +139,7 @@ describe('SettingsPage', () => {
     it('off: says the templates are used and has no Check again', () => {
       setup()
       expect(status()).toHaveTextContent(
-        "Explanations come from the trainer's templates. A local model (Ollama) can reword them; see 'Optional: local explanations with Ollama' in the README.",
+        "Explanations come from the trainer’s templates. A local model (Ollama) can reword them; see 'Optional: local explanations with Ollama' in the README.",
       )
       expect(screen.queryByRole('button', { name: /Check again/ })).toBeNull()
     })
@@ -184,7 +184,7 @@ describe('SettingsPage', () => {
     it('a failed check says so in the status line', async () => {
       const { user } = setup({ settings: ollama(), onCheckLlm: vi.fn(async () => false) })
       await user.click(screen.getByRole('button', { name: 'Check again' }))
-      await waitFor(() => expect(status()).toHaveTextContent("Couldn't check the local model"))
+      await waitFor(() => expect(status()).toHaveTextContent('Couldn’t check the local model'))
     })
   })
 
@@ -198,7 +198,7 @@ describe('SettingsPage', () => {
     it('a failed load shows the failure and Retry', async () => {
       const { user, props } = setup({ settings: null, settingsError: true })
       const alert = screen.getByRole('alert')
-      expect(alert).toHaveTextContent("Settings couldn't be loaded.")
+      expect(alert).toHaveTextContent('Settings couldn’t be loaded.')
       await user.click(within(alert).getByRole('button', { name: 'Retry' }))
       expect(props.onRetry).toHaveBeenCalledTimes(1)
     })

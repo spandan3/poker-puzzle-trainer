@@ -118,7 +118,7 @@ function loadMessage(error: unknown): string {
 function openMessage(error: unknown, noun: string): string {
   if (error instanceof ApiError) {
     if (error.status === 0) return "Can't reach the server. Check it is running, then retry."
-    if (error.status === 404) return `That ${noun} isn't stored any more.`
+    if (error.status === 404) return `That ${noun} isn’t stored any more.`
     return `Couldn't open the ${noun}: ${error.message}`
   }
   return `Couldn't open the ${noun}`

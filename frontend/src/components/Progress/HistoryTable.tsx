@@ -62,9 +62,9 @@ function localDate(iso: string): string {
 
 function errorMessage(error: unknown): string {
   if (error instanceof ApiError && error.status === 0) {
-    return "Can't reach the server. Check it is running, then retry."
+    return 'Can’t reach the server. Check it is running, then retry.'
   }
-  return "Couldn't load your history."
+  return 'Couldn’t load your history.'
 }
 
 /** Your attempts, newest first, with filters, paging and a Replay and a Result button per row. */

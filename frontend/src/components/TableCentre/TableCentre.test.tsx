@@ -162,13 +162,16 @@ describe('TableCentre', () => {
   it('the pot fades once when it changes: the marker clears when the fade ends or is cancelled', () => {
     const { rerender } = render(centre(10, 0))
     const fadeOf = () => screen.getByTestId('pot-label').hasAttribute('data-fade')
+    // on first mount (a stored result) the pot does not fade
+    expect(fadeOf()).toBe(false)
+    rerender(centre(14, 4))
     expect(fadeOf()).toBe(true)
     fireEvent.animationEnd(screen.getByTestId('pot-label'), { animationName: 'x_fade-update_y' })
     expect(fadeOf()).toBe(false)
     // a re-render with the same pot (a page shown again) sets nothing
-    rerender(centre(10, 0))
-    expect(fadeOf()).toBe(false)
     rerender(centre(14, 4))
+    expect(fadeOf()).toBe(false)
+    rerender(centre(18, 4))
     expect(fadeOf()).toBe(true)
     act(() => {
       screen.getByTestId('pot-label').dispatchEvent(new Event('animationcancel'))

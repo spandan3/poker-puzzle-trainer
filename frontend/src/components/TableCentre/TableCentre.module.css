@@ -46,7 +46,7 @@
  * cleared when the fade ends, so the pot does not fade again when a hidden page is shown.
  */
 .pot[data-fade] {
-  animation: fade-update var(--duration-slow) var(--ease-out);
+  animation: fade-update var(--dur-med) var(--ease-out);
 }
 
 .pot[data-bump] {
@@ -61,7 +61,7 @@
  */
 .pot[data-fade][data-bump] {
   animation:
-    fade-update var(--duration-slow) var(--ease-out),
+    fade-update var(--dur-med) var(--ease-out),
     pot-bump var(--dur-short) var(--ease-spring) var(--dur-med);
 }
 
@@ -147,12 +147,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pot[data-fade],
-  .pot[data-bump],
-  .pot[data-fade][data-bump] {
-    animation: none;
-  }
-
   .slide {
     display: none;
   }

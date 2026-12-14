@@ -41,7 +41,9 @@ export function Disclosure({ summary, defaultOpen = false, children, className }
       <div
         className={styles.disclosureBody}
         data-fade={fresh ? '' : undefined}
-        onAnimationEnd={() => setFresh(false)}
+        onAnimationEnd={(e) => {
+          if (e.target === e.currentTarget) setFresh(false)
+        }}
         // a page hidden mid-fade cancels it instead of ending it; React has no prop for that
         ref={(node) => {
           if (!node) return

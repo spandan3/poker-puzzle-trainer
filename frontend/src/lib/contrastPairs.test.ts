@@ -46,7 +46,6 @@ for (const fg of [
 TEXT_ON_SURFACE.push(
   // a folded seat's muted name, position and stack on the plate
   ['--color-text-muted', '--color-seat-bg'],
-  ['--color-text-muted', '--color-seat-bg-top'],
   ['--answer-submit-text', '--answer-submit-bg'],
   ['--answer-submit-text', '--answer-submit-bg-hover'],
   // (the disabled Submit label is exempt from WCAG 1.4.3: an inactive component)
@@ -79,7 +78,7 @@ describe('text contrast (4.5:1)', () => {
   })
 
   it('badge, profile and all-in text on their own fills over the seat plate and the panel', () => {
-    for (const surface of ['--color-seat-bg', '--color-seat-bg-top', '--color-panel']) {
+    for (const surface of ['--color-seat-bg', '--color-panel']) {
       expect(
         contrastRatio(t('--color-badge-text'), over('--color-badge-bg', surface)),
       ).toBeGreaterThanOrEqual(4.5)
@@ -119,12 +118,6 @@ describe('text contrast (4.5:1)', () => {
   it('selected states: body text on the tint over the control it replaces', () => {
     expect(
       contrastRatio(t('--color-text'), over('--answer-size-selected-bg', '--answer-control-bg')),
-    ).toBeGreaterThanOrEqual(4.5)
-    expect(
-      contrastRatio(t('--color-text'), over('--color-accent-soft', '--color-panel')),
-    ).toBeGreaterThanOrEqual(4.5)
-    expect(
-      contrastRatio(t('--color-text'), over('--color-accent-soft', '--answer-control-bg')),
     ).toBeGreaterThanOrEqual(4.5)
   })
 

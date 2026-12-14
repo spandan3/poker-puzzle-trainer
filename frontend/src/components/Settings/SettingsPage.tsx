@@ -23,7 +23,7 @@ export interface SettingsPageProps {
 }
 
 const OFF_TEXT =
-  "Explanations come from the trainer's templates. A local model (Ollama) can reword them; see 'Optional: local explanations with Ollama' in the README."
+  "Explanations come from the trainer’s templates. A local model (Ollama) can reword them; see 'Optional: local explanations with Ollama' in the README."
 
 function llmStatusText(s: SettingsView): string {
   const model = s.llm_model ?? 'the local model'
@@ -104,7 +104,7 @@ export function SettingsPage({
       {settings === null ? (
         settingsError ? (
           <div className={styles.status} role="alert">
-            <span>Settings couldn&apos;t be loaded.</span>
+            <span>Settings couldn’t be loaded.</span>
             <Button
               ref={retryRef}
               size="sm"
@@ -171,7 +171,7 @@ export function SettingsPage({
             <div className={styles.llmRow}>
               <p className={styles.llm} role="status">
                 {checkFailed
-                  ? "Couldn't check the local model. Try again."
+                  ? 'Couldn’t check the local model. Try again.'
                   : llmStatusText(settings)}
               </p>
               {settings.llm_provider !== 'none' && (

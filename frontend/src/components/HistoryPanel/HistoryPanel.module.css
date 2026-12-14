@@ -180,9 +180,3 @@ h2 + .street {
   font-size: var(--text-2xs);
   font-weight: var(--weight-semibold);
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .entry[data-new] {
-    animation: none;
-  }
-}

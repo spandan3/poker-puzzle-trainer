@@ -137,7 +137,7 @@ describe('status line and footer', () => {
   it('off: points to the setup', () => {
     const { container } = render(<ExplanationPanel explanation={explanation} llmStatus="off" />)
     expect(footer(container)).toBe(
-      "Explanations come from the trainer's templates. A local model can reword them: see Settings.",
+      'Explanations come from the trainer’s templates. A local model can reword them: see Settings.',
     )
   })
 
@@ -180,16 +180,16 @@ describe('status line and footer', () => {
   // the backend's probe details (explain/ollama.py), each a sentence ending with a full stop
   it.each([
     [
-      'Ollama is running but the model llama3.2:3b isn\'t pulled: run "ollama pull llama3.2:3b".',
-      "The local model isn't available: Ollama is running but the model llama3.2:3b isn't pulled: run \"ollama pull llama3.2:3b\". Use Check again in Settings once it's running.",
+      'Ollama is running but the model llama3.2:3b isn’t pulled: run "ollama pull llama3.2:3b".',
+      'The local model isn’t available: Ollama is running but the model llama3.2:3b isn’t pulled: run "ollama pull llama3.2:3b". Use Check again in Settings once it’s running.',
     ],
     [
-      "Ollama isn't answering at http://127.0.0.1:11434.",
-      "The local model isn't available: Ollama isn't answering at http://127.0.0.1:11434. Use Check again in Settings once it's running.",
+      'Ollama isn’t answering at http://127.0.0.1:11434.',
+      'The local model isn’t available: Ollama isn’t answering at http://127.0.0.1:11434. Use Check again in Settings once it’s running.',
     ],
     [
       'Not checked yet.',
-      "The local model isn't available: Not checked yet. Use Check again in Settings once it's running.",
+      'The local model isn’t available: Not checked yet. Use Check again in Settings once it’s running.',
     ],
   ])('unavailable: shows the settings detail once stopped (%s)', (detail, text) => {
     const { container } = render(
@@ -203,18 +203,18 @@ describe('status line and footer', () => {
       <ExplanationPanel explanation={explanation} llmStatus="unavailable" />,
     )
     expect(footer(container)).toBe(
-      "The local model isn't available. Use Check again in Settings once it's running.",
+      'The local model isn’t available. Use Check again in Settings once it’s running.',
     )
   })
 
   it.each([
     [
       'guardrail',
-      "The local model's text didn't keep to the grader's numbers and verdict, so the trainer's own text is shown.",
+      'The local model’s text didn’t keep to the grader’s numbers and verdict, so the trainer’s own text is shown.',
     ],
-    ['timeout', "The local model didn't answer in time."],
-    ['error', "The local model's answer couldn't be used, so the trainer's own text is shown."],
-    ['invalid', "The local model's answer couldn't be used, so the trainer's own text is shown."],
+    ['timeout', 'The local model didn’t answer in time.'],
+    ['error', 'The local model’s answer couldn’t be used, so the trainer’s own text is shown.'],
+    ['invalid', 'The local model’s answer couldn’t be used, so the trainer’s own text is shown.'],
   ] as const)('fallback %s', (f, text) => {
     const { container } = render(<ExplanationPanel explanation={fallback(f)} llmStatus="ready" />)
     expect(footer(container)).toBe(text)
@@ -224,11 +224,11 @@ describe('status line and footer', () => {
     const { container } = render(
       <ExplanationPanel
         explanation={fallback('unavailable')}
-        llmDetail="Ollama isn't answering at http://127.0.0.1:11434."
+        llmDetail="Ollama isn’t answering at http://127.0.0.1:11434."
       />,
     )
     expect(footer(container)).toBe(
-      "The local model isn't available: Ollama isn't answering at http://127.0.0.1:11434. Use Check again in Settings once it's running.",
+      'The local model isn’t available: Ollama isn’t answering at http://127.0.0.1:11434. Use Check again in Settings once it’s running.',
     )
   })
 
@@ -237,7 +237,7 @@ describe('status line and footer', () => {
       <ExplanationPanel explanation={explanation} llmStatus="ready" requestFailed />,
     )
     expect(footer(container)).toBe(
-      "The local model couldn't be reached, so the trainer's own text is shown.",
+      'The local model couldn’t be reached, so the trainer’s own text is shown.',
     )
   })
 })

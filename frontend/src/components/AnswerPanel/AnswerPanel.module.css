@@ -90,8 +90,8 @@
   font-weight: var(--weight-medium);
   cursor: pointer;
   transition:
-    background var(--duration-fast) var(--ease-out),
-    color var(--duration-fast) var(--ease-out);
+    background var(--dur-micro) var(--ease-out),
+    color var(--dur-micro) var(--ease-out);
 }
 
 .skip:hover {
@@ -169,7 +169,7 @@
   background: var(--answer-thumb);
   box-shadow: 0 0 0 1px var(--answer-fill);
   appearance: none;
-  transition: transform var(--duration-fast) var(--ease-out);
+  transition: transform var(--dur-micro) var(--ease-out);
 }
 
 .slider::-moz-range-thumb {
@@ -212,7 +212,7 @@
   border: 1px solid var(--control-border);
   border-radius: var(--answer-radius);
   background: var(--answer-input-bg);
-  transition: border-color var(--duration-fast) var(--ease-out);
+  transition: border-color var(--dur-micro) var(--ease-out);
 }
 
 .percentBox:hover {
@@ -351,7 +351,10 @@
   align-items: start;
   /* one row at 1280 wide needs slack for wider system fonts (DejaVu Sans, Segoe UI) */
   gap: var(--space-2) var(--space-3);
-  animation: reveal var(--duration-base) var(--ease-out);
+}
+
+.sizeRow[data-reveal] {
+  animation: reveal var(--dur-short) var(--ease-out);
 }
 
 .sizes {
@@ -373,8 +376,8 @@
   white-space: nowrap;
   cursor: pointer;
   transition:
-    background var(--duration-fast) var(--ease-out),
-    border-color var(--duration-fast) var(--ease-out);
+    background var(--dur-micro) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out);
 }
 
 .size:hover {
@@ -548,7 +551,10 @@
   flex: 1;
   align-items: center;
   gap: var(--space-1);
-  animation: reveal var(--duration-base) var(--ease-out);
+}
+
+.intent[data-reveal] {
+  animation: reveal var(--dur-short) var(--ease-out);
 }
 
 .intentLabel {
@@ -572,8 +578,8 @@
   white-space: nowrap;
   cursor: pointer;
   transition:
-    background var(--duration-fast) var(--ease-out),
-    color var(--duration-fast) var(--ease-out);
+    background var(--dur-micro) var(--ease-out),
+    color var(--dur-micro) var(--ease-out);
 }
 
 .intentButton:hover {
@@ -666,9 +672,9 @@
   letter-spacing: 0.01em;
   cursor: pointer;
   transition:
-    background var(--duration-fast) var(--ease-out),
-    box-shadow var(--duration-fast) var(--ease-out),
-    transform var(--duration-fast) var(--ease-out);
+    background var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-micro) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
 }
 
 .submit:hover:not(:disabled) {
@@ -711,12 +717,5 @@
   to {
     opacity: 1;
     transform: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sizeRow,
-  .intent {
-    animation: none;
   }
 }

@@ -47,7 +47,7 @@ export function DailyGoal({ days, onNavigate, utcNote = false }: DailyGoalProps)
         </div>
         {utcNote && (
           <p className={styles.hint} data-testid="utc-note">
-            Days are counted in UTC (your time zone isn&apos;t known to the server).
+            Days are counted in UTC (your time zone isn’t known to the server).
           </p>
         )}
         <BarChart

@@ -19,14 +19,14 @@ export interface ExplanationPanelProps {
   onNavigate?: (page: Page) => void
 }
 
-const CHECK = "Use Check again in Settings once it's running."
+const CHECK = 'Use Check again in Settings once it’s running.'
 
 /** The settings' detail is a sentence with its own full stop (explain/ollama.py's probe). */
 function unavailableNote(detail: string | null | undefined): string {
   const reason = detail?.trim().replace(/\.$/, '')
   return reason
-    ? `The local model isn't available: ${reason}. ${CHECK}`
-    : `The local model isn't available. ${CHECK}`
+    ? `The local model isn’t available: ${reason}. ${CHECK}`
+    : `The local model isn’t available. ${CHECK}`
 }
 
 /** The footer's one line: where the text comes from, or why it is the trainer's own. */
@@ -36,22 +36,22 @@ function footerText(p: ExplanationPanelProps): string {
     return `Reworded by ${e.model ?? 'the local model'}; every number was checked.`
   }
   const off =
-    "Explanations come from the trainer's templates. A local model can reword them: see Settings."
+    'Explanations come from the trainer’s templates. A local model can reword them: see Settings.'
   switch (e.fallback) {
     case 'guardrail':
-      return "The local model's text didn't keep to the grader's numbers and verdict, so the trainer's own text is shown."
+      return 'The local model’s text didn’t keep to the grader’s numbers and verdict, so the trainer’s own text is shown.'
     case 'timeout':
-      return "The local model didn't answer in time."
+      return 'The local model didn’t answer in time.'
     case 'unavailable':
       return unavailableNote(p.llmDetail)
     case 'error':
     case 'invalid':
-      return "The local model's answer couldn't be used, so the trainer's own text is shown."
+      return 'The local model’s answer couldn’t be used, so the trainer’s own text is shown.'
     case 'off':
       return off
   }
   if (p.requestFailed)
-    return "The local model couldn't be reached, so the trainer's own text is shown."
+    return 'The local model couldn’t be reached, so the trainer’s own text is shown.'
   if (p.llmStatus === 'off') return off
   if (p.llmStatus === 'unavailable') return unavailableNote(p.llmDetail)
   return 'Written by the trainer from the graded numbers.'

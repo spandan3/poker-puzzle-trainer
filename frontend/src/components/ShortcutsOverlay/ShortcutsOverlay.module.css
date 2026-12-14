@@ -134,10 +134,3 @@
   outline: none;
   box-shadow: var(--focus-ring);
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .backdrop,
-  .dialog[data-enter] {
-    animation: none;
-  }
-}

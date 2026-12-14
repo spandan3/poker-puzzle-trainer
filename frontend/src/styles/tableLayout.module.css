@@ -119,9 +119,3 @@
     overflow: visible;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .main[data-entering] {
-    animation: none;
-  }
-}
