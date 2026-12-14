@@ -15,7 +15,7 @@
 
 .headline {
   font-size: var(--text-md);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-semibold);
 }
 
 .section {

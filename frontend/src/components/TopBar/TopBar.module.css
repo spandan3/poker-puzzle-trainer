@@ -92,7 +92,7 @@
   width: var(--control-h-sm);
   padding: 0;
   border-radius: var(--radius-pill);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-semibold);
 }
 
 .tabularNums {
