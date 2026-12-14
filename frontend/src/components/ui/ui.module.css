@@ -312,10 +312,119 @@
   margin-top: var(--space-5);
 }
 
+/* Tabs */
+.tabList {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--tab-count), minmax(0, 1fr));
+  width: max-content;
+  max-width: 100%;
+  margin-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.tab {
+  min-height: var(--control-h-md);
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  transition: color var(--dur-micro) var(--ease-out);
+}
+
+.tab:hover,
+.tab[aria-selected='true'] {
+  color: var(--color-text);
+}
+
+.tab:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.tabIndicator {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: calc(100% / var(--tab-count));
+  height: 2px;
+  background: var(--color-brass);
+  transform: translateX(calc(var(--tab-index) * 100%));
+  transition: transform var(--dur-short) var(--ease-out);
+  pointer-events: none;
+}
+
+.tabPanel {
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.tabPanel[data-fade] {
+  animation: fadeIn var(--dur-short) var(--ease-out);
+}
+
+/* Disclosure */
+.disclosure {
+  min-width: 0;
+}
+
+.disclosureSummary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-h-sm);
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  list-style: none;
+}
+
+.disclosureSummary::-webkit-details-marker {
+  display: none;
+}
+
+.disclosureSummary:hover {
+  color: var(--color-text);
+}
+
+.disclosureSummary:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.disclosureChevron {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  transition: transform var(--dur-short) var(--ease-out);
+}
+
+.disclosure[open] > .disclosureSummary > .disclosureChevron {
+  transform: rotate(90deg);
+}
+
+.disclosureBody[data-fade] {
+  animation: fadeIn var(--dur-short) var(--ease-out);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .button,
   .track,
-  .thumb {
+  .thumb,
+  .tab,
+  .tabIndicator,
+  .disclosureChevron {
     transition: none;
   }
 }
