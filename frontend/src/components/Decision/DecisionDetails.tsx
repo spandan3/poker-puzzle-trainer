@@ -1,6 +1,8 @@
-import type { KeyboardEvent, ReactNode } from 'react'
-import { forwardRef, useId, useImperativeHandle, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
+import { forwardRef, useImperativeHandle, useRef, useState } from 'react'
 import type { DecisionData } from '../../lib/decision'
+import type { TabsHandle } from '../ui'
+import { Tabs } from '../ui'
 import { MathsPanel } from './MathsPanel'
 import { OptionsTable } from './OptionsTable'
 import { RangePanel } from './RangePanel'
@@ -56,8 +58,7 @@ function writeTab(tab: TabId): void {
 /** (Why,) Options, Maths, (when on) Range and (when given) Hand, as WAI-ARIA tabs. Why opens first when given. */
 export const DecisionDetails = forwardRef<DecisionDetailsHandle, DecisionDetailsProps>(
   function DecisionDetails({ decision, whyTab, handTab, showRange = false }, handleRef) {
-    const baseId = useId()
-    const tabs: TabId[] = [
+    const tabIds: TabId[] = [
       ...(whyTab === undefined ? [] : (['why'] as const)),
       'options',
       'maths',
@@ -65,19 +66,18 @@ export const DecisionDetails = forwardRef<DecisionDetailsHandle, DecisionDetails
       ...(handTab === undefined ? [] : (['hand'] as const)),
     ]
     const [stored, setStored] = useState(readTab)
-    const selected: TabId = tabs.find((t) => t === stored) ?? tabs[0]!
+    const selected: TabId = tabIds.find((t) => t === stored) ?? tabIds[0]!
     const rootRef = useRef<HTMLElement>(null)
-    const tabRefs = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({})
+    const tabsRef = useRef<TabsHandle<TabId>>(null)
 
-    const select = (tab: TabId, focus = false) => {
+    const select = (tab: TabId) => {
       setStored(tab)
       writeTab(tab)
-      if (focus) tabRefs.current[tab]?.focus()
     }
 
     useImperativeHandle(handleRef, () => ({
       reveal: (tab) => {
-        const target = tab !== undefined && tabs.includes(tab) ? tab : selected
+        const target = tab !== undefined && tabIds.includes(tab) ? tab : selected
         if (target !== selected) select(target)
         else if (tab !== undefined) writeTab(target)
         const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
@@ -85,21 +85,9 @@ export const DecisionDetails = forwardRef<DecisionDetailsHandle, DecisionDetails
           block: 'start',
           behavior: reduced ? 'instant' : 'smooth',
         })
-        tabRefs.current[target]?.focus({ preventScroll: true })
+        tabsRef.current?.focus(target)
       },
     }))
-
-    const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-      const at = tabs.indexOf(selected)
-      let next: number
-      if (e.key === 'ArrowRight') next = (at + 1) % tabs.length
-      else if (e.key === 'ArrowLeft') next = (at - 1 + tabs.length) % tabs.length
-      else if (e.key === 'Home') next = 0
-      else if (e.key === 'End') next = tabs.length - 1
-      else return
-      e.preventDefault()
-      select(tabs[next]!, true)
-    }
 
     const panel = (tab: TabId): ReactNode => {
       switch (tab) {
@@ -119,39 +107,14 @@ export const DecisionDetails = forwardRef<DecisionDetailsHandle, DecisionDetails
     return (
       <section ref={rootRef} className={styles.details} aria-label="Details">
         <h2 className={utilities.srOnly}>Details</h2>
-        <div role="tablist" aria-label="Details" className={styles.tabs} onKeyDown={onKeyDown}>
-          {tabs.map((tab) => (
-            <button
-              key={tab}
-              ref={(el) => {
-                tabRefs.current[tab] = el
-              }}
-              type="button"
-              role="tab"
-              id={`${baseId}-tab-${tab}`}
-              aria-selected={tab === selected}
-              aria-controls={`${baseId}-panel-${tab}`}
-              tabIndex={tab === selected ? 0 : -1}
-              className={styles.tab}
-              onClick={() => select(tab)}
-            >
-              {TAB_LABELS[tab]}
-            </button>
-          ))}
-        </div>
-        {tabs.map((tab) => (
-          <div
-            key={tab}
-            role="tabpanel"
-            id={`${baseId}-panel-${tab}`}
-            aria-labelledby={`${baseId}-tab-${tab}`}
-            hidden={tab !== selected}
-            tabIndex={tab === selected ? 0 : undefined}
-            className={styles.panel}
-          >
-            {tab === selected && panel(tab)}
-          </div>
-        ))}
+        <Tabs
+          ref={tabsRef}
+          label="Details"
+          tabs={tabIds.map((id) => ({ id, label: TAB_LABELS[id] }))}
+          selected={selected}
+          onSelect={select}
+          panel={panel}
+        />
       </section>
     )
   },

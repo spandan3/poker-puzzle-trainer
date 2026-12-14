@@ -25,7 +25,7 @@ export function OptionsTable({ decision }: OptionsTableProps) {
   return (
     <table className={styles.table}>
       <caption className={styles.caption}>
-        Every option, best EV first. EV is in big blinds against Villain&rsquo;s whole range.
+        Best EV first, in big blinds against Villain&rsquo;s whole range
       </caption>
       <thead>
         <tr>

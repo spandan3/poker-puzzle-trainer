@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import type { Explanation } from '../../api/types'
 import type { Page } from '../../lib/page'
 import { isPlainLeftClick, pathOf } from '../../lib/page'
+import { Disclosure } from '../ui'
 import styles from './ExplanationPanel.module.css'
 
 export interface ExplanationPanelProps {
@@ -32,7 +33,7 @@ function unavailableNote(detail: string | null | undefined): string {
 function footerText(p: ExplanationPanelProps): string {
   const { explanation: e } = p
   if (e.source === 'llm') {
-    return `Reworded by ${e.model ?? 'the local model'}, a local model. Every number in it was checked against the grader's numbers.`
+    return `Reworded by ${e.model ?? 'the local model'}; every number was checked.`
   }
   const off =
     "Explanations come from the trainer's templates. A local model can reword them: see Settings."
@@ -86,7 +87,12 @@ function withSettingsLink(
 /** Suits as text glyphs: drop an emoji selector (U+FE0F) and ask for text style (U+FE0E). */
 const textSuits = (s: string) => s.replace(/([♠♣♥♦])\uFE0F?/g, '$1\uFE0E')
 
-/** The Why tab: the headline, then each section as a titled run of paragraphs. Plain text only. */
+/** The verdict leads; the other sections keep the API's order. */
+function verdictFirst(sections: Explanation['sections']): Explanation['sections'] {
+  return [...sections].sort((a, b) => Number(b.id === 'verdict') - Number(a.id === 'verdict'))
+}
+
+/** The Why tab: the headline, then each section as a disclosure (the verdict open, the rest closed). Plain text only. */
 export function ExplanationPanel(props: ExplanationPanelProps) {
   const { explanation, pendingModel } = props
   return (
@@ -97,15 +103,21 @@ export function ExplanationPanel(props: ExplanationPanelProps) {
         </p>
       )}
       <p className={styles.headline}>{textSuits(explanation.headline)}</p>
-      {explanation.sections.map((section) => (
-        <section key={section.id} className={styles.section}>
-          <h3 className={styles.title}>{section.title}</h3>
-          {section.paragraphs.map((text, i) => (
-            <p key={i} className={styles.paragraph}>
-              {textSuits(text)}
-            </p>
-          ))}
-        </section>
+      {verdictFirst(explanation.sections).map((section) => (
+        <Disclosure
+          key={section.id}
+          summary={section.title}
+          defaultOpen={section.id === 'verdict'}
+          className={styles.section}
+        >
+          <div className={styles.body}>
+            {section.paragraphs.map((text, i) => (
+              <p key={i} className={styles.paragraph}>
+                {textSuits(text)}
+              </p>
+            ))}
+          </div>
+        </Disclosure>
       ))}
       <p className={styles.footer}>{withSettingsLink(footerText(props), props.onNavigate)}</p>
     </div>

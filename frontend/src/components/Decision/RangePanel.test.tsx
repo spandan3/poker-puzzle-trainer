@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { decisionFromAttempt } from '../../lib/decision'
@@ -14,6 +16,14 @@ function stepGroup() {
 }
 
 describe('RangePanel', () => {
+  it('a selected toggle is outlined and bold, not a second brass fill', () => {
+    render(<RangePanel decision={betDecision()} />)
+    const css = readFileSync(resolve(__dirname, 'RangePanel.module.css'), 'utf8')
+    const rule = /\.button\[aria-checked='true'\]\s*\{([^}]*)\}/.exec(css)?.[1] ?? ''
+    expect(rule).not.toMatch(/accent-soft|brass|selection/)
+    expect(rule).not.toMatch(/background/)
+  })
+
   it('lists the steps in order with the last selected', () => {
     const d = betDecision()
     render(<RangePanel decision={d} />)

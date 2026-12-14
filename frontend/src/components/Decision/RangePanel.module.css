@@ -59,7 +59,6 @@
 }
 
 .button[aria-checked='true'] {
-  background: var(--color-accent-soft);
   border-color: var(--color-accent);
   color: var(--color-text);
   font-weight: var(--weight-semibold);
