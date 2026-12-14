@@ -122,12 +122,12 @@ export function decisionFromReview(review: DecisionReview): DecisionData {
   }
 }
 
-/** "1.5 bb · 30% pot" for a bet, "all-in 97.5 bb" for a shove, "to 7.5 bb" for a raise, "" for fold, check and call. */
+/** "1.5 bb (30% pot)" for a bet, "all-in 97.5 bb" for a shove, "to 7.5 bb" for a raise, "" for fold, check and call. */
 export function sizeText(option: OptionResult, ctx: DecisionContext): string {
   if (option.label === 'all-in') return `all-in ${formatBb(option.put)}`
   if (option.kind === 'bet') {
     const share = ctx.potChips > 0 ? Math.round((100 * option.put) / ctx.potChips) : null
-    return share === null ? formatBb(option.put) : `${formatBb(option.put)} · ${share}% pot`
+    return share === null ? formatBb(option.put) : `${formatBb(option.put)} (${share}% pot)`
   }
   if (option.kind === 'raise') return `to ${formatBb(option.to)}`
   return ''

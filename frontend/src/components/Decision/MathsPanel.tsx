@@ -37,8 +37,8 @@ function Branches({ maths }: { maths: OptionMaths }) {
   return (
     <table className={styles.table}>
       <caption className={styles.caption}>
-        Value is the option&rsquo;s worth in that case; e is your equity against that part of the
-        range
+        Villain&rsquo;s replies: value is the option&rsquo;s worth in that case; e is your equity
+        against that part of the range.
       </caption>
       <thead>
         <tr>

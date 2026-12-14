@@ -43,8 +43,8 @@ describe('sizeText', () => {
   const ctx = decisionFromAttempt(flop, bet).context
   it('gives bb and the share of the pot for a bet', () => {
     const o = bet.options.find((x) => x.label === 'bet 33%')!
-    expect(sizeText(o, ctx)).toBe(`1.5 bb · ${Math.round((100 * o.put) / flop.pot)}% pot`)
-    expect(sizeText(o, ctx)).toBe('1.5 bb · 30% pot')
+    expect(sizeText(o, ctx)).toBe(`1.5 bb (${Math.round((100 * o.put) / flop.pot)}% pot)`)
+    expect(sizeText(o, ctx)).toBe('1.5 bb (30% pot)')
   })
 
   it('gives just the amount for an all-in, with no pot share', () => {

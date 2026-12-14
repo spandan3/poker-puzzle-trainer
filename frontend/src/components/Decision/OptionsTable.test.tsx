@@ -26,6 +26,11 @@ const rowOf = (name: RegExp | string) => screen.getByRole('row', { name })
 const cells = (row: HTMLElement) => within(row).getAllByRole('cell')
 
 describe('OptionsTable', () => {
+  it('has no middle dot in its text', () => {
+    renderTable('bet')
+    expect(screen.getByRole('table').textContent).not.toContain(' · ')
+  })
+
   it('has one row per option, best EV first', () => {
     const d = renderTable('bet')
     expect(screen.getAllByRole('row')).toHaveLength(d.options.length + 1)
@@ -33,7 +38,7 @@ describe('OptionsTable', () => {
       'Option',
       'Size',
       'EV',
-      'vs best',
+      'Vs best',
       'Villain folds',
       'Equity when called',
     ])
@@ -90,7 +95,7 @@ describe('OptionsTable', () => {
 
   it('shows a size in bb and the share of the pot', () => {
     renderTable('bet')
-    expect(cells(rowOf(/^Bet 33%/))[0]).toHaveTextContent('1.5 bb · 30% pot')
+    expect(cells(rowOf(/^Bet 33%/))[0]).toHaveTextContent('1.5 bb (30% pot)')
   })
 
   it('shows a dash when Villain never gets to continue or fold', () => {

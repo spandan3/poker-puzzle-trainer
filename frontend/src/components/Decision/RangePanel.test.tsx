@@ -17,7 +17,7 @@ function stepGroup() {
 
 describe('RangePanel', () => {
   it('a selected toggle is outlined and bold, not a second brass fill', () => {
-    render(<RangePanel decision={betDecision()} />)
+    // a CSS source test: the rule is read from the stylesheet
     const css = readFileSync(resolve(__dirname, 'RangePanel.module.css'), 'utf8')
     const rule = /\.button\[aria-checked='true'\]\s*\{([^}]*)\}/.exec(css)?.[1] ?? ''
     expect(rule).not.toMatch(/accent-soft|brass|selection/)
