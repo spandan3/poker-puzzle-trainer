@@ -49,11 +49,20 @@ const action = (name: RegExp) => screen.getByRole('button', { name })
 const sizes = () => within(screen.getByRole('group', { name: /size/i })).getAllByRole('button')
 
 describe('AnswerPanel', () => {
+  it('the practice note has no em dash', () => {
+    setup({ view: { ...puzzleFixture('flop_unopened'), attempts_so_far: 1 } })
+    expect(screen.getByTestId('practice-note').textContent).toBe(
+      'Practice: this attempt won\u2019t count toward your stats.',
+    )
+  })
+
   it('says a replayed puzzle is practice, and says nothing for a first attempt', () => {
     const { rerender } = setup()
-    expect(screen.queryByText(/Practice —/)).toBeNull()
+    expect(screen.queryByText(/^Practice:/)).toBeNull()
     rerender({ view: { ...puzzleFixture('flop_unopened'), attempts_so_far: 1 } })
-    expect(screen.getByText("Practice — this attempt won't count toward your stats.")).toBeVisible()
+    expect(
+      screen.getByText('Practice: this attempt won\u2019t count toward your stats.'),
+    ).toBeVisible()
   })
 
   it('shows five action buttons, disabling kinds that are not offered', () => {

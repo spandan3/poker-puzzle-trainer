@@ -1,3 +1,4 @@
+/* Hallmark · stamp: see styles/global.css (theme: custom, redesign: full) */
 .panel {
   display: grid;
   gap: var(--space-3);
@@ -79,7 +80,7 @@
 }
 
 .skip {
-  height: 1.625rem;
+  height: 2rem;
   padding: 0 var(--space-3);
   border: 1px solid var(--control-border);
   border-radius: var(--radius-pill);
@@ -184,13 +185,17 @@
   transform: scale(1.12);
 }
 
-/* unset: no thumb, an empty track */
+/* unset: an empty track and a hollow thumb at the start, so the control is still found */
 .slider[data-unset]::-webkit-slider-thumb {
-  opacity: 0;
+  border-color: var(--control-border);
+  background: var(--color-plate);
+  box-shadow: none;
 }
 
 .slider[data-unset]::-moz-range-thumb {
-  opacity: 0;
+  border-color: var(--control-border);
+  background: var(--color-plate);
+  box-shadow: none;
 }
 
 .slider[data-unset]::-moz-range-progress {
@@ -225,6 +230,7 @@
 
 .percentInput {
   width: 3.25ch;
+  min-height: 2rem;
   padding: 0;
   border: 0;
   background: transparent;
@@ -277,8 +283,6 @@
 }
 
 .action {
-  --kind: var(--answer-passive);
-
   position: relative;
   display: flex;
   align-items: center;
@@ -295,71 +299,35 @@
   font-weight: var(--weight-bold);
   cursor: pointer;
   transition:
-    background var(--duration-fast) var(--ease-out),
-    border-color var(--duration-fast) var(--ease-out),
-    color var(--duration-fast) var(--ease-out),
-    transform var(--duration-fast) var(--ease-out);
-}
-
-.action[data-kind='fold'] {
-  --kind: var(--answer-fold);
-}
-
-.action[data-kind='bet'],
-.action[data-kind='raise'] {
-  --kind: var(--answer-aggressive);
-}
-
-/* unselected: the kind's colour as a short bar along the bottom edge */
-.action::after {
-  position: absolute;
-  right: 30%;
-  bottom: 5px;
-  left: 30%;
-  height: 2px;
-  border-radius: var(--radius-pill);
-  background: var(--kind);
-  opacity: 0.75;
-  content: '';
+    background-color var(--dur-short) var(--ease-out),
+    border-color var(--dur-short) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
 }
 
 .action:hover:not([aria-disabled='true']) {
-  border-color: var(--kind);
+  border-color: var(--color-text-muted);
   background: var(--answer-control-bg-hover);
 }
 
 .action:active:not([aria-disabled='true']) {
-  transform: translateY(1px);
+  transform: scale(0.96);
 }
 
-/*
- * One selected style for an action, a size and an intent: a soft tint of the colour, a 2px border
- * in it (a 1px border and a 1px inset ring, so nothing shifts) and the label in the text colour.
- */
+/* selected: the selection colour with a brass border (a 1px border and a 1px inset ring, so nothing shifts) */
 .action[aria-pressed='true'] {
-  border-color: var(--kind);
-  background: color-mix(in srgb, var(--kind) 18%, var(--answer-control-bg));
-  box-shadow: inset 0 0 0 1px var(--kind);
-  color: var(--color-text);
-}
-
-.action[aria-pressed='true']:hover:not([aria-disabled='true']) {
-  background: color-mix(in srgb, var(--kind) 24%, var(--answer-control-bg));
-}
-
-.action[aria-pressed='true']::after {
-  opacity: 0;
+  border-color: var(--color-brass);
+  background: var(--color-selection);
+  box-shadow: inset 0 0 0 1px var(--color-brass);
 }
 
 /* not offered here: it looks unavailable (a dashed outline, no fill, no key hint) */
 .action[aria-disabled='true'] {
   border: 1px dashed var(--color-panel-border);
-  background: transparent;
-  color: var(--color-text-faint);
+  background: var(--color-bar);
+  color: var(--color-text-disabled);
   cursor: not-allowed;
 }
 
-.action[aria-disabled='true']::after,
 .action[aria-disabled='true'] .kbd {
   display: none;
 }
@@ -423,7 +391,7 @@
 /* a selected button keeps its inset ring and still shows keyboard focus (the global rule loses on specificity) */
 .action[aria-pressed='true']:focus-visible {
   box-shadow:
-    inset 0 0 0 1px var(--kind),
+    inset 0 0 0 1px var(--color-brass),
     var(--focus-ring);
 }
 

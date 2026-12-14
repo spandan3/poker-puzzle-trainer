@@ -132,4 +132,13 @@ describe('back room rules', () => {
     )
     expect(bad).toEqual([])
   })
+
+  it('the unset slider thumb is visible', () => {
+    const css = all.find((f) => f.rel === 'components/AnswerPanel/AnswerPanel.module.css')!.text
+    const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) =>
+      /\.slider\[data-unset\]::-(webkit-slider|moz-range)-thumb/.test(m[1]!),
+    )
+    expect(rules.length).toBeGreaterThan(0)
+    for (const m of rules) expect(m[2]).not.toMatch(/opacity:\s*0\s*;/)
+  })
 })
