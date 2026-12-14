@@ -302,4 +302,18 @@
 
 ## Follow-ups and open items
 
-(Filled in as tasks finish.)
+### Status (2026-12-14, paused after Task 4)
+
+Tasks 1 to 4 are built, each reviewed by Opus with its fix rounds done: Task 1 `c31ea8a`, `2ea77d3`; Task 2 `d533f04`, `16cae15`; Task 3 `e141ca0`, `e991b0e`, `906bfb1`; Task 4 `6e54248`, `64ab318`. **Next: Task 5 (top bar and page change).** The controller's ledger (git-ignored) is `.superpowers/sdd/2026-12-14-m13-ui-redesign/progress.md`; the shared subagent instructions sit beside it (`implementer-common.md`, `reviewer-common.md`, `global-constraints.md`). Hallmark's render linter needs `puppeteer-core` in `~/.cache/hallmark-tools` (installed on this machine).
+
+Rulings made during Tasks 1 to 4:
+- Contrast-driven token values: disabled text `#8c8071`, faint `#9a8e7e`, verdict blunder `#ec8472`, badge text `#cfc4b2` (all above the spec's start values, for AA).
+- `overflow-x: clip` stays (Hallmark floor); the e2e sideways checks measure through it with `sidewaysOverflow()` in `e2e/helpers.ts`.
+- Every face-up card at a seat stands clear of its plate (the corner suit must show); e2e `table-geometry` asserts it.
+- The pot bumps once when a street's bets are collected (bets in front go to 0), not on each bet; a hand-ending collection may bump too (Task 10 sequences it with the pot sliding to the winner).
+- A one-line Hallmark stamp pointer heads one CSS file per linted directory (the linter wants a stamp per directory).
+
+Carry into later tasks:
+- **Task 10:** sequence the hand-end pot bump before the pot-to-winner slide (or suppress it there), with a test.
+- **Task 13 / PR notes:** gate 34 below 1024 px and gate 26a on the Seat and Table directories are accepted linter exceptions (26a is a false positive: the global focus ring covers them); `overflow-x: clip` hides content below the 1024 px minimum; the `useHandAnalysis` "a failed post stops with an error" test is flaky on the pre-M13 base too (about 2 of 3 runs fail).
+- **Whole-branch review:** the native `animationcancel` listener now appears in five components (Card, Seat, TableCentre, Tabs, Disclosure), a shared hook candidate; a marker set while Play is hidden plays on return (a delayed first run); minor leftovers listed in the ledger (orphaned CSS comments, duplicate felt contrast pairs, untested `chipCount` and ghost-bet cases, `.tabList` overflow in narrow containers).
