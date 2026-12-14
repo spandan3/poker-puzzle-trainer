@@ -67,7 +67,7 @@
 
 /* the table: as wide as the column allows, but no taller than the viewport leaves room for */
 .top > :first-child {
-  --table-max-w: min(76rem, calc((100dvh - var(--below-table)) * 1.62));
+  --table-max-w: min(76rem, calc((100dvh - var(--below-table)) * 1.59));
 }
 
 /*

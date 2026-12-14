@@ -27,6 +27,8 @@ interface TableReport {
   small: string[]
   /** table text that its box cuts off */
   clipped: string[]
+  /** face-up cards that touch their own seat's plate, bet or dealer button (the suit must show) */
+  covered: string[]
   /** text that sticks out of its plate */
   stuck: string[]
   /** the smallest gap between two seats (px; negative: they overlap) */
@@ -88,6 +90,24 @@ async function measure(page: Page, index: number): Promise<TableReport> {
               overlaps.push(`${slot} card ${i} / ${other.dataset.slot} plate`)
             }
           }
+        })
+      }
+
+      // a face-up card shows its whole face: its seat's plate, bet and dealer button stay off it
+      // (face-down cards may tuck behind the plate)
+      const covered: string[] = []
+      for (const seat of seats) {
+        const plate = seat.querySelector('[data-part="plate"]')
+        const others = [
+          ...seat.querySelectorAll('[data-part="bet"], [aria-label="Dealer button"]'),
+        ].map(box)
+        const up = [...seat.querySelectorAll('[data-part="cards"] > [data-face="up"]')]
+        up.forEach((el, i) => {
+          const card = box(el)
+          if (plate && meet(card, box(plate)))
+            covered.push(`${seat.dataset.slot} card ${i} / plate`)
+          if (others.some((o) => meet(card, o)))
+            covered.push(`${seat.dataset.slot} card ${i} / bet`)
         })
       }
 
@@ -169,6 +189,7 @@ async function measure(page: Page, index: number): Promise<TableReport> {
         overlaps: [...new Set(overlaps)],
         small,
         clipped,
+        covered,
         stuck,
         clearance: clearances.length ? Math.min(...clearances) : Infinity,
         checked,
@@ -198,6 +219,7 @@ for (const [width, height] of SIZES) {
       expect(report.small, where).toEqual([])
       expect(report.clipped, where).toEqual([])
       expect(report.stuck, where).toEqual([])
+      expect(report.covered, where).toEqual([])
     }
     // the heads-up tables and the five-seat one are all covered
     expect([...seatCounts].sort()).toEqual([2, 5])
@@ -220,6 +242,7 @@ for (const [width, height] of SIZES) {
       expect(report.overlaps, where).toEqual([])
       expect(report.clipped, where).toEqual([])
       expect(report.stuck, where).toEqual([])
+      expect(report.covered, where).toEqual([])
     }
   })
 }
@@ -243,7 +266,7 @@ test('the five-seat gallery tables are all drawn, and their seats keep clear of 
   // the synthetic table, a running hand, a side-pot jam, a side-pot showdown and a Hero fold
   expect(fiveSeat).toBeGreaterThanOrEqual(6)
   // the side-pot showdown names the pots
-  await expect(page.getByText('Main 253.5 bb · Side 12 bb')).toBeVisible()
+  await expect(page.getByText('Main 253.5 bb, Side 12 bb')).toBeVisible()
 })
 
 test('the 11px text floor holds with the table at its smallest font', async ({ page }) => {

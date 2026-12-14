@@ -1,3 +1,4 @@
+import { useState, type AnimationEvent } from 'react'
 import { cardName } from '../../lib/cards'
 import { formatBb, formatPct } from '../../lib/format'
 import type { Award } from '../../lib/play'
@@ -34,14 +35,14 @@ export interface TableCentreProps {
 
 const SLOTS = 5
 
-/** "Pot 24 bb", or with side pots "Main 24 bb · Side 8 bb" ("Side 1 8 bb · Side 2 4 bb" for two). */
+/** "Pot 24 bb", or with side pots "Main 24 bb, Side 8 bb" ("Side 1 8 bb, Side 2 4 bb" for two). */
 export function potText(potChips: number, pots?: number[]): string {
   if (!pots || pots.length < 2) return `Pot ${formatBb(potChips)}`
   const [main, ...sides] = pots
   const side = sides.map(
     (chips, i) => `Side ${sides.length > 1 ? `${i + 1} ` : ''}${formatBb(chips)}`,
   )
-  return [`Main ${formatBb(main!)}`, ...side].join(' · ')
+  return [`Main ${formatBb(main!)}`, ...side].join(', ')
 }
 
 /** Board, pot and pot odds, sized to fit the centre budget of the table (22em × 10em). */
@@ -61,6 +62,16 @@ export function TableCentre({
     ...Array<null>(Math.max(0, SLOTS - board.length)).fill(null),
   ]
   const summary = board.length > 0 ? board.map(cardName).join(', ') : 'no cards yet'
+  // The pot bumps once when it grows within a hand: set from the change, cleared when the
+  // animation ends or is cancelled (a hidden page), so it never replays. A smaller pot or a
+  // shorter board is a new hand.
+  const [bump, setBump] = useState(false)
+  const [seen, setSeen] = useState({ potChips, boardLength: board.length })
+  if (seen.potChips !== potChips || seen.boardLength !== board.length) {
+    setSeen({ potChips, boardLength: board.length })
+    if (potChips > seen.potChips && board.length >= seen.boardLength) setBump(true)
+    else setBump(false)
+  }
   const pct = potOdds !== null && showPotOdds ? formatPct(potOdds) : null
   return (
     <div className={styles.centre} data-centre-budget="">
@@ -84,7 +95,20 @@ export function TableCentre({
         key={award ? `award-${award.potChips}` : (pots ?? [potChips]).join('-')}
         className={styles.pot}
         data-fade=""
+        data-bump={bump ? 'true' : undefined}
         data-testid="pot-label"
+        onAnimationEnd={(e: AnimationEvent<HTMLElement>) => {
+          if (e.target === e.currentTarget) setBump(false)
+        }}
+        // a page hidden mid-animation cancels it instead of ending it; React has no prop for that
+        ref={(node) => {
+          if (!node) return
+          const onCancel = (e: Event) => {
+            if (e.target === node) setBump(false)
+          }
+          node.addEventListener('animationcancel', onCancel)
+          return () => node.removeEventListener('animationcancel', onCancel)
+        }}
       >
         {award ? awardText(award) : potText(potChips, pots)}
       </p>

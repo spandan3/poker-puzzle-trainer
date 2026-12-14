@@ -1,3 +1,4 @@
+/* Hallmark · stamp: see styles/global.css (theme: custom, redesign: full) */
 /* Sized in em to stay inside the table's centre budget: at most 22em wide and 10em tall (9.5em). */
 .centre {
   display: grid;
@@ -38,6 +39,17 @@
   animation: fade-update var(--duration-slow) var(--ease-out);
 }
 
+/* a pot that grew bumps once, with a light spring (the line is a new element, so this runs once) */
+.pot[data-bump] {
+  animation: pot-bump var(--dur-short) var(--ease-spring);
+}
+
+@keyframes pot-bump {
+  50% {
+    transform: scale(1.12);
+  }
+}
+
 @keyframes fade-update {
   from {
     opacity: 0.25;
@@ -49,7 +61,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pot[data-fade] {
+  .pot[data-fade],
+  .pot[data-bump] {
     animation: none;
   }
 }

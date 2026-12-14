@@ -124,4 +124,21 @@ describe('Seat', () => {
     expect(screen.getByRole('img', { name: 'Ace of hearts' })).toHaveAttribute('data-suit', 'h')
     expect(screen.getByRole('img', { name: 'Ten of diamonds' })).toHaveAttribute('data-suit', 'd')
   })
+
+  it('a folded 5-max seat keeps its profile badge', () => {
+    render(<Seat seat={{ ...villain, folded: true, cards: [], faceDown: true }} />)
+    expect(screen.getByRole('button', { name: 'Profile LAG' })).toHaveTextContent('LAG')
+    expect(screen.getByText('Folded')).toBeInTheDocument()
+  })
+
+  it('a bet that is taken away slides out once, then is gone', () => {
+    const { rerender, container } = render(<Seat seat={villain} />)
+    rerender(<Seat seat={{ ...villain, betChips: 0 }} />)
+    const leaving = container.querySelector('[data-leaving]')
+    expect(leaving).toBeInTheDocument()
+    expect(leaving).toHaveAttribute('aria-hidden', 'true')
+    expect(container.querySelector('[data-part="bet"]')).toBeNull()
+    fireEvent.animationEnd(leaving!)
+    expect(container.querySelector('[data-leaving]')).toBeNull()
+  })
 })
