@@ -302,18 +302,67 @@
 
 ## Follow-ups and open items
 
-### Status (2026-12-14, paused after Task 4)
+### M13 status (2026-12-14): built, final whole-branch review pending
 
-Tasks 1 to 4 are built, each reviewed by Opus with its fix rounds done: Task 1 `c31ea8a`, `2ea77d3`; Task 2 `d533f04`, `16cae15`; Task 3 `e141ca0`, `e991b0e`, `906bfb1`; Task 4 `6e54248`, `64ab318`. **Next: Task 5 (top bar and page change).** The controller's ledger (git-ignored) is `.superpowers/sdd/2026-12-14-m13-ui-redesign/progress.md`; the shared subagent instructions sit beside it (`implementer-common.md`, `reviewer-common.md`, `global-constraints.md`). Hallmark's render linter needs `puppeteer-core` in `~/.cache/hallmark-tools` (installed on this machine).
+All 13 tasks are built on `m13-ui-redesign` (draft PR #10), each reviewed by Opus with its fix rounds done. The controller's ledger (git-ignored) is `.superpowers/sdd/2026-12-14-m13-ui-redesign/progress.md`; the shared subagent instructions sit beside it. Hallmark's render linter needs `puppeteer-core` in `~/.cache/hallmark-tools`.
+
+Commits (`git log fa2f4e4..HEAD`, oldest first):
+- Design and plan: `b535e88`, `5259b7b`, `fd36763`, `b5be3d2`, `ae35920`; status docs `24408ec`, `ac29911`.
+- Task 1 tokens, fonts, primitives: `c31ea8a`, `2ea77d3`.
+- Task 2 card face: `d533f04`, `16cae15`.
+- Task 3 table, seats, chip motion: `e141ca0`, `e991b0e`, `906bfb1`.
+- Task 4 Tabs and Disclosure: `6e54248`, `64ab318`.
+- Task 5 top bar, nav indicator, page fade: `1f66350`.
+- Task 6 answer panel and action log: `a1e160c`, `e2646c8`.
+- Task 7 display strings: `23582a2`, `cbda28e`.
+- Task 8 result panel, count-up, Why: `1e7812f`.
+- Task 9 Details tabs: `6bd4aef`, `36aedcc`.
+- Task 10 Play screens: `f3c1ae0`.
+- Task 11 Progress: `c8439f8`, `ade1421`, `ce28985`.
+- Task 12 Settings, overlay, dialogs: `2f379ce`.
+- Task 13 sweep: `1b5119c`, `00f51c0`, `f386850` (parked fixes), `ebf5431` (Hallmark sweep and unslop pass), and this docs commit.
 
 Rulings made during Tasks 1 to 4:
 - Contrast-driven token values: disabled text `#8c8071`, faint `#9a8e7e`, verdict blunder `#ec8472`, badge text `#cfc4b2` (all above the spec's start values, for AA).
 - `overflow-x: clip` stays (Hallmark floor); the e2e sideways checks measure through it with `sidewaysOverflow()` in `e2e/helpers.ts`.
 - Every face-up card at a seat stands clear of its plate (the corner suit must show); e2e `table-geometry` asserts it.
-- The pot bumps once when a street's bets are collected (bets in front go to 0), not on each bet; a hand-ending collection may bump too (Task 10 sequences it with the pot sliding to the winner).
+- The pot bumps once when a street's bets are collected (bets in front go to 0), not on each bet; a hand-ending collection may bump too.
 - A one-line Hallmark stamp pointer heads one CSS file per linted directory (the linter wants a stamp per directory).
 
-Carry into later tasks:
-- **Task 10:** sequence the hand-end pot bump before the pot-to-winner slide (or suppress it there), with a test.
-- **Task 13 / PR notes:** gate 34 below 1024 px and gate 26a on the Seat and Table directories are accepted linter exceptions (26a is a false positive: the global focus ring covers them); `overflow-x: clip` hides content below the 1024 px minimum; the `useHandAnalysis` "a failed post stops with an error" test is flaky on the pre-M13 base too (about 2 of 3 runs fail).
-- **Whole-branch review:** the native `animationcancel` listener now appears in five components (Card, Seat, TableCentre, Tabs, Disclosure), a shared hook candidate; a marker set while Play is hidden plays on return (a delayed first run); minor leftovers listed in the ledger (orphaned CSS comments, duplicate felt contrast pairs, untested `chipCount` and ghost-bet cases, `.tabList` overflow in narrow containers).
+Rulings made during Tasks 5 to 13:
+- Task 5: the page-enter marker lives in one hook (`lib/usePageEnter.ts`); the wordmark shows at every width; `?` keeps its `<kbd>`.
+- Task 6: the action-kind colour bars are gone; the 1024 action log may wrap.
+- Task 7: `bb_label` keeps the existing "Hero calls" to "you call" rewrite, only the separator changes; `judgedNote` returns the API's note for every hand (no fold variant).
+- Task 8: `lib/useFadeOnChange.ts` stops the pot and stack fades replaying on show; the verdict line drops "You:"; gate 26a on ResultSummary is the same false positive as on Seat and Table.
+- Task 9: Why sections are `<summary>` disclosures (spec builder-check decision 2); the verdict is sorted first client-side.
+- Task 10: the hand-end pot bump runs first, then the slide to the winner (the slide waits for the bump's end or cancel).
+- Task 13: the dev gallery CSS carries a stamp pointer; the stamp records the handlers the Why and Tabs move dropped (`onDetails`, `select(tab)`, `onNext={onNext}`) and waives gate 39b for the Settings toggle rows (a whole row with label, description and switch, not a button); unslop pass: chrome text uses weight 600 at most (700 stays on card indices and seat plates) and a leak's cost is quiet figure text, not a badge; `--dur-countup` is tied to `COUNT_UP_MS` by a test.
+
+KEEP rulings (Task 13, no change):
+- "off by N pts" shows its final value while the actual counts up: it is a stated fact, not a counted figure.
+- The unset slider's hollow thumb sits at the midpoint; the "–%" box says it is unset.
+- At 1024 the action log wraps "opens to 2.5 bb"; the hand-over panel wraps to two rows; nothing is clipped.
+- The pot slide fades toward the winner rather than landing on the plate.
+- Why sections are `<summary>` disclosures, not headings (spec builder-check decision 2).
+- Charts below the fold draw on mount (spec: "draws itself once"). Daily-goal met bars stay brass (a chart mark).
+- `--color-backdrop` stays 82% alpha ("solid" means no blur).
+
+PR notes:
+- Gate 34 below 1024 px (including the dialog width) is an accepted floor exception.
+- Gate 26a on the Seat, Table and ResultSummary directories is a linter false positive: the global focus ring covers their buttons.
+- `overflow-x: clip` hides content below the 1024 px minimum.
+- Check CI's Linux layout e2e: the wordmark now shows at every width.
+- The session hands list shows about 3 rows at 1280×800 (it scrolls).
+- Before and after screenshots of every screen at 1280×800 and 1024×768: `.superpowers/sdd/2026-12-14-m13-ui-redesign/shots/task-13/` (git-ignored); Hallmark's side-by-side `.hallmark/compare.html` (git-ignored).
+
+Left to the final whole-branch review:
+- The `animationcancel` ref-callback pattern is repeated in Card, Seat, TableCentre, Tabs, Disclosure, useOnce, usePageEnter and LineChart: a shared hook candidate.
+- A marker set while Play is `hidden` plays when it is shown again (a delayed first run).
+- `usePageEnter`'s ref callback is new each render; `data-entering` lingers under reduced motion until the next navigation.
+- Card's reduced-motion "still" state masks the markers rather than clearing them (a live preference toggle could start a late deal).
+
+Unslop findings not applied (Task 13), with reasons:
+- Verdict and score pills ("great", "Mistake" in the hand-analysis chips): the spec keeps pills for the pot and badges, and these are badges.
+- Hallmark WARNs left: 41 (`--answer-intent-selected-text` on `--answer-bg`, the pair passes the contrast test), 49 ("Most EV lost" tag inside a decision chip: the chip wraps by design), F3 (no `text-wrap: balance` on the action log's street heads: one or two words each).
+
+Open items for M14 (profile tuning): the backlog in `docs/villain.md`; no UI work is carried.
