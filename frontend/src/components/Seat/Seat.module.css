@@ -1,24 +1,17 @@
 /*
  * A seat is anchored on its name plate: the table centres the plate on the rail. The hole cards
- * tuck 0.8em behind the top of the plate (Hero's, 1.9em); the bet sits on the felt, on the side
- * facing the centre.
+ * stand clear above the plate (the corner suit of a face-up card must show whole, so no plate,
+ * badge or chip ever covers a card); the bet sits on the felt, on the side facing the centre.
  * Sizes are in em so the seat scales with the table. Text never falls below `--text-min` (11px),
  * whatever the table's font; only the card faces are exempt.
  */
 .seat {
-  --seat-tuck: 0.8em;
+  /* negative: the cards' lowest edge (tilt included) stays this far above the plate */
+  --seat-tuck: -0.3em;
   --seat-gap: 0.55em;
 
   position: relative;
   width: var(--seat-w);
-}
-
-/*
- * Hero's cards keep their deeper tuck: they sit under the pot and the pot-odds line, and Hero's
- * bet sits above the cards. A shallower tuck would lift the bet into the centre's budget.
- */
-.seat[data-hero] {
-  --seat-tuck: 1.9em;
 }
 
 /* hole cards */
@@ -53,17 +46,14 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 0.1em;
   padding: 0.45em 0.6em 0.5em;
-  background: linear-gradient(180deg, var(--color-seat-bg-top), var(--color-seat-bg));
-  border: 1px solid var(--color-seat-border);
+  background: var(--color-plate);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-seat);
 }
 
 .seat[data-hero] .plate {
   border-color: var(--color-seat-hero-border);
-  box-shadow:
-    var(--shadow-seat),
-    0 0 1.1em var(--color-seat-hero-glow);
 }
 
 .row {
@@ -126,7 +116,6 @@
  */
 
 .seat[data-folded] .plate {
-  background: var(--color-seat-bg);
   box-shadow: none;
 }
 
@@ -243,11 +232,7 @@
   font-weight: var(--weight-black);
   line-height: 1;
   color: var(--color-dealer-text);
-  background: radial-gradient(
-    circle at 50% 40%,
-    var(--color-dealer-face) 0 58%,
-    var(--color-dealer-ring) 100%
-  );
+  background: var(--color-dealer-face);
   border: 1px solid var(--color-dealer-ring);
   border-radius: 50%;
   box-shadow: var(--shadow-dealer);
@@ -256,11 +241,6 @@
 /* Hero's cards rise above the plate, so the button sits beside the plate itself */
 .seat[data-slot='bottom'] .dealer {
   top: 0.35em;
-}
-
-.seat[data-slot^='top'] .dealer {
-  top: auto;
-  bottom: -0.7em;
 }
 
 .seat[data-slot$='right'] .dealer {
@@ -308,13 +288,57 @@
   transform: none;
 }
 
+/*
+ * Hero's bet stands beside the cards, level with their top corner: the pot-odds line above them
+ * keeps its room, and the side seats' plates in a five-seat game stay clear below it.
+ */
 .seat[data-slot='bottom'] .bet {
-  bottom: calc(100% - var(--seat-tuck) + var(--card-w-lg) * 1.4 + var(--seat-gap) + 0.2em);
+  bottom: calc(100% - var(--seat-tuck) + var(--card-w-lg) * 1.4 - 1.3em);
+  left: calc(50% + var(--card-w-lg) + var(--seat-gap));
+  transform: none;
 }
 
 .seat[data-slot='bottom-left'] .bet,
 .seat[data-slot='bottom-right'] .bet {
   bottom: calc(100% - var(--seat-tuck) + var(--card-w-md) * 1.4 + var(--seat-gap));
+}
+
+/*
+ * At the end of a street a bet slides toward the pot and fades (the seat draws it once more for
+ * this). --bet-dx and --bet-dy are the way to the pot, per slot.
+ */
+.bet[data-leaving] {
+  --bet-x0: -50%;
+  --bet-dx: 0em;
+  --bet-dy: 5em;
+
+  animation: bet-to-pot var(--dur-med) var(--ease-out) forwards;
+}
+
+.seat[data-slot^='bottom'] .bet[data-leaving] {
+  --bet-dy: -5em;
+}
+
+.seat[data-slot='bottom'] .bet[data-leaving] {
+  --bet-x0: 0%;
+  --bet-dx: -4em;
+}
+
+.seat[data-slot$='-left'] .bet[data-leaving] {
+  --bet-x0: 0%;
+  --bet-dx: 6em;
+}
+
+.seat[data-slot$='-right'] .bet[data-leaving] {
+  --bet-x0: 0%;
+  --bet-dx: -6em;
+}
+
+@keyframes bet-to-pot {
+  to {
+    opacity: 0;
+    transform: translate(calc(var(--bet-x0) + var(--bet-dx)), var(--bet-dy)) scale(0.6);
+  }
 }
 
 /* the stack fades in when it changes (the span is keyed by its value) */
@@ -335,5 +359,9 @@
 @media (prefers-reduced-motion: reduce) {
   .stack[data-fade] {
     animation: none;
+  }
+
+  .bet[data-leaving] {
+    display: none;
   }
 }

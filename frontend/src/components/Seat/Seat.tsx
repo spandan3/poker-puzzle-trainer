@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useState, type AnimationEvent } from 'react'
 import { formatBb } from '../../lib/format'
 import type { SeatInfo, SeatProfile } from '../../lib/seats'
 import { Card } from '../Card/Card'
@@ -11,11 +11,41 @@ export interface SeatProps {
   className?: string
 }
 
+/**
+ * A bet that is taken away (the street ended) slides toward the pot before it goes: returns the
+ * amount to draw once more, until its animation ends or is cancelled. Nothing under reduced motion.
+ */
+function useLeavingBet(betChips: number) {
+  const [prev, setPrev] = useState(betChips)
+  const [leaving, setLeaving] = useState<number | null>(null)
+  if (betChips !== prev) {
+    setPrev(betChips)
+    if (betChips > 0) setLeaving(null)
+    else if (prev > 0 && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setLeaving(prev)
+    }
+  }
+  const props = {
+    onAnimationEnd: (e: AnimationEvent<HTMLElement>) => {
+      if (e.target === e.currentTarget) setLeaving(null)
+    },
+    ref: (node: HTMLElement | null) => {
+      if (!node) return
+      const onCancel = (e: Event) => {
+        if (e.target === node) setLeaving(null)
+      }
+      node.addEventListener('animationcancel', onCancel)
+      return () => node.removeEventListener('animationcancel', onCancel)
+    },
+  }
+  return [leaving, props] as const
+}
+
 export function Seat({ seat, className }: SeatProps) {
   const folded = seat.folded === true
   const allIn = !folded && (seat.allIn ?? seat.stackChips === 0)
-  // a folded seat has no room for the badge beside its stack and tag, and its style no longer matters
-  const profile = seat.showProfile && !folded ? seat.profile : undefined
+  const profile = seat.showProfile ? seat.profile : undefined
+  const [ghostChips, ghostProps] = useLeavingBet(seat.betChips)
   return (
     <div
       className={[styles.seat, className].filter(Boolean).join(' ')}
@@ -57,14 +87,27 @@ export function Seat({ seat, className }: SeatProps) {
             </span>
           )}
           {folded && <span className={styles.folded}>Folded</span>}
-          {profile && <ProfileBadge profile={profile} />}
+          {/* a folded seat has no room beside its stack and tag: the badge takes a row of its own */}
+          {profile && !folded && <ProfileBadge profile={profile} />}
         </div>
+        {profile && folded && (
+          <div className={styles.row}>
+            <ProfileBadge profile={profile} />
+          </div>
+        )}
         {seat.isButton && (
           <span className={styles.dealer} role="img" aria-label="Dealer button">
             <span aria-hidden="true">D</span>
           </span>
         )}
       </div>
+
+      {seat.betChips === 0 && ghostChips !== null && (
+        <div className={styles.bet} data-leaving="true" aria-hidden="true" {...ghostProps}>
+          <ChipStack chips={ghostChips} />
+          <span className={styles.betAmount}>{formatBb(ghostChips)}</span>
+        </div>
+      )}
 
       {seat.betChips > 0 && (
         <div className={styles.bet} data-part="bet">

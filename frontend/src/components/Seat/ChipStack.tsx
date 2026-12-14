@@ -1,10 +1,10 @@
 import styles from './ChipStack.module.css'
 
-/** How many chips to draw for a bet: grows slowly with its size, one to five. */
+/** How many chips to draw for a bet: grows slowly with its size, one to three. */
 export function chipCount(chips: number): number {
   const bb = chips / 2
   if (bb <= 1) return 1
-  return Math.min(5, 1 + Math.ceil(Math.log2(bb) / 1.5))
+  return Math.min(3, 1 + Math.ceil(Math.log2(bb) / 2.5))
 }
 
 const RX = 11

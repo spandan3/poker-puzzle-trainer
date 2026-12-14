@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { TableCentre } from './TableCentre'
 
@@ -10,13 +10,14 @@ describe('TableCentre', () => {
 
   it('names the main and side pots when there are several', () => {
     render(<TableCentre board={[]} potChips={64} pots={[48, 16]} potOdds={null} showPotOdds />)
-    expect(screen.getByTestId('pot-label')).toHaveTextContent('Main 24 bb · Side 8 bb')
+    expect(screen.getByTestId('pot-label')).toHaveTextContent('Main 24 bb')
+    expect(screen.getByTestId('pot-label')).toHaveTextContent('Side 8 bb')
   })
 
   it('numbers the side pots when there are more than one', () => {
     render(<TableCentre board={[]} potChips={70} pots={[40, 20, 10]} potOdds={null} showPotOdds />)
     expect(screen.getByTestId('pot-label')).toHaveTextContent(
-      'Main 20 bb · Side 1 10 bb · Side 2 5 bb',
+      'Main 20 bb, Side 1 10 bb, Side 2 5 bb',
     )
   })
 
@@ -140,5 +141,43 @@ describe('TableCentre', () => {
     expect(screen.getByTestId('pot-label')).toHaveTextContent('Split pot 12 bb')
     rerender(<TableCentre board={[]} potChips={24} potOdds={null} showPotOdds />)
     expect(screen.getByTestId('pot-label')).toHaveTextContent('Pot 12 bb')
+  })
+
+  it('pot text has no middle dot', () => {
+    render(<TableCentre board={[]} potChips={64} pots={[48, 16]} potOdds={null} showPotOdds />)
+    expect(screen.getByTestId('pot-label').textContent).not.toContain('·')
+  })
+
+  it('pot bumps once when it grows', () => {
+    const { rerender } = render(<TableCentre board={[]} potChips={16} potOdds={null} showPotOdds />)
+    // not on mount
+    expect(screen.getByTestId('pot-label')).not.toHaveAttribute('data-bump')
+    rerender(<TableCentre board={[]} potChips={32} potOdds={null} showPotOdds />)
+    expect(screen.getByTestId('pot-label')).toHaveAttribute('data-bump', 'true')
+    fireEvent.animationEnd(screen.getByTestId('pot-label'))
+    expect(screen.getByTestId('pot-label')).not.toHaveAttribute('data-bump')
+    // the same pot again
+    rerender(<TableCentre board={[]} potChips={32} potOdds={null} showPotOdds />)
+    expect(screen.getByTestId('pot-label')).not.toHaveAttribute('data-bump')
+    // a decrease (a new hand)
+    rerender(<TableCentre board={[]} potChips={6} potOdds={null} showPotOdds />)
+    expect(screen.getByTestId('pot-label')).not.toHaveAttribute('data-bump')
+  })
+
+  it('pot does not bump when the board shrinks (a new hand)', () => {
+    const { rerender } = render(
+      <TableCentre board={['9d', 'Jd', '2c']} potChips={4} potOdds={null} showPotOdds />,
+    )
+    rerender(<TableCentre board={[]} potChips={6} potOdds={null} showPotOdds />)
+    expect(screen.getByTestId('pot-label')).not.toHaveAttribute('data-bump')
+  })
+
+  it('pot bump clears when the animation is cancelled', () => {
+    const { rerender } = render(<TableCentre board={[]} potChips={16} potOdds={null} showPotOdds />)
+    rerender(<TableCentre board={[]} potChips={32} potOdds={null} showPotOdds />)
+    const pot = screen.getByTestId('pot-label')
+    expect(pot).toHaveAttribute('data-bump', 'true')
+    fireEvent(pot, new Event('animationcancel'))
+    expect(pot).not.toHaveAttribute('data-bump')
   })
 })

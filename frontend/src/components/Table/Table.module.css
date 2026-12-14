@@ -1,3 +1,4 @@
+/* Hallmark · stamp: see styles/global.css (theme: custom, redesign: full) */
 /*
  * The table scales as a drawing: its font size follows the container width (within bounds) and
  * everything inside is sized in em. Card size tokens are re-declared in em here, so cards drawn
@@ -12,12 +13,12 @@
  * 11px text floor at a 9px table font). The box starts low because the seat plates grow with that
  * floor, and Villain's bet hangs under its plate.
  *
- * Height: the rail (27.8em) plus the padding (6.85em above for Villain's cards and plate, 2.9em
- * below for Hero's plate) make the table 37.55em tall at its smallest. Villain's hole cards tuck
- * only 0.8em behind the plate, so their rank, pip and top-left index show in full. (Hero's bet
- * sits above Hero's cards, which keep their 1.9em tuck, and under the pot-odds line: the rail is
- * 0.8em taller than the 27em it was, to give the line room.) `tableLayout.module.css` caps the
- * table's width so that the rail stays at that height.
+ * Height: the rail (27.8em) plus the padding (7.5em above for Villain's cards and plate, 2.9em
+ * below for Hero's plate) make the table 38.2em tall at its smallest. Every face-up card stands
+ * whole above its plate (the corner suit must show), so Villain's cards use the extra 0.65em of
+ * padding, and Hero's plate sits 0.8em lower than the rail's middle, in the padding below. Hero's
+ * bet stands beside the cards, so the pot-odds line keeps its room. `tableLayout.module.css` caps
+ * the table's width so that the rail stays at that height.
  */
 .table {
   container-type: inline-size;
@@ -31,7 +32,7 @@
   --card-w-md: 3.6em;
   --card-w-lg: 4.6em;
 
-  padding: 6.85em 2.6em 2.9em;
+  padding: 7.5em 2.6em 2.9em;
   font-size: clamp(var(--table-font-min), var(--table-font-fluid), var(--table-font-max));
 }
 
@@ -39,27 +40,13 @@
   position: relative;
   min-height: 27.8em;
   aspect-ratio: 1.9 / 1;
-  background: linear-gradient(
-    180deg,
-    var(--color-rail-light) 0%,
-    var(--color-rail) 28%,
-    var(--color-rail-dark) 100%
-  );
+  /* dark wood, lit a little from above; the hairline is the edge, not a bright trim */
+  background: var(--color-rail);
   border-radius: var(--radius-pill);
   box-shadow:
     var(--shadow-table),
-    inset 0 0.12em 0 var(--color-rail-highlight),
-    inset 0 -0.15em 0.3em var(--color-felt-shade);
-}
-
-/* a soft lit edge along the inside of the rail */
-.rail::before {
-  position: absolute;
-  inset: calc(var(--table-rail) * 0.45);
-  pointer-events: none;
-  content: '';
-  border-top: 1px solid var(--color-rail-highlight);
-  border-radius: var(--radius-pill);
+    inset 0 0 0 1px var(--color-rail-light),
+    inset 0 0.12em 0 var(--color-rail-highlight);
 }
 
 .felt {
@@ -74,10 +61,7 @@
     var(--color-felt-edge) 100%
   );
   border-radius: var(--radius-pill);
-  box-shadow:
-    0 0 0 1px var(--color-rail-trim),
-    inset 0 0.5em 2.2em var(--color-felt-shade),
-    inset 0 0 0.3em var(--color-felt-shade);
+  box-shadow: inset 0 0.4em 1.6em var(--color-felt-shade);
 }
 
 /* the betting line */
@@ -107,7 +91,8 @@
 }
 
 .seat[data-slot='bottom'] {
-  top: calc(100% - var(--table-rail) / 2);
+  /* lower than the rail's middle: Hero's cards stand whole above the plate, and use the padding */
+  top: calc(100% - var(--table-rail) / 2 + 0.8em);
   left: 50%;
 }
 
