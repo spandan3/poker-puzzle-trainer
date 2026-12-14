@@ -1,3 +1,4 @@
+/* Hallmark · stamp: see styles/global.css (theme: custom, redesign: full) */
 /* The Play page. Its grid, table cap and Action panel are in `styles/tableLayout.module.css`. */
 .slot {
   min-width: 0;
@@ -8,40 +9,91 @@
   box-shadow: none;
 }
 
+/*
+ * The table screen's column: the table, the action slot and the session panel stay within the
+ * viewport. The session panel takes what is left (its header always shows), and an open hand
+ * list scrolls inside it instead of growing the page.
+ */
+.top {
+  --session-head-h: 3.25rem;
+
+  grid-template-rows: auto auto minmax(var(--session-head-h), 1fr);
+  max-height: calc(100dvh - var(--bar-h) - var(--space-3) - var(--space-4));
+}
+
 /* ---------------------------------------------------------------- hand over */
 
+/* one line of result on the left, Next hand and Analyse on the right; it wraps when narrow */
 .over {
-  display: grid;
-  gap: var(--space-3);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
   padding: var(--space-4) var(--space-5);
   background: var(--answer-bg);
   border: 1px solid var(--answer-border);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-panel);
   font-variant-numeric: tabular-nums;
+}
+
+.overLine {
+  display: flex;
+  flex: 1 1 18rem;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  min-width: 0;
 }
 
 .result {
   margin: 0;
   color: var(--color-text);
-  font-size: var(--text-lg);
-  font-weight: var(--weight-black);
+  font-size: var(--text-md);
 }
 
-.hands {
-  margin: 0;
+.resultText {
+  font-weight: var(--weight-semibold);
+}
+
+.resultMeta {
   color: var(--color-text-muted);
   font-size: var(--text-sm);
 }
 
+/* a hand that ended on this page: the line fades up once (`data-enter`, cleared when it ends) */
+.result[data-enter] {
+  animation: result-line-in var(--dur-med) var(--ease-out) both;
+}
+
+@keyframes result-line-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.375rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 5-max: who took each pot, on the same line as the result */
 .awards {
-  display: grid;
-  gap: var(--space-1);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
   color: var(--color-text-muted);
   font-size: var(--text-sm);
+}
+
+/* the pots read as separate facts: a hairline between them */
+.awards > li + li {
+  padding-left: var(--space-3);
+  border-left: 1px solid var(--color-line);
 }
 
 .actions {
@@ -77,52 +129,79 @@
 .start {
   display: grid;
   justify-items: start;
-  gap: var(--space-3);
+  gap: var(--space-4);
   width: min(100%, var(--page-form-w));
 }
 
 .startTitle {
   margin: 0;
-  font-size: var(--text-page-title);
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-regular);
+  line-height: 1.15;
 }
 
-.startText,
 .note {
   margin: 0;
   color: var(--color-text-muted);
   font-size: var(--text-sm);
 }
 
-/* the Heads-up / 5-max choice: the same pill group as the Range panel's choices */
+.note + .note {
+  margin-top: var(--space-2);
+}
+
+/* the bot rules, behind "How the bots play" */
+.rules {
+  width: 100%;
+}
+
+/* the Heads-up / 5-max choice: a segmented control; the choice is the current selection */
 .mode {
   display: grid;
-  gap: var(--space-1);
+  gap: var(--space-2);
 }
 
 .modeLegend {
   color: var(--color-text-muted);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-semibold);
+  font-size: var(--text-sm);
 }
 
 .modeButtons {
-  display: flex;
-  gap: var(--space-1);
+  display: inline-flex;
+  padding: var(--space-1);
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-md);
 }
 
 .modeButton {
-  padding: var(--space-1) var(--space-4);
-  background: var(--color-bg-sunken);
-  border: 1px solid var(--control-border);
-  border-radius: 999px;
+  min-height: var(--control-h-md);
+  padding: 0 var(--space-4);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: calc(var(--radius-md) - var(--space-1));
   color: var(--color-text-muted);
   font: inherit;
   font-size: var(--text-sm);
   cursor: pointer;
+  transition:
+    background-color var(--dur-micro) var(--ease-out),
+    color var(--dur-micro) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
+}
+
+.modeButton:hover {
+  color: var(--color-text);
+}
+
+.modeButton:active {
+  transform: scale(0.97);
 }
 
 .modeButton[aria-checked='true'] {
-  background: var(--color-accent-soft);
+  background: var(--color-selection);
   border-color: var(--color-accent);
   color: var(--color-text);
   font-weight: var(--weight-semibold);
@@ -135,7 +214,7 @@
 
 .past {
   width: 100%;
-  margin-top: var(--space-3);
+  margin-top: var(--space-2);
 }
 
 .tableWrap {
@@ -179,13 +258,24 @@
 }
 
 .pastHandList {
+  --hands-head-bg: var(--color-bg-sunken);
+
   background: var(--color-bg-sunken);
 }
 
 /* ---------------------------------------------------------------- session hands */
 
+/* the header, then the list in what is left of the column (see `.top`) */
 .sessionHands {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
   min-width: 0;
+  min-height: 0;
+}
+
+.sessionHands > :last-child {
+  display: grid;
+  min-height: 0;
 }
 
 /* flush panel with nothing under its header: no empty body strip */
@@ -194,7 +284,17 @@
 }
 
 .handsBody {
+  display: grid;
+  min-height: 0;
   padding: 0 var(--space-3) var(--space-3);
 }
 
-/* the page's h2: visually hidden, because the table needs the height */
+@media (prefers-reduced-motion: reduce) {
+  .result[data-enter] {
+    animation: none;
+  }
+
+  .modeButton {
+    transition: none;
+  }
+}

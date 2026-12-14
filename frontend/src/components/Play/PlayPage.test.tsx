@@ -15,7 +15,7 @@ import {
 } from '../../test/fixture'
 import type { PlayPageApi } from './PlayPage'
 import { PlayPage } from './PlayPage'
-import { StartPanel } from './StartPanel'
+import { HELP_NOTE, StartPanel } from './StartPanel'
 
 const FACE_UP = { name: / of (spades|hearts|diamonds|clubs)$/ }
 
@@ -131,6 +131,73 @@ describe('PlayPage: a hand in progress', () => {
 })
 
 describe('PlayPage: a finished hand', () => {
+  it('the hand-over panel is one result line and Next hand, with no middle dot', () => {
+    setup(playSessionFixture('hand_over_showdown'))
+    const panel = screen.getByRole('region', { name: 'Hand over' })
+    expect(panel.querySelectorAll('p')).toHaveLength(1)
+    expect(within(panel).getAllByRole('status')).toHaveLength(1)
+    expect(within(panel).getByRole('status')).toHaveTextContent(
+      'Villain won 2.5 bb at showdown You: High card, Villain: Pair',
+    )
+    expect(within(panel).getByRole('button', { name: /^Next hand/ })).toBeInTheDocument()
+    expect(panel.textContent).not.toContain('·')
+  })
+
+  it('a hand-over panel that follows the hand fades up once; a stored one does not', () => {
+    const session = playSessionFixture('hand_over_showdown')
+    const total = session.hand!.table.history.length
+    const props = { settings: settingsFixture(), shortcutsOn: false }
+    const { rerender } = render(
+      <PlayPage flow={flowFor(session, { shownCount: total - 1 })} {...props} />,
+    )
+    rerender(<PlayPage flow={flowFor(session)} {...props} />)
+    const line = within(screen.getByRole('region', { name: 'Hand over' })).getByRole('status')
+    expect(line).toHaveAttribute('data-enter')
+    fireEvent.animationEnd(line)
+    expect(line).not.toHaveAttribute('data-enter')
+    cleanup()
+    // a hand already over when the page loads (a reload onto it)
+    setup(session)
+    expect(
+      within(screen.getByRole('region', { name: 'Hand over' })).getByRole('status'),
+    ).not.toHaveAttribute('data-enter')
+  })
+
+  it('a newly dealt board card flips in', () => {
+    const session = playSessionFixture('hand_over_showdown')
+    const props = { settings: settingsFixture(), shortcutsOn: false }
+    const { container, rerender } = render(
+      <PlayPage flow={flowFor(session, { shownCount: 1 })} {...props} />,
+    )
+    // frame 2 deals the flop
+    rerender(<PlayPage flow={flowFor(session, { shownCount: 2 })} {...props} />)
+    const board = container.querySelectorAll('[data-centre-budget] [data-face="up"]')
+    expect(board).toHaveLength(3)
+    for (const card of board) {
+      expect(card).toHaveAttribute('data-flip', 'true')
+      expect(card).not.toHaveAttribute('data-dealing')
+    }
+  })
+
+  it('at the end of the reveal the pot bumps, then slides to the winner’s seat', () => {
+    // by fold: the last action's bets are collected (the bump), then the pot goes to Hero
+    const session = playSessionFixture('hand_over_fold')
+    const total = session.hand!.table.history.length
+    const props = { settings: settingsFixture(), shortcutsOn: false }
+    const { rerender } = render(
+      <PlayPage flow={flowFor(session, { shownCount: total - 1 })} {...props} />,
+    )
+    expect(screen.queryByTestId('pot-slide')).toBeNull()
+    rerender(<PlayPage flow={flowFor(session)} {...props} />)
+    const pot = screen.getByTestId('pot-label')
+    expect(pot).toHaveAttribute('data-bump', 'true')
+    expect(screen.queryByTestId('pot-slide')).toBeNull()
+    const bumpEnd = new Event('animationend', { bubbles: true })
+    Object.defineProperty(bumpEnd, 'animationName', { value: '_pot-bump_x1' })
+    fireEvent(pot, bumpEnd)
+    expect(screen.getByTestId('pot-slide')).toHaveAttribute('data-to', 'bottom')
+  })
+
   it('by fold: the result line, Next hand and Analyse; the bot keeps its cards down', () => {
     setup(playSessionFixture('hand_over_fold'))
     expect(screen.getByText('You won 1 bb')).toBeInTheDocument()
@@ -145,7 +212,7 @@ describe('PlayPage: a finished hand', () => {
     expect(screen.getByText('Villain won 2.5 bb at showdown')).toBeInTheDocument()
     expect(within(villain()).getAllByRole('img', FACE_UP)).toHaveLength(2)
     expect(within(villain()).queryByRole('img', { name: 'face-down card' })).toBeNull()
-    expect(screen.getByText('You: High card · Villain: Pair')).toBeInTheDocument()
+    expect(screen.getByText('You: High card, Villain: Pair')).toBeInTheDocument()
   })
 
   it('Analyse this hand opens the analysis of the hand just played', async () => {
@@ -238,6 +305,20 @@ describe('PlayPage: a finished hand', () => {
 })
 
 describe('PlayPage: the start panel', () => {
+  it('has its title, the Table choice and Start session; the bot rules sit behind a closed disclosure', () => {
+    setup(null)
+    const start = screen.getByRole('region', { name: 'Start a session' })
+    expect(within(start).getByRole('heading', { name: 'Play against a bot' })).toBeInTheDocument()
+    expect(within(start).getByRole('radiogroup', { name: 'Table' })).toBeInTheDocument()
+    expect(within(start).getByRole('button', { name: 'Start session' })).toBeInTheDocument()
+    const details = screen.getByText(HELP_NOTE).closest('details')
+    expect(details).not.toBeNull()
+    expect(details).not.toHaveAttribute('open')
+    expect(details!.querySelector('summary')).toHaveTextContent(/^How the bots play$/)
+    // no paragraph on the start screen: every line of prose is inside the disclosure
+    for (const p of start.querySelectorAll('p')) expect(details!.contains(p)).toBe(true)
+  })
+
   it('with no session: Start session, the help note and the past sessions', async () => {
     const { flow, user } = setup(null)
     expect(
@@ -383,7 +464,7 @@ describe('PlayPage: the session hands and the result line', () => {
     const { api, user } = setup(session, { revealing: true })
     // the tally's own count: the finished hand is not counted until the reveal is over
     const toggle = screen.getByRole('button', { name: /^Session hands/ })
-    expect(toggle).toHaveTextContent(`Session hands · ${session.hands_played - 1}`)
+    expect(toggle).toHaveTextContent(`Session hands (${session.hands_played - 1})`)
     await user.click(toggle)
     const table = await screen.findByRole('table', { name: 'Hands' })
     expect(api.listPlayHands).toHaveBeenCalledTimes(1)
@@ -398,7 +479,7 @@ describe('PlayPage: the session hands and the result line', () => {
     const session = playSessionFixture('hand_over_showdown')
     setup(session)
     expect(screen.getByRole('button', { name: /^Session hands/ })).toHaveTextContent(
-      `Session hands · ${session.hands_played}`,
+      `Session hands (${session.hands_played})`,
     )
   })
 
@@ -654,6 +735,26 @@ describe('PlayPage: 5-max', () => {
     expect(screen.getByText('You lost 90.5 bb')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /^Next hand/ })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Analyse/ })).toBeNull()
+  })
+
+  it('the pot slides to each seat that took a pot', () => {
+    const total = SIDE.hand!.table.history.length
+    const props = { settings: settingsFixture(), shortcutsOn: false }
+    const { rerender } = render(
+      <PlayPage flow={flowFor(SIDE, { shownCount: total - 1 })} {...props} />,
+    )
+    rerender(<PlayPage flow={flowFor(SIDE)} {...props} />)
+    const pot = screen.getByTestId('pot-label')
+    const bumpEnd = new Event('animationend', { bubbles: true })
+    Object.defineProperty(bumpEnd, 'animationName', { value: '_pot-bump_x1' })
+    fireEvent(pot, bumpEnd)
+    const slotOf = (name: string) => seat(name).getAttribute('data-slot')
+    expect(
+      screen
+        .getAllByTestId('pot-slide')
+        .map((g) => g.getAttribute('data-to'))
+        .sort(),
+    ).toEqual([slotOf('Bot 3'), slotOf('Bot 4')].sort())
   })
 
   it('no award lines before the reveal ends, even though the outcome is in the response', () => {

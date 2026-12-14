@@ -22,6 +22,12 @@ async function findRows() {
 }
 
 describe('SessionHands', () => {
+  it('the list scrolls inside its panel, never the page', async () => {
+    setup()
+    const table = await screen.findByRole('table', { name: 'Hands' })
+    expect(table.parentElement).toHaveClass('scroll')
+  })
+
   it('asks for the session’s hands', async () => {
     const { api } = setup()
     await findRows()

@@ -137,6 +137,11 @@ export interface HistorySection {
   toActName?: string
   /** Hero's submitted answer (after a submit), in place of "Hero to act". */
   answer?: HistoryItem
+  /**
+   * The street was dealt with nobody left to bet (an all-in run-out): no entries, and nobody
+   * to act on it. The log shows its cards and no "No action yet".
+   */
+  ranOut?: boolean
 }
 
 const BOARD_SLICE: Record<StreetName, [number, number]> = {
@@ -177,7 +182,10 @@ export function groupHistory(
       })
     })
     const section: HistorySection = { street, board: view.board.slice(from, to), entries }
-    if (i === streets.length - 1) {
+    const last = i === streets.length - 1
+    // an empty street before the last one, or a last one nobody acts on, was run out
+    if (entries.length === 0 && !(last && (answer || toAct !== null))) section.ranOut = true
+    if (last) {
       if (answer) {
         section.answer = { actor: 'hero', position: view.hero_position, text: texts.at(-1)! }
       } else {

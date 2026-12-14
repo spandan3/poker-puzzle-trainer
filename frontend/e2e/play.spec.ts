@@ -57,7 +57,11 @@ async function dealUntilHeroActs(page: Page) {
 test('a session end to end: start, play hands, tally, next hand, resume, end', async ({ page }) => {
   await page.goto('/play')
   await expect(page).toHaveTitle('Play · Poker Puzzle Trainer')
-  await expect(page.getByText(/^Pre-flop, the bot responds the same way/)).toBeVisible()
+  // the bot rules sit behind a closed disclosure
+  const rules = page.getByText(/^Pre-flop, the bot responds the same way/)
+  await expect(rules).toBeHidden()
+  await page.getByText('How the bots play').click()
+  await expect(rules).toBeVisible()
   await page.getByRole('button', { name: 'Start session' }).click()
 
   const hero = page.getByRole('group', { name: /^Hero,/ })

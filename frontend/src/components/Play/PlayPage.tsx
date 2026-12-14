@@ -12,8 +12,8 @@ import {
 import type { Page } from '../../lib/page'
 import type { PageEnterProps } from '../../lib/usePageEnter'
 import { seatLogAt } from '../../lib/history'
-import type { SeatInfo } from '../../lib/seats'
-import { seatsFromPlayTable, seatsFromView } from '../../lib/seats'
+import type { SeatInfo, SeatSlot } from '../../lib/seats'
+import { seatsFromPlayTable, seatsFromView, slotOfSeat } from '../../lib/seats'
 import { heroFolded, shownTally, tableAt, toActAt } from '../../lib/play'
 import type { Command } from '../../lib/shortcuts'
 import { useShortcuts } from '../../lib/shortcuts'
@@ -92,6 +92,14 @@ export function PlayPage({
     setTopUpHand(hand?.id ?? null)
     setTopUp(false)
   }
+
+  // A hand seen running on this page fades its hand-over panel up once, when it ends; a hand
+  // already over when the page loads (a reload onto it) shows at once, and so does the panel
+  // drawn again (after an analysis is closed)
+  const [seenRunning, setSeenRunning] = useState<number | null>(null)
+  const [entered, setEntered] = useState<number | null>(null)
+  if (hand !== null && !handOver && seenRunning !== hand.id) setSeenRunning(hand.id)
+  const overFresh = handOver && hand !== null && seenRunning === hand.id && entered !== hand.id
 
   // the hand whose analysis is open (a hand of this session or of a past one), and the hand list
   const [analysing, setAnalysing] = useState<number | null>(null)
@@ -234,6 +242,18 @@ export function PlayPage({
     !fiveMax && handOver && shownCount >= total && hand.outcome
       ? { winner: hand.outcome.winner, potChips: hand.table.pot }
       : undefined
+  // and the seats that took a pot: the pot slides to them (heads-up and 5-max)
+  const potTo =
+    handOver && shownCount >= total && hand.outcome
+      ? [
+          ...new Set(
+            hand.outcome.pots
+              .flatMap((pot) => pot.winners)
+              .map((seat) => slotOfSeat(hand.table, seat))
+              .filter((slot): slot is SeatSlot => slot !== undefined),
+          ),
+        ]
+      : undefined
   // the bot's cards turn over once the reveal is done, at a showdown only
   const villainCards = handOver ? (hand.outcome?.villain_cards ?? undefined) : undefined
 
@@ -275,7 +295,7 @@ export function PlayPage({
         analysis
       ) : (
         <>
-          <div className={layout.top}>
+          <div className={`${layout.top} ${styles.top}`}>
             <Table
               // a new hand re-mounts the table, so the cards deal in again
               key={hand.id}
@@ -291,7 +311,9 @@ export function PlayPage({
                   dealFrom={0}
                   dealBaseMs={BOARD_DEAL_BASE_MS}
                   dealStaggerMs={BOARD_DEAL_STAGGER_MS}
+                  flipNew
                   award={award}
+                  potTo={potTo}
                 />
               }
             />
@@ -300,6 +322,8 @@ export function PlayPage({
                 <HandOverPanel
                   ref={nextRef}
                   hand={hand}
+                  fresh={overFresh}
+                  onEntered={() => setEntered(hand.id)}
                   mustRebuy={session.must_rebuy}
                   canTopUp={session.can_top_up}
                   busy={busy}
@@ -341,7 +365,7 @@ export function PlayPage({
                   aria-expanded={handsOpen}
                   onClick={() => setHandsOpen((open) => !open)}
                 >
-                  Session hands · {shownTally(session, revealing).hands_played}
+                  Session hands ({shownTally(session, revealing).hands_played})
                 </Button>
               }
             >
@@ -420,10 +444,12 @@ const PlayingOutPanel = forwardRef<
 ) {
   return (
     <section className={styles.over} aria-label="You folded">
-      <p className={styles.result} role="status">
-        You folded
-      </p>
-      <p className={styles.hands}>The bots are playing the hand out.</p>
+      <div className={styles.overLine}>
+        <p className={styles.result} role="status">
+          <span className={styles.resultText}>You folded</span>{' '}
+          <span className={styles.resultMeta}>The bots are playing the hand out.</span>
+        </p>
+      </div>
       <div className={styles.actions}>
         <Button
           ref={ref}

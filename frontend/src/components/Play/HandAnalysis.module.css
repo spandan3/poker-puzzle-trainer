@@ -36,10 +36,10 @@
   font-size: var(--text-sm);
 }
 
+/* a plain line on the plate: no stripe, no box inside the panel */
 .note {
   margin: 0;
-  padding: var(--space-2) var(--space-3);
-  background: var(--color-bg-sunken);
+  color: var(--color-warning);
   font-size: var(--text-sm);
 }
 
@@ -51,6 +51,10 @@
 .total {
   margin: 0;
   font-size: var(--text-lg);
+}
+
+.total strong {
+  font-weight: var(--weight-semibold);
 }
 
 .steps {
@@ -70,7 +74,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-1) var(--space-2);
   min-height: var(--control-h-md);
   padding: var(--space-1) var(--space-3);
   border: 1px solid var(--control-border);
@@ -81,6 +85,14 @@
   font-size: var(--text-sm);
   text-align: left;
   cursor: pointer;
+  transition:
+    background-color var(--dur-micro) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
+}
+
+.stepButton:active {
+  transform: scale(0.97);
 }
 
 .stepButton:hover {
@@ -93,7 +105,7 @@
 }
 
 .stepButton[aria-current='step'] {
-  background: var(--color-bg-sunken);
+  background: var(--color-selection);
   border-color: var(--color-accent);
 }
 
@@ -103,6 +115,11 @@
 
 .loss {
   color: var(--color-text-muted);
+}
+
+/* "Not graded:" stays on one line; the reason after it wraps */
+.notGraded {
+  white-space: nowrap;
 }
 
 /* neutral text: colours are for verdicts */
@@ -131,4 +148,10 @@
 .gradeLine {
   margin: 0;
   font-weight: var(--weight-semibold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stepButton {
+    transition: none;
+  }
 }
