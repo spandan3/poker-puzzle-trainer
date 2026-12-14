@@ -440,14 +440,14 @@ async function answerOnScreen(page: Page) {
 /** The Progress totals line as numbers (the DB is shared across tests, so tests compare). */
 async function totals(page: Page) {
   const text = await page.getByTestId('progress-totals').innerText()
-  const match = /(\d+) puzzles? answered · (\d+) practice attempts?/.exec(text)
+  const match = /(\d+) puzzles? answered, (\d+) practice attempts?/.exec(text)
   if (!match) throw new Error(`unexpected totals: ${text}`)
   return { answered: Number(match[1]), practice: Number(match[2]) }
 }
 
 /** The totals line as the page words it ("1 puzzle", "2 puzzles"). */
 function totalsText(answered: number, practice: number) {
-  return `${answered} ${answered === 1 ? 'puzzle' : 'puzzles'} answered · ${practice} practice ${practice === 1 ? 'attempt' : 'attempts'}`
+  return `${answered} ${answered === 1 ? 'puzzle' : 'puzzles'} answered, ${practice} practice ${practice === 1 ? 'attempt' : 'attempts'}`
 }
 
 test('replay from history is practice: it shows in history and changes no stat', async ({
@@ -515,19 +515,20 @@ for (const [width, height] of [
     const overflow = await sidewaysOverflow(page)
     expect(overflow).toBeLessThanOrEqual(0)
 
-    // the six stat tiles: 3 columns by 2 rows
+    // the six figures: one row, left to right, each inside the viewport
     const boxes = await page.locator('[data-testid^="tile-"]').evaluateAll((els) =>
       els.map((el) => {
         const r = el.getBoundingClientRect()
-        return { x: Math.round(r.left), y: Math.round(r.top) }
+        return { left: Math.round(r.left), right: Math.round(r.right), y: Math.round(r.top) }
       }),
     )
     expect(boxes).toHaveLength(6)
-    expect(new Set(boxes.map((b) => b.x)).size).toBe(3)
-    expect(new Set(boxes.map((b) => b.y)).size).toBe(2)
-    expect(boxes[0]!.y).toBe(boxes[2]!.y)
-    expect(boxes[3]!.y).toBe(boxes[5]!.y)
-    expect(boxes[3]!.y).toBeGreaterThan(boxes[0]!.y)
+    expect(new Set(boxes.map((b) => b.y)).size).toBe(1)
+    for (let i = 1; i < boxes.length; i++) {
+      expect(boxes[i]!.left).toBeGreaterThan(boxes[i - 1]!.left)
+    }
+    expect(boxes[0]!.left).toBeGreaterThanOrEqual(0)
+    expect(boxes[5]!.right).toBeLessThanOrEqual(width)
 
     // the tooltip sits 10 px above the hovered point, with "Show data" open below the chart too
     const figure = page
