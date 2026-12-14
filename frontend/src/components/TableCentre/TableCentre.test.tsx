@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { TableCentre } from './TableCentre'
 
@@ -158,6 +158,23 @@ describe('TableCentre', () => {
       showPotOdds
     />
   )
+
+  it('the pot fades once when it changes: the marker clears when the fade ends or is cancelled', () => {
+    const { rerender } = render(centre(10, 0))
+    const fadeOf = () => screen.getByTestId('pot-label').hasAttribute('data-fade')
+    expect(fadeOf()).toBe(true)
+    fireEvent.animationEnd(screen.getByTestId('pot-label'), { animationName: 'x_fade-update_y' })
+    expect(fadeOf()).toBe(false)
+    // a re-render with the same pot (a page shown again) sets nothing
+    rerender(centre(10, 0))
+    expect(fadeOf()).toBe(false)
+    rerender(centre(14, 4))
+    expect(fadeOf()).toBe(true)
+    act(() => {
+      screen.getByTestId('pot-label').dispatchEvent(new Event('animationcancel'))
+    })
+    expect(fadeOf()).toBe(false)
+  })
 
   it('pot bumps once when the street bets are collected', () => {
     const { rerender } = render(centre(16, 6))

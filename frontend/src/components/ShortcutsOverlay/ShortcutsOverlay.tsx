@@ -13,7 +13,7 @@ export interface ShortcutsOverlayProps {
   onClose: () => void
 }
 
-const GROUPS: ShortcutGroup[] = ['Answer', 'Action', 'Size', 'Intent', 'Puzzle', 'Play']
+const GROUPS: ShortcutGroup[] = ['Answer', 'Action', 'Size', 'Intent', 'Results', 'Puzzle', 'Play']
 
 /**
  * The keyboard shortcuts, listed from `SHORTCUTS`. A modal dialog drawn without

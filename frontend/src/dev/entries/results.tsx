@@ -4,7 +4,7 @@ import { ExplanationPanel } from '../../components/Explanation/ExplanationPanel'
 import { ResultSummary } from '../../components/ResultSummary/ResultSummary'
 import { decisionFromAttempt } from '../../lib/decision'
 import { attemptFixture, explanationLlmFixture, puzzleFixture } from '../../test/fixture'
-import { bbCallAttempt, neverContinuesAttempt } from '../../test/synthetic'
+import { bbCallAttempt, blunderAttempt, neverContinuesAttempt } from '../../test/synthetic'
 import type { GalleryEntry } from '../Gallery'
 
 const caption: CSSProperties = {
@@ -52,6 +52,11 @@ const cases = [
     attempt: attemptFixture('fold_preflop'),
   },
   { title: 'River, check', puzzle: 'river', attempt: attemptFixture('check_river') },
+  {
+    title: 'River, check graded Blunder (synthetic: the river fixture with its verdict changed)',
+    puzzle: 'river',
+    attempt: blunderAttempt(),
+  },
   {
     title: 'Flop, custom size',
     puzzle: 'custom_allowed',
@@ -121,7 +126,14 @@ const entry: GalleryEntry = {
         const view = puzzleFixture(puzzle)
         return (
           <Demo key={title} title={title}>
-            <ResultSummary result={attempt} onNext={() => {}} onDetails={() => {}} shortcutsOn />
+            <ResultSummary
+              result={attempt}
+              onNext={() => {}}
+              onWhy={() => {}}
+              whyExpanded
+              animate={false}
+              shortcutsOn
+            />
             <DecisionDetails
               decision={decisionFromAttempt(view, attempt)}
               whyTab={<ExplanationPanel explanation={attempt.explanation} />}

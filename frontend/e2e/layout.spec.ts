@@ -124,6 +124,11 @@ for (const [width, height] of SIZES) {
 
       await page.getByRole('button', { name: /^Submit/ }).click()
       await expect(page.getByRole('region', { name: 'Result' })).toBeVisible()
+      await check(page, width, `Puzzles result, details closed ${at}`)
+      await page
+        .getByRole('region', { name: 'Result' })
+        .getByRole('button', { name: /^Why/ })
+        .click()
       for (const tab of ['Why', 'Options', 'Maths', 'Range', 'Hand']) {
         await page.getByRole('tab', { name: tab }).click()
         await check(page, width, `Puzzles result ${tab} ${at}`)

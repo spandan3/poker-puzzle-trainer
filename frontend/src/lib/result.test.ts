@@ -60,27 +60,37 @@ describe('verdictLine', () => {
   const bet = attemptFixture('bet')
 
   it('the top play', () => {
-    expect(verdictLine(bet)).toBe('You: Bet 33% · the top play')
+    expect(verdictLine(bet)).toBe('Bet 33%, the top play')
   })
 
   it('a custom size that beats the listed best is the top play', () => {
     const custom = attemptFixture('custom')
     expect(custom.grade.ev_loss_bb).toBe(0)
-    expect(verdictLine(custom)).toBe('You: Bet 1 bb · the top play')
+    expect(verdictLine(custom)).toBe('Bet 1 bb, the top play')
   })
 
   it('close to the top play: names it, without the verdict word', () => {
     const r = withGrade(bet, { verdict: 'fine', ev_loss_bb: 0.1149, best_label: 'bet 75%' })
-    expect(verdictLine(r)).toBe('You: Bet 33% · within 0.11 bb of the top play (Bet 75%)')
+    expect(verdictLine(r)).toBe('Bet 33%, 0.11 bb behind Bet 75%')
   })
 
-  it('a mistake: "Top EV:" and the EV lost', () => {
+  it('a mistake: the EV lost behind the top play', () => {
     const fold = attemptFixture('fold')
     expect(fold.grade.verdict).toBe('mistake')
-    expect(verdictLine(fold)).toBe('You: Fold · Top EV: Call · 2.26 bb lost')
+    expect(verdictLine(fold)).toBe('Fold, 2.26 bb behind Call')
     for (const word of ['Best', 'Fine', 'Mistake', 'Blunder']) {
       expect(verdictLine(fold)).not.toContain(word)
     }
+  })
+
+  it("never joins with a middle dot (the brief's example)", () => {
+    const r = withGrade(attemptFixture('check_river'), {
+      verdict: 'fine',
+      ev_loss_bb: 0.17,
+      best_label: 'bet 50%',
+    })
+    expect(verdictLine(r)).toBe('Check, 0.17 bb behind Bet 50%')
+    expect(verdictLine(attemptFixture('fold'))).not.toContain('·')
   })
 })
 
@@ -94,14 +104,14 @@ describe('guessLines', () => {
       error: '1.4 pts',
       score: 'great',
     })
-    expect(guessText(lines[0]!)).toBe('Your estimate 45% · actual 46.4% · off by 1.4 pts')
+    expect(guessText(lines[0]!)).toBe('Your estimate 45%, actual 46.4%, off by 1.4 pts')
   })
 
   it('no "off by" when the API has no error for the line', () => {
     const r = withGrade(attemptFixture('bet'), { range_read_error: null })
     const line = guessLines(r)[1]!
     expect(line.error).toBeNull()
-    expect(guessText(line)).toBe('Your estimate 50% · actual 47.0%')
+    expect(guessText(line)).toBe('Your estimate 50%, actual 47.0%')
   })
 
   it('no range read line when none was given', () => {

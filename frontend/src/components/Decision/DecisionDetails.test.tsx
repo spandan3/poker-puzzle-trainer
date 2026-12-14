@@ -1,8 +1,10 @@
-import { render, screen } from '@testing-library/react'
+import { createRef } from 'react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { decisionFromAttempt } from '../../lib/decision'
 import { attemptFixture, puzzleFixture } from '../../test/fixture'
+import type { DecisionDetailsHandle } from './DecisionDetails'
 import { DecisionDetails } from './DecisionDetails'
 
 const decision = decisionFromAttempt(puzzleFixture('flop_unopened'), attemptFixture('bet'))
@@ -11,6 +13,21 @@ beforeEach(() => window.localStorage.clear())
 afterEach(() => vi.restoreAllMocks())
 
 describe('DecisionDetails', () => {
+  it('reveal(tab) selects and stores that tab and focuses it; reveal() focuses the selected one', () => {
+    window.localStorage.setItem('ppt.resultTab.v2', 'options')
+    const ref = createRef<DecisionDetailsHandle>()
+    render(<DecisionDetails ref={ref} decision={decision} whyTab={<p>w</p>} handTab={<p>h</p>} />)
+    expect(screen.getByRole('tab', { name: 'Options' })).toHaveAttribute('aria-selected', 'true')
+    act(() => ref.current!.reveal('why'))
+    const why = screen.getByRole('tab', { name: 'Why' })
+    expect(why).toHaveAttribute('aria-selected', 'true')
+    expect(why).toHaveFocus()
+    expect(window.localStorage.getItem('ppt.resultTab.v2')).toBe('why')
+    act(() => screen.getByRole('tab', { name: 'Maths' }).click())
+    act(() => ref.current!.reveal())
+    expect(screen.getByRole('tab', { name: 'Maths' })).toHaveFocus()
+  })
+
   it('has no Range tab by default (the setting is off)', () => {
     render(<DecisionDetails decision={decision} whyTab={<p>w</p>} handTab={<p>h</p>} />)
     expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual([

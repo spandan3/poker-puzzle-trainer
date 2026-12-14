@@ -290,7 +290,7 @@ function Panel({
   }
 
   const onCommand = (cmd: Command): boolean => {
-    if (cmd.id === 'next' || cmd.id === 'help') return false
+    if (cmd.id === 'next' || cmd.id === 'help' || cmd.id === 'why') return false
     if (cmd.id === 'escape') {
       const active = document.activeElement
       if (active instanceof HTMLElement && formRef.current?.contains(active)) {

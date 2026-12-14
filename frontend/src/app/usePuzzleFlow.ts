@@ -41,7 +41,17 @@ export type FlowState =
       skipPending: boolean
     }
   | { kind: 'submitting'; view: PuzzleView; customDisabledReason: string | null }
-  | { kind: 'result'; view: PuzzleView; result: AttemptResult }
+  | {
+      kind: 'result'
+      view: PuzzleView
+      result: AttemptResult
+      /**
+       * Straight after a Submit (the result animates in). False for a stored result opened from
+       * history: a stored result never animates. (A reload never resumes a result: the API's
+       * current puzzle is an unanswered one.)
+       */
+      fresh: boolean
+    }
   | { kind: 'error'; message: string; retry: () => void; previous: Shown | null }
 
 export interface PuzzleFlow {
@@ -179,7 +189,7 @@ function reducer(state: FlowState, msg: Msg): FlowState {
         skipPending: false,
       }
     case 'opened':
-      return { kind: 'result', view: msg.view, result: msg.result }
+      return { kind: 'result', view: msg.view, result: msg.result, fresh: false }
     case 'loadFailed':
       return { kind: 'error', message: msg.message, retry: msg.retry, previous: shownOf(state) }
     case 'submitting':
@@ -191,7 +201,7 @@ function reducer(state: FlowState, msg: Msg): FlowState {
       }
     case 'submitted':
       if (state.kind !== 'submitting') return state
-      return { kind: 'result', view: state.view, result: msg.result }
+      return { kind: 'result', view: state.view, result: msg.result, fresh: true }
     case 'submitFailed':
       if (state.kind !== 'submitting') return state
       return {

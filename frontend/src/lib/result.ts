@@ -57,10 +57,10 @@ export function reviewChosenLabel(serverLabel: string): string {
 const EV_EPSILON = 0.005
 
 /**
- * The line under the verdict. It never repeats the verdict word:
- * - the top play: "You: Bet 33% · the top play"
- * - close to it (best / fine with some EV lost): "You: Bet 33% · within 0.11 bb of the top play (Bet 75%)"
- * - otherwise: "You: Fold · Top EV: Call · 2.25 bb lost"
+ * The line under the verdict: the choice, then how far it is from the top play. It never repeats
+ * the verdict word, and never joins with a middle dot:
+ * - the top play: "Bet 33%, the top play"
+ * - otherwise: "Check, 0.17 bb behind Bet 50%"
  */
 export function verdictLine(result: AttemptResult): string {
   return gradeLine(chosenLabel(result), result.grade)
@@ -71,18 +71,17 @@ export function gradeLine(
   chosen: string,
   grade: Pick<Grade, 'verdict' | 'ev_loss_bb' | 'best_label'>,
 ): string {
-  const you = `You: ${chosen}`
-  const best = optionLabel(grade.best_label)
   const loss = grade.ev_loss_bb
-  if (loss < EV_EPSILON) return `${you} · the top play`
-  if (grade.verdict === 'best' || grade.verdict === 'fine') {
-    return `${you} · within ${formatEvBb(loss)} of the top play (${best})`
-  }
-  return `${you} · Top EV: ${best} · ${formatEvBb(loss)} lost`
+  if (loss < EV_EPSILON) return `${chosen}, the top play`
+  return `${chosen}, ${formatEvBb(loss)} behind ${optionLabel(grade.best_label)}`
 }
 
 export interface GuessLine {
+  id: 'equity' | 'range-read'
   label: string
+  /** the estimate and the truth as fractions (for the gauge) */
+  guessValue: number
+  actualValue: number
   guess: string
   actual: string
   /** the API's error (`equity_error`, `range_read_error`) in points, as Progress shows it */
@@ -101,7 +100,10 @@ export function guessLines(result: AttemptResult): GuessLine[] {
   const { grade } = result
   const lines: GuessLine[] = [
     {
+      id: 'equity',
       label: 'Equity',
+      guessValue: grade.equity_guess,
+      actualValue: grade.equity,
       guess: formatPct(grade.equity_guess),
       actual: formatPct(grade.equity, 1),
       error: pts(grade.equity_error),
@@ -111,7 +113,10 @@ export function guessLines(result: AttemptResult): GuessLine[] {
   ]
   if (grade.range_read_guess !== null && grade.ahead_now !== null) {
     lines.push({
+      id: 'range-read',
       label: 'Range read',
+      guessValue: grade.range_read_guess,
+      actualValue: grade.ahead_now,
       guess: formatPct(grade.range_read_guess),
       actual: formatPct(grade.ahead_now, 1),
       error: grade.range_read_error === null ? null : pts(grade.range_read_error),
@@ -122,10 +127,10 @@ export function guessLines(result: AttemptResult): GuessLine[] {
   return lines
 }
 
-/** "Your estimate 45% · actual 46.4% · off by 1.4 pts" */
+/** "Your estimate 45%, actual 46.4%, off by 1.4 pts" */
 export function guessText(line: GuessLine): string {
-  const off = line.error === null ? '' : ` · off by ${line.error}`
-  return `Your estimate ${line.guess} · actual ${line.actual}${off}`
+  const off = line.error === null ? '' : `, off by ${line.error}`
+  return `Your estimate ${line.guess}, actual ${line.actual}${off}`
 }
 
 /** Hero folded (on any street): there is no run-out and no showdown. */

@@ -18,6 +18,7 @@ export type ShortcutId =
   | 'submit'
   | 'escape'
   | 'next'
+  | 'why'
   | 'help'
 
 /** `n` is the 1-based size number for `size`. */
@@ -26,7 +27,7 @@ export interface Command {
   n?: number
 }
 
-export type ShortcutGroup = 'Answer' | 'Action' | 'Size' | 'Intent' | 'Puzzle' | 'Play'
+export type ShortcutGroup = 'Answer' | 'Action' | 'Size' | 'Intent' | 'Results' | 'Puzzle' | 'Play'
 
 export interface Shortcut {
   id: ShortcutId
@@ -143,6 +144,15 @@ export const SHORTCUTS: readonly Shortcut[] = [
     scope: 'app',
   },
   {
+    id: 'why',
+    keys: ['W'],
+    aria: 'W',
+    description: 'Open the explanation',
+    group: 'Results',
+    scope: 'app',
+    puzzlesOnly: true,
+  },
+  {
     id: 'help',
     keys: ['?', 'H'],
     aria: 'Shift+? H',
@@ -201,6 +211,7 @@ const LETTERS: Record<string, ShortcutId> = {
   e: 'focusEquity',
   a: 'focusRangeRead',
   n: 'next',
+  w: 'why',
   h: 'help',
 }
 

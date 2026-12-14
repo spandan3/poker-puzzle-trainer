@@ -1,5 +1,5 @@
 import { StrictMode } from 'react'
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AttemptResult, PlaySessionView, PuzzleView } from '../api/types'
@@ -248,20 +248,138 @@ describe('App', () => {
     await answerCheck(user)
     await waitFor(() => expect(status).toHaveTextContent('Best.'))
     expect(screen.getByTestId('announcer')).toBe(status)
-    expect(status).toHaveTextContent('You: Bet 33% · the top play')
+    expect(status).toHaveTextContent('Bet 33%, the top play')
     expect(screen.queryByText('Hero to act')).toBeNull()
     expect(screen.getByText('your answer')).toBeVisible()
     expect(screen.getByRole('button', { name: /Next puzzle/ })).toHaveFocus()
+    await user.click(screen.getByRole('button', { name: /^Why/ }))
     expect(screen.getByRole('tab', { name: 'Why' })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByRole('tabpanel')).toHaveAccessibleName('Why')
     await user.click(screen.getByRole('tab', { name: 'Options' }))
     expect(screen.getByRole('table')).toBeVisible()
   })
 
+  describe('Details behind Why', () => {
+    const details = () => screen.queryByRole('tablist', { name: 'Details' })
+    const whyButton = () => screen.getByRole('button', { name: /^Why/ })
+    const whyTab = () => screen.getByRole('tab', { name: 'Why' })
+
+    it('after a Submit the details are closed, and Why opens them on the Why tab', async () => {
+      window.localStorage.setItem('ppt.resultTab.v2', 'options')
+      fakeServer()
+      const { user } = setup()
+      await answerCheck(user)
+      await screen.findByRole('region', { name: 'Result' })
+      expect(details()).toBeNull()
+      expect(whyButton()).toHaveAttribute('aria-expanded', 'false')
+      await user.click(whyButton())
+      expect(details()).not.toBeNull()
+      expect(whyButton()).toHaveAttribute('aria-expanded', 'true')
+      expect(whyButton()).toHaveAttribute(
+        'aria-controls',
+        screen.getByRole('region', { name: 'Details' }).parentElement!.id,
+      )
+      expect(whyTab()).toHaveAttribute('aria-selected', 'true')
+      expect(whyTab()).toHaveFocus()
+      expect(window.localStorage.getItem('ppt.detailsOpen.v1')).toBe('1')
+      // Why again closes them
+      await user.click(whyButton())
+      expect(details()).toBeNull()
+      expect(whyButton()).toHaveAttribute('aria-expanded', 'false')
+      expect(window.localStorage.getItem('ppt.detailsOpen.v1')).toBe('0')
+    })
+
+    it('W opens them on the Why tab; W again focuses the Why tab and does not close them', async () => {
+      window.localStorage.setItem('ppt.resultTab.v2', 'options')
+      fakeServer()
+      const { user } = setup()
+      await answerCheck(user)
+      await screen.findByRole('region', { name: 'Result' })
+      await user.keyboard('w')
+      expect(details()).not.toBeNull()
+      expect(whyTab()).toHaveFocus()
+      expect(whyTab()).toHaveAttribute('aria-selected', 'true')
+      await user.click(screen.getByRole('tab', { name: 'Maths' }))
+      screen.getByRole('button', { name: /Next puzzle/ }).focus()
+      await user.keyboard('w')
+      expect(details()).not.toBeNull()
+      expect(whyTab()).toHaveFocus()
+      expect(whyTab()).toHaveAttribute('aria-selected', 'true')
+    })
+
+    it('W does nothing while answering', async () => {
+      fakeServer()
+      const { user } = setup()
+      await screen.findByRole('textbox', { name: 'Equity' })
+      await user.keyboard('w')
+      expect(details()).toBeNull()
+      expect(window.localStorage.getItem('ppt.detailsOpen.v1')).toBeNull()
+    })
+
+    it('once open they stay open for the next result and after a reload, with focus on Next', async () => {
+      fakeServer({
+        puzzles: [
+          puzzleFixture('flop_unopened'),
+          puzzleFixture('flop_unopened'),
+          puzzleFixture('flop_unopened'),
+        ].map((p, i) => ({ ...p, id: p.id + i })),
+      })
+      const { user } = setup()
+      await answerCheck(user)
+      await user.click(await screen.findByRole('button', { name: /^Why/ }))
+      await user.click(screen.getByRole('button', { name: /Next puzzle/ }))
+      await answerCheck(user)
+      await screen.findByRole('region', { name: 'Result' })
+      expect(details()).not.toBeNull()
+      expect(whyButton()).toHaveAttribute('aria-expanded', 'true')
+      expect(screen.getByRole('button', { name: /Next puzzle/ })).toHaveFocus()
+      cleanup()
+      setup()
+      await answerCheck(user)
+      await screen.findByRole('region', { name: 'Result' })
+      expect(details()).not.toBeNull()
+    })
+
+    it('N straight after a Submit goes to the next puzzle at once', async () => {
+      const { calls } = fakeServer()
+      const { user } = setup()
+      await answerCheck(user)
+      await screen.findByRole('region', { name: 'Result' })
+      await user.keyboard('n')
+      expect(calls.filter((c) => c.method === 'POST' && c.url === '/api/puzzles')).toHaveLength(2)
+    })
+
+    it('a fresh result animates (Villain’s cards flip, the panel enters); none of it on a stored one', async () => {
+      fakeServer()
+      const { user } = setup()
+      await answerCheck(user)
+      const fresh = await screen.findByRole('region', { name: 'Result' })
+      expect(fresh).toHaveAttribute('data-enter')
+      expect(villainSeat().querySelectorAll('[data-flip]').length).toBeGreaterThan(0)
+
+      await user.click(screen.getByRole('link', { name: 'Progress' }))
+      const result = (
+        await screen.findAllByRole('button', { name: /^Result of the attempt from / })
+      )[0]!
+      await user.click(result)
+      await waitFor(() => expect(window.location.pathname).toBe('/'))
+      const stored = await screen.findByRole('region', { name: 'Result' })
+      await waitFor(() =>
+        expect(
+          within(villainSeat()).queryAllByRole('img', { name: 'face-down card' }),
+        ).toHaveLength(0),
+      )
+      expect(stored).not.toHaveAttribute('data-enter')
+      expect(villainSeat().querySelectorAll('[data-flip]')).toHaveLength(0)
+      expect(document.querySelectorAll('[data-centre-budget] [data-dealing]')).toHaveLength(0)
+    })
+  })
+
   it('the Why footer links to Settings in the app', async () => {
     fakeServer()
     const { user } = setup()
     await answerCheck(user)
+    await user.click(await screen.findByRole('button', { name: /^Why/ }))
     await user.click(
       await within(await screen.findByRole('tabpanel')).findByRole('link', { name: 'Settings' }),
     )

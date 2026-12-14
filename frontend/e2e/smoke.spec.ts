@@ -42,13 +42,16 @@ test('a puzzle end to end: answer, submit, verdict, reveal, next', async ({ page
   await expect(page.getByRole('region', { name: 'Result' })).toContainText(
     /Best|Fine|Mistake|Blunder/,
   )
-  await expect(page.getByTestId('announcer')).toHaveText(/^(Best|Fine|Mistake|Blunder)\. You: /)
+  await expect(page.getByTestId('announcer')).toHaveText(/^(Best|Fine|Mistake|Blunder)\. .+, /)
   await expect(villain.getByRole('img', { name: 'face-down card' })).toHaveCount(0)
   await expect(villain.getByRole('img', FACE_UP)).toHaveCount(2)
   await expect(page.getByText('your answer')).toBeVisible()
   await expect(page.getByRole('button', { name: /Next puzzle/ })).toBeFocused()
 
-  // the details: one landmark in each tab
+  // the details: closed until asked for; Why opens them on the Why tab, one landmark in each tab
+  await expect(page.getByRole('tablist', { name: 'Details' })).toHaveCount(0)
+  await page.getByRole('region', { name: 'Result' }).getByRole('button', { name: /^Why/ }).click()
+  await expect(page.getByRole('tab', { name: 'Why' })).toBeFocused()
   const panel = page.getByRole('tabpanel')
   await page.getByRole('tab', { name: 'Why' }).click()
   await expect(panel.locator('p').first()).not.toBeEmpty()
@@ -86,6 +89,7 @@ test('on a result, N goes to the next puzzle without Next being focused first', 
   await page.getByRole('button', { name: /^Submit/ }).click()
   await expect(page.getByRole('region', { name: 'Result' })).toBeVisible()
   // focus leaves Next: a details tab takes it, then nothing does
+  await page.getByRole('region', { name: 'Result' }).getByRole('button', { name: /^Why/ }).click()
   await page.getByRole('tab', { name: 'Options' }).click()
   await expect(page.getByRole('button', { name: /Next puzzle/ })).not.toBeFocused()
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
@@ -334,6 +338,7 @@ for (const [width, height] of [
     if (await size.count()) await size.first().click()
     await page.getByRole('button', { name: /^Submit/ }).click()
     await expect(page.getByRole('region', { name: 'Result' })).toBeVisible()
+    await page.getByRole('region', { name: 'Result' }).getByRole('button', { name: /^Why/ }).click()
     for (const tab of ['Why', 'Options', 'Maths', 'Range', 'Hand']) {
       await page.getByRole('tab', { name: tab }).click()
       const overflow = await sidewaysOverflow(page)
@@ -387,6 +392,7 @@ test('Why tab: pending line, then the local model’s text and its footer', asyn
   })
   await page.goto('/')
   await submitAnyAnswer(page)
+  await page.getByRole('region', { name: 'Result' }).getByRole('button', { name: /^Why/ }).click()
   const panel = page.getByRole('tabpanel')
   await page.getByRole('tab', { name: 'Why' }).click()
   await expect(panel.getByRole('status')).toHaveText('Rewriting in plain English with llama3.2:3b…')
@@ -601,6 +607,7 @@ test('Range tab: absent by default, present after the Settings toggle, and resto
     }
     await page.getByRole('button', { name: /^Submit/ }).click()
     await expect(page.getByRole('region', { name: 'Result' })).toBeVisible()
+    await page.getByRole('region', { name: 'Result' }).getByRole('button', { name: /^Why/ }).click()
     await expect(detailTabs).toHaveText(['Why', 'Options', 'Maths', 'Hand'])
 
     await page.getByRole('banner').getByRole('link', { name: 'Settings' }).click()
@@ -679,6 +686,7 @@ for (const [width, height] of FIT_SIZES) {
     }
     await page.getByRole('button', { name: /^Submit/ }).click()
     await expect(page.getByRole('region', { name: 'Result' })).toBeVisible()
+    await page.getByRole('region', { name: 'Result' }).getByRole('button', { name: /^Why/ }).click()
 
     const noSideScroll = async (tab: string) => {
       const over = await page.evaluate(() => {
@@ -713,3 +721,119 @@ for (const [width, height] of FIT_SIZES) {
     expect(overlap, 'the Action panel and the details overlap').toBe(false)
   })
 }
+
+/** Serves attempt_bet's puzzle as the current one and attempt_bet as its result. */
+async function routeBet(page: Page) {
+  await page.route('**/api/puzzles/current', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: fixtureJson('puzzle_flop_unopened'),
+    }),
+  )
+  await page.route('**/api/puzzles/*/attempts', (route) =>
+    route.fulfill({
+      status: 201,
+      contentType: 'application/json',
+      body: fixtureJson('attempt_bet'),
+    }),
+  )
+  await page.route('**/api/puzzles', (route) =>
+    route.request().method() === 'POST'
+      ? route.fulfill({
+          status: 201,
+          contentType: 'application/json',
+          body: fixtureJson('puzzle_river'),
+        })
+      : route.fallback(),
+  )
+}
+
+for (const [width, height] of FIT_SIZES) {
+  test(`layout: the result panel fits ${width}×${height} with the details closed`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height })
+    await routeBet(page)
+    await page.goto('/')
+    await wideFont(page)
+    await submitAnyAnswer(page)
+    const result = page.getByRole('region', { name: 'Result' })
+    // the tallest result: two gauge rows (equity and the range read) and an intent flag
+    await expect(result.locator('[data-gauge]')).toHaveCount(2)
+    await expect(result.locator('[data-intent-flag]')).toBeVisible()
+    await expect(page.getByRole('tablist', { name: 'Details' })).toHaveCount(0)
+    await fontsReady(page)
+    const fit = await page.evaluate(() => ({
+      scrollHeight: document.documentElement.scrollHeight,
+      innerHeight: window.innerHeight,
+    }))
+    const state = `result ${width}×${height}`
+    expect(fit.scrollHeight, `${state}: vertical scroll`).toBeLessThanOrEqual(fit.innerHeight)
+    expect(await sidewaysOverflow(page), `${state}: horizontal scroll`).toBeLessThanOrEqual(0)
+    const next = (await page.getByRole('button', { name: /Next puzzle/ }).boundingBox())!
+    expect(next.y, `${state}: Next top`).toBeGreaterThanOrEqual(0)
+    expect(next.y + next.height, `${state}: Next bottom`).toBeLessThanOrEqual(height)
+    expect(next.x + next.width, `${state}: Next right`).toBeLessThanOrEqual(width)
+  })
+}
+
+test('acting mid-animation: X and Enter during the deal, N during the result, each act at once', async ({
+  page,
+}) => {
+  await routeBet(page)
+  await page.goto('/')
+  await page.getByRole('textbox', { name: 'Equity' }).fill('50')
+  await page.keyboard.press('Escape')
+  // the key goes in while the cards are still being dealt (checked in the same task)
+  const dealing = await page.evaluate(() => {
+    const busy = document.querySelector('[data-dealing]') !== null
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'x', bubbles: true }))
+    return busy
+  })
+  expect(dealing, 'the deal was still running').toBe(true)
+  await expect(page.locator('[aria-label="Action"] [aria-pressed="true"]')).toHaveCount(1)
+  const submitted = page.waitForRequest(
+    (r) => r.url().endsWith('/attempts') && r.method() === 'POST',
+  )
+  await page.keyboard.press('Enter')
+  await submitted
+  await expect(page.getByRole('region', { name: 'Result' })).toBeVisible()
+  // N while the result is still animating in: the next puzzle loads at once
+  const next = page.waitForRequest((r) => r.url().endsWith('/api/puzzles') && r.method() === 'POST')
+  const animating = await page.evaluate(() => {
+    const busy = document.getAnimations().length > 0
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'n', bubbles: true }))
+    return busy
+  })
+  expect(animating, 'the result was still animating').toBe(true)
+  await next
+  await expect(page.getByRole('textbox', { name: 'Equity' })).toHaveValue('')
+})
+
+test('nothing replays: back on Puzzles after Progress, the table and the result are still', async ({
+  page,
+}) => {
+  await routeBet(page)
+  await page.goto('/')
+  await submitAnyAnswer(page)
+  const still = () =>
+    page.evaluate(
+      () =>
+        document.getAnimations().filter((a) => {
+          const target = (a.effect as KeyframeEffect | null)?.target
+          return (
+            target instanceof Element &&
+            target.closest('section[aria-label="Poker table"], section[aria-label="Result"]') !==
+              null
+          )
+        }).length,
+    )
+  // the Submit animations run once and finish
+  await expect.poll(still, { timeout: 5000 }).toBe(0)
+  await page.getByRole('banner').getByRole('link', { name: 'Progress' }).click()
+  await expect(page.getByRole('heading', { name: 'Progress' }).first()).toBeVisible()
+  await page.getByRole('banner').getByRole('link', { name: 'Puzzles' }).click()
+  await expect(page.getByRole('region', { name: 'Result' })).toBeVisible()
+  expect(await still()).toBe(0)
+})

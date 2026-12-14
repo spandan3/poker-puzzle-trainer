@@ -34,6 +34,18 @@ describe('ShortcutsOverlay', () => {
     expect(dialog.querySelector('[data-shortcut-row="next"]')).not.toBeNull()
   })
 
+  it('lists W under Results on Puzzles, and not on Play', () => {
+    const { unmount } = render(<ShortcutsOverlay open page="puzzles" onClose={() => {}} />)
+    const group = screen.getByRole('region', { name: 'Results' })
+    const row = group.querySelector('[data-shortcut-row="why"]') as HTMLElement
+    expect(within(row).getByText('W')).toBeInTheDocument()
+    expect(within(row).getByText('Open the explanation')).toBeInTheDocument()
+    unmount()
+    render(<ShortcutsOverlay open page="play" onClose={() => {}} />)
+    expect(screen.queryByRole('region', { name: 'Results' })).toBeNull()
+    expect(document.querySelector('[data-shortcut-row="why"]')).toBeNull()
+  })
+
   it('renders nothing when closed', () => {
     render(<ShortcutsOverlay open={false} onClose={() => {}} />)
     expect(screen.queryByRole('dialog')).toBeNull()
