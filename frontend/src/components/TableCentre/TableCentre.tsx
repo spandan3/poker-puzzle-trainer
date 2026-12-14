@@ -69,7 +69,7 @@ export function TableCentre({
   ]
   const summary = board.length > 0 ? board.map(cardName).join(', ') : 'no cards yet'
   // The pot bumps once when a street's bets are collected into it: the bets in front went from
-  // some to none and the pot did not change (the pot already counts bets in front, so a bet or a
+  // some to none and the pot did not shrink (the pot already counts bets in front, so a bet or a
   // call is not a bump). Set from that change, cleared when the animation ends or is cancelled, so
   // it never replays. A run-out, a smaller pot or a shorter board (a new hand) is no bump.
   const [bump, setBump] = useState(false)
@@ -83,8 +83,8 @@ export function TableCentre({
     setBump(
       seen.betsChips > 0 &&
         betsChips === 0 &&
-        potChips === seen.potChips &&
-        board.length === seen.boardLength &&
+        potChips >= seen.potChips &&
+        board.length >= seen.boardLength &&
         !award,
     )
   }

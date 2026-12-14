@@ -185,6 +185,14 @@ describe('TableCentre', () => {
     expect(bumpOf()).toBe(false)
   })
 
+  it('pot bumps once when the bets clear in the frame that deals the next card', () => {
+    const { rerender } = render(centre(16, 6, ['9d', 'Jd', '2c']))
+    rerender(centre(16, 0, ['9d', 'Jd', '2c', '5h']))
+    expect(screen.getByTestId('pot-label')).toHaveAttribute('data-bump', 'true')
+    fireEvent.animationEnd(screen.getByTestId('pot-label'))
+    expect(bumpOf()).toBe(false)
+  })
+
   it('pot does not bump on a new hand', () => {
     const { rerender } = render(centre(16, 6, ['9d', 'Jd', '2c']))
     rerender(centre(3, 0, []))
