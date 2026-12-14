@@ -1,3 +1,4 @@
+/* Hallmark · stamp: see styles/global.css (theme: custom, redesign: full) */
 /* Button */
 .button {
   display: inline-flex;
@@ -13,8 +14,13 @@
   white-space: nowrap;
   cursor: pointer;
   transition:
-    background var(--duration-fast) var(--ease-out),
-    border-color var(--duration-fast) var(--ease-out);
+    background var(--dur-micro) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
+}
+
+.button:active:not([aria-disabled='true'], :disabled) {
+  transform: scale(0.97);
 }
 
 .button[data-size='sm'] {
@@ -56,10 +62,13 @@
   color: var(--color-text);
 }
 
+/* disabled: the fill, the ink and the cursor change (never opacity alone) */
 .button[aria-disabled='true'],
 .button:disabled {
-  cursor: default;
-  opacity: 0.6;
+  background: var(--color-bar);
+  border-color: var(--color-line);
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
 }
 
 .button:focus-visible,
@@ -117,7 +126,10 @@
 }
 
 .select:disabled {
-  opacity: 0.6;
+  background: var(--color-bar);
+  border-color: var(--color-line);
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
 }
 
 .chevron {
@@ -174,7 +186,6 @@
   background: var(--color-panel);
   border: 1px solid var(--color-panel-border);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-panel);
 }
 
 .panelHeader {
@@ -237,7 +248,7 @@
   background: var(--color-bg-sunken);
   border: 1px solid var(--control-border);
   border-radius: var(--radius-pill);
-  transition: background var(--duration-fast) var(--ease-out);
+  transition: background var(--dur-micro) var(--ease-out);
 }
 
 .thumb {
@@ -245,7 +256,7 @@
   height: 0.75rem;
   background: var(--color-text-muted);
   border-radius: var(--radius-pill);
-  transition: transform var(--duration-fast) var(--ease-out);
+  transition: transform var(--dur-micro) var(--ease-out);
 }
 
 .toggle[aria-checked='true'] .track {
@@ -271,17 +282,17 @@
 
 /* ConfirmDialog */
 .dialog {
-  width: min(28rem, calc(100vw - 2 * var(--page-gutter)));
+  width: 28rem;
+  max-width: min(28rem, 100% - 2 * var(--page-gutter));
   padding: var(--space-5);
   background: var(--color-panel);
   border: 1px solid var(--color-panel-border);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-raised);
   color: var(--color-text);
 }
 
 .dialog::backdrop {
-  background: rgb(0 0 0 / 60%);
+  background: var(--color-backdrop);
 }
 
 .dialogTitle {

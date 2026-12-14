@@ -24,8 +24,6 @@
   color: var(--color-text-muted);
   font-size: var(--text-label);
   font-weight: var(--weight-semibold);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .table .num {

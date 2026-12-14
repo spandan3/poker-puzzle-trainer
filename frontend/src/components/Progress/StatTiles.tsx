@@ -2,6 +2,7 @@ import type { StatsView } from '../../api/types'
 import { formatEvBb } from '../../lib/format'
 import { deltaText, pct, plural, pts, rollingWindowOf } from '../../lib/stats'
 import styles from './Progress.module.css'
+import utilities from '../../styles/utilities.module.css'
 
 export interface StatTilesProps {
   stats: StatsView
@@ -71,7 +72,7 @@ function tiles({ headline, streak, days, rolling_window }: StatsView): Tile[] {
 export function StatTiles({ stats }: StatTilesProps) {
   return (
     <section aria-labelledby="summary-title" className={styles.summary}>
-      <h3 id="summary-title" className={styles.srOnly}>
+      <h3 id="summary-title" className={utilities.srOnly}>
         Summary
       </h3>
       <p className={styles.totals} data-testid="progress-totals">

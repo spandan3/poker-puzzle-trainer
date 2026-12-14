@@ -5,6 +5,7 @@ import { formatEvBb } from '../../lib/format'
 import { signedBbFromBb } from '../../lib/play'
 import { Button } from '../ui'
 import styles from './SessionHands.module.css'
+import utilities from '../../styles/utilities.module.css'
 
 export type SessionHandsApi = Pick<typeof client, 'listPlayHands'>
 
@@ -88,7 +89,7 @@ export function SessionHands({
                   EV lost
                 </th>
                 <th scope="col">
-                  <span className={styles.srOnly}>Analysis</span>
+                  <span className={utilities.srOnly}>Analysis</span>
                 </th>
               </>
             )}

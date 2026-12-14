@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { chartScale } from '../../lib/stats'
 import styles from './Charts.module.css'
+import utilities from '../../styles/utilities.module.css'
 
 export interface Bar {
   label: string
@@ -108,7 +109,7 @@ export function BarChart({
           Goal {goal}
         </text>
       </svg>
-      <p className={styles.srOnly}>
+      <p className={utilities.srOnly}>
         {met} of {bars.length} days reached the goal of {goal}; most in a day: {most}.
       </p>
       <details

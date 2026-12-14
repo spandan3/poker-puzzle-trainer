@@ -80,3 +80,56 @@ describe('spacing', () => {
     expect(rule(css, '.panelHeader')).toMatch(/padding: var\(--panel-pad\) var\(--panel-pad\) 0;/)
   })
 })
+
+// The Back room rules (Hallmark floor): checked on every CSS file, comments stripped.
+describe('back room rules', () => {
+  const all = modules(SRC).map((f) => ({
+    rel: relative(SRC, f).replaceAll('\\', '/'),
+    text: readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''),
+  }))
+  const hits = (re: RegExp, skip: (rel: string) => boolean = () => false): string[] =>
+    all.flatMap(({ rel, text }) =>
+      skip(rel) ? [] : [...text.matchAll(re)].map((m) => `${rel}: ${m[0].trim()}`),
+    )
+
+  it('no tracked capitals', () => {
+    expect(hits(/text-transform:\s*(uppercase|capitalize)/g)).toEqual([])
+    expect(hits(/letter-spacing:\s*var\(--tracking-caps\)/g)).toEqual([])
+  })
+
+  it('no transition: all', () => {
+    expect(hits(/transition(?:-property)?:[^;]*\ball\b[^;]*;/g)).toEqual([])
+  })
+
+  it('colours live in tokens', () => {
+    expect(
+      hits(
+        /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch)\(/g,
+        (rel) => rel.startsWith('styles/tokens') && rel.endsWith('.css'),
+      ),
+    ).toEqual([])
+  })
+
+  it('no backdrop blur', () => {
+    expect(hits(/backdrop-filter/g)).toEqual([])
+  })
+
+  it('no side stripes', () => {
+    const bad = hits(/border-(?:left|inline-start)(?:-width)?:\s*[^;]+;/g).filter((h) => {
+      const w = h.match(/(\d*\.?\d+)px/)
+      return w !== null && Number(w[1]) >= 2
+    })
+    expect(bad).toEqual([])
+  })
+
+  it('animations never block input', () => {
+    const bad = all.flatMap(({ rel, text }) =>
+      [...text.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+        .filter(
+          (m) => /data-(dealing|flip|new|bump)/.test(m[1]!) && /pointer-events:\s*none/.test(m[2]!),
+        )
+        .map((m) => `${rel}: ${m[1]!.trim()}`),
+    )
+    expect(bad).toEqual([])
+  })
+})

@@ -18,6 +18,7 @@ import { formatBb, bbToChips } from '../../lib/format'
 import type { Command, ShortcutId } from '../../lib/shortcuts'
 import { shortcut, useShortcuts } from '../../lib/shortcuts'
 import styles from './AnswerPanel.module.css'
+import utilities from '../../styles/utilities.module.css'
 
 interface AnswerPanelBase {
   view: ActionView
@@ -494,7 +495,7 @@ function Panel({
                 </button>
               )
             })}
-            <span className={compact ? styles.srOnly : styles.optional}>optional</span>
+            <span className={compact ? utilities.srOnly : styles.optional}>optional</span>
           </div>
         ) : (
           <div className={styles.footerSpacer} />
@@ -575,7 +576,7 @@ function PercentField(props: {
             <span className={styles.fieldHelp} aria-hidden="true">
               {shortHelp}
             </span>
-            <span id={`${id}-help`} className={styles.srOnly}>
+            <span id={`${id}-help`} className={utilities.srOnly}>
               {help}
             </span>
           </>
@@ -670,7 +671,7 @@ function CustomSize(props: {
     >
       <label htmlFor={id} className={styles.customLabel}>
         to {/* the bounds beside the box show the unit */}
-        <span className={styles.srOnly}>(bb)</span>
+        <span className={utilities.srOnly}>(bb)</span>
         {hint.kbd}
       </label>
       <input
@@ -689,7 +690,7 @@ function CustomSize(props: {
         onChange={(e) => onChange(e.currentTarget.value)}
         {...hint.attrs}
       />
-      <span id={`${id}-bounds`} className={compact ? styles.srOnly : styles.customBounds}>
+      <span id={`${id}-bounds`} className={compact ? utilities.srOnly : styles.customBounds}>
         {range}
       </span>
       {/* always present, so the live region exists before its message arrives */}
@@ -698,7 +699,7 @@ function CustomSize(props: {
       </p>
       {disabled && (
         // read with the box; shown once, as the submit error, rather than twice
-        <p id={`${id}-disabled`} className={styles.srOnly}>
+        <p id={`${id}-disabled`} className={utilities.srOnly}>
           {disabledReason}
         </p>
       )}

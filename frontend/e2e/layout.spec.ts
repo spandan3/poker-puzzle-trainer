@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
-import { expectBarFits, showRange, wideFont } from './helpers'
+import { expectBarFits, fontsReady, showRange, wideFont } from './helpers'
 
 // Every page, at both sizes: no sideways page scroll, a one-row top bar (with a wide font, see
 // `wideFont`) and no text under 11 px except the faces of cards. Play and Progress run on routed
@@ -48,6 +48,7 @@ async function routePlay(page: Page, hand: 'hero_to_act' | 'hand_over_showdown')
 
 /** No sideways page scroll, and the bar is one row: nothing overflows it, every control is inside it. */
 async function expectPageFits(page: Page, width: number, state: string) {
+  await fontsReady(page)
   const over = await page.evaluate(() => {
     const html = document.documentElement
     return html.scrollWidth - window.innerWidth
@@ -58,6 +59,7 @@ async function expectPageFits(page: Page, width: number, state: string) {
 
 /** Every visible text is at least 11 px, except what is drawn on a card face. */
 async function expectTextFloor(page: Page, state: string) {
+  await fontsReady(page)
   const small = await page.evaluate(() => {
     const floor = 11
     const found: string[] = []

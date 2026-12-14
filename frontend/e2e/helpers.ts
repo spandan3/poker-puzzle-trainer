@@ -13,6 +13,12 @@ export async function wideFont(page: Page) {
     content:
       'body, button, select, input { font-family: "DejaVu Sans", Verdana, sans-serif !important; }',
   })
+  await fontsReady(page)
+}
+
+/** The web fonts (Hanken Grotesk, Gloock) have loaded: widths measured before are not final. */
+export async function fontsReady(page: Page) {
+  await page.evaluate(() => document.fonts.ready)
 }
 
 /**
@@ -33,6 +39,7 @@ export async function showRange(page: Page) {
  * the viewport (0.5 px tolerance).
  */
 export async function expectBarFits(page: Page, width: number, state: string) {
+  await fontsReady(page)
   const header = page.getByRole('banner')
   const bar = (await header.boundingBox())!
   const overflow = await header.evaluate((el) => el.scrollWidth - el.clientWidth)

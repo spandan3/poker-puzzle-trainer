@@ -8,6 +8,7 @@ import { optionLabel, VERDICT_LABELS } from '../../lib/result'
 import { pts, shortDate } from '../../lib/stats'
 import { Badge, Button, Select } from '../ui'
 import styles from './Progress.module.css'
+import utilities from '../../styles/utilities.module.css'
 
 /** Rows per page. */
 export const HISTORY_PAGE_SIZE = 25
@@ -249,7 +250,7 @@ export function HistoryTable({ api, profiles, onReplay, onResult }: HistoryTable
               data-busy={busy || undefined}
             >
               <table className={styles.table}>
-                <caption className={styles.srOnly}>Your attempts, newest first</caption>
+                <caption className={utilities.srOnly}>Your attempts, newest first</caption>
                 <thead>
                   <tr>
                     <th scope="col">Date</th>
@@ -265,7 +266,7 @@ export function HistoryTable({ api, profiles, onReplay, onResult }: HistoryTable
                       Equity error
                     </th>
                     <th scope="col">
-                      <span className={styles.srOnly}>Actions</span>
+                      <span className={utilities.srOnly}>Actions</span>
                     </th>
                   </tr>
                 </thead>

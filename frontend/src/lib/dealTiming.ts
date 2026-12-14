@@ -5,5 +5,5 @@ export const HOLE_STAGGER_MS = 60
 export const BOARD_DEAL_BASE_MS = 80
 export const BOARD_DEAL_STAGGER_MS = 40
 // On reveal the run-out comes after Villain's cards turn over.
-export const RUNOUT_BASE_MS = 380 // --duration-flip
+export const RUNOUT_BASE_MS = 420 // --duration-flip
 export const RUNOUT_STAGGER_MS = 120

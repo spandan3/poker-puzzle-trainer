@@ -6,6 +6,7 @@ import { Badge, Button, Panel } from '../ui'
 import type { SessionHandsApi } from './SessionHands'
 import { SessionHands } from './SessionHands'
 import styles from './Play.module.css'
+import utilities from '../../styles/utilities.module.css'
 
 export const HELP_NOTE =
   'Pre-flop, the bot responds the same way to a 2.5x and a 3x open or 3-bet, and treats an all-in as a jam. There is no limping and no small 4-bet.'
@@ -140,7 +141,7 @@ export function StartPanel({ onStart, busy, past, onOpenHand, api, refreshKey }:
                     Net
                   </th>
                   <th scope="col">
-                    <span className={styles.srOnly}>Hands list</span>
+                    <span className={utilities.srOnly}>Hands list</span>
                   </th>
                 </tr>
               </thead>

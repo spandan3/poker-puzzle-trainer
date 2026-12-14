@@ -38,6 +38,7 @@ import { answerEntry, heroFolded, VERDICT_LABELS, verdictLine } from '../lib/res
 import { shownTally, tallyText } from '../lib/play'
 import { seatsFromView } from '../lib/seats'
 import styles from './App.module.css'
+import utilities from '../styles/utilities.module.css'
 import layout from '../styles/tableLayout.module.css'
 
 const SHORTCUTS_KEY = 'ppt.shortcuts'
@@ -339,7 +340,7 @@ export function App({ api, progressApi = client, playApi }: AppProps = {}) {
 
       {/* hidden, not unmounted, on the other pages: a half-entered answer survives the visit */}
       <main className={layout.main} aria-busy={pending || undefined} hidden={!onPuzzles}>
-        <h2 className={styles.srOnly} ref={puzzlesHeadingRef} tabIndex={-1}>
+        <h2 className={utilities.srOnly} ref={puzzlesHeadingRef} tabIndex={-1}>
           Puzzles
         </h2>
         {view === null ? (
@@ -446,7 +447,7 @@ export function App({ api, progressApi = client, playApi }: AppProps = {}) {
       />
 
       {/* always mounted, so screen readers announce the verdict when its text arrives */}
-      <div className={styles.srOnly} role="status" aria-live="polite" data-testid="announcer">
+      <div className={utilities.srOnly} role="status" aria-live="polite" data-testid="announcer">
         {state.kind === 'result'
           ? `${VERDICT_LABELS[state.result.grade.verdict]}. ${verdictLine(state.result)}`
           : ''}

@@ -17,7 +17,13 @@ const t = (name: string): string => {
 /** A token's colour (alpha included) laid over a surface token. */
 const over = (fill: string, surface: string) => composite(t(fill), 1, t(surface))
 
-const SURFACES = ['--color-bg', '--color-panel', '--color-bg-raised', '--color-bg-sunken'] as const
+const SURFACES = [
+  '--color-bg',
+  '--color-panel',
+  '--color-plate',
+  '--color-bg-raised',
+  '--color-bg-sunken',
+] as const
 
 const TEXT_ON_SURFACE: [string, string][] = []
 for (const fg of ['--color-text', '--color-text-muted', '--color-text-faint']) {
@@ -32,6 +38,8 @@ for (const fg of [
   '--color-warning',
   '--color-info',
   '--color-accent',
+  '--color-error',
+  '--color-villain',
 ]) {
   TEXT_ON_SURFACE.push([fg, '--color-panel'])
 }
@@ -48,6 +56,21 @@ TEXT_ON_SURFACE.push(
   ['--answer-kbd-text', '--answer-control-bg'],
   ['--color-text', '--answer-control-bg'],
   ['--color-text', '--answer-input-bg'],
+  // the Back room roles: on-brass on brass, ink on the selection tint, muted ink on the plate,
+  // Villain's name on the panel and on a seat plate
+  ['--color-text-on-accent', '--color-brass'],
+  ['--color-text', '--color-selection'],
+  ['--color-text-muted', '--color-plate'],
+  ['--color-villain', '--color-plate'],
+  ['--color-villain', '--color-seat-bg'],
+  ['--color-error', '--color-plate'],
+  ['--color-warning', '--color-plate'],
+  ['--color-text', '--color-bar'],
+  ['--color-text-muted', '--color-bar'],
+  ['--color-brass', '--color-bar'],
+  // disabled ink on the fill a disabled control takes
+  ['--color-text-disabled', '--color-bar'],
+  ['--answer-submit-disabled-text', '--answer-submit-disabled-bg'],
   ['--color-tooltip-text', '--color-tooltip-bg'],
 )
 
@@ -110,6 +133,27 @@ describe('text contrast (4.5:1)', () => {
   })
 })
 
+describe('text on the felt, at its lightest point (4.5:1)', () => {
+  it.each(['--color-text-on-felt', '--color-text-on-felt-muted', '--color-bet-text'])(
+    '%s',
+    (fg) => {
+      const bg =
+        fg === '--color-bet-text'
+          ? over('--color-bet-bg', '--color-felt-light')
+          : t('--color-felt-light')
+      expect(contrastRatio(t(fg), bg)).toBeGreaterThanOrEqual(4.5)
+    },
+  )
+})
+
+describe('action colours (3:1 on the panel and the control fill)', () => {
+  it.each(['--answer-fold', '--answer-passive', '--answer-aggressive'])('%s', (fg) => {
+    for (const bg of ['--color-panel', '--answer-control-bg']) {
+      expect(contrastRatio(t(fg), t(bg))).toBeGreaterThanOrEqual(3)
+    }
+  })
+})
+
 describe('control boundaries (3:1)', () => {
   // --answer-control-bg-hover: a hovered secondary Button or Select, and a hovered step button
   it.each([
@@ -131,5 +175,6 @@ describe('control boundaries (3:1)', () => {
     ).toBeGreaterThanOrEqual(3)
     expect(contrastRatio(t('--color-focus'), t('--color-panel'))).toBeGreaterThanOrEqual(3)
     expect(contrastRatio(t('--color-focus'), t('--color-bg'))).toBeGreaterThanOrEqual(3)
+    expect(contrastRatio(t('--color-focus'), t('--color-plate'))).toBeGreaterThanOrEqual(3)
   })
 })

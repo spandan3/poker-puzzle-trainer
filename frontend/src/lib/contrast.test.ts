@@ -28,11 +28,15 @@ describe('parseColor', () => {
 
 describe('resolveTokens', () => {
   it('resolves aliases', () => {
-    expect(t('--answer-fill')).toBe('#3ddc97')
-    expect(t('--text-page-title')).toBe('1.625rem')
+    expect(t('--answer-fill')).toBe('#d4a85a')
+    expect(t('--text-page-title')).toBe('1.44rem')
   })
   it('throws a named error on a gradient', () => {
-    expect(() => tokens['--answer-bg']).toThrow(/--answer-bg/)
+    const gradient = resolveTokens([
+      ':root { --felt: radial-gradient(#6e2323, #431415); --alias: var(--felt); }',
+    ])
+    expect(() => gradient['--felt']).toThrow(/--felt/)
+    expect(() => gradient['--alias']).toThrow(/--felt/)
   })
 })
 
@@ -43,11 +47,11 @@ describe('contrastRatio and composite', () => {
   })
   it('matches a hand-computed value for text on the page background', () => {
     // L(#e8edf3) = 0.842 and L(#0c0f14) = 0.0047, so (0.842 + 0.05) / (0.0047 + 0.05) = 16.31
-    expect(contrastRatio(t('--color-text'), t('--color-bg'))).toBeCloseTo(16.305, 2)
+    expect(contrastRatio('#e8edf3', '#0c0f14')).toBeCloseTo(16.305, 2)
   })
   it('matches a hand-computed value on a dark background (the linear branch)', () => {
     // #080a0e has channels below 10/255, where the sRGB curve is linear
-    expect(contrastRatio(t('--color-text'), '#080a0e')).toBeCloseTo(16.83, 2)
+    expect(contrastRatio('#e8edf3', '#080a0e')).toBeCloseTo(16.83, 2)
   })
   it('refuses a translucent colour', () => {
     expect(() => contrastRatio('rgb(255 255 255 / 8%)', '#000')).toThrow(/composite/)

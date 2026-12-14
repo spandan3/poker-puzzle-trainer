@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
-import { endOpenSession, expectBarFits, showRange, wideFont } from './helpers'
+import { endOpenSession, expectBarFits, fontsReady, showRange, wideFont } from './helpers'
 
 const FACE_UP = { name: / of (spades|hearts|diamonds|clubs)$/ }
 
@@ -138,6 +138,7 @@ async function expectFits(
   state: string,
   { withError = false } = {},
 ) {
+  await fontsReady(page)
   const fit = await page.evaluate(() => {
     const html = document.documentElement
     const form = document.querySelector('form[aria-label="Your answer"]')!.getBoundingClientRect()
@@ -172,8 +173,8 @@ test('a selected action keeps its keyboard focus ring', async ({ page }) => {
   await expect(check).toHaveAttribute('aria-pressed', 'true')
   await expect(check).toBeFocused()
   const shadow = await check.evaluate((el) => getComputedStyle(el).boxShadow)
-  // --color-focus #8ab4ff, drawn as the outer ring beside the inset selected border
-  expect(shadow).toContain('rgb(138, 180, 255)')
+  // --color-focus is brass #d4a85a, drawn as the outer ring beside the inset selected border
+  expect(shadow).toContain('rgb(212, 168, 90)')
   expect(shadow.split('rgb(').length - 1).toBeGreaterThanOrEqual(3)
 })
 
@@ -191,8 +192,8 @@ test('a selected size and a selected intent keep their keyboard focus ring', asy
     await expect(control).toHaveAttribute('aria-pressed', 'true')
     await expect(control).toBeFocused()
     const shadow = await control.evaluate((el) => getComputedStyle(el).boxShadow)
-    // --color-focus #8ab4ff, drawn beside the selected state's own border
-    expect(shadow).toContain('rgb(138, 180, 255)')
+    // --color-focus is brass #d4a85a, drawn beside the selected state's own border
+    expect(shadow).toContain('rgb(212, 168, 90)')
     expect(shadow.split('rgb(').length - 1).toBeGreaterThanOrEqual(2)
   }
 })

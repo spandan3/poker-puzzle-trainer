@@ -39,7 +39,6 @@
 .note {
   margin: 0;
   padding: var(--space-2) var(--space-3);
-  border-left: 3px solid var(--color-verdict-mistake);
   background: var(--color-bg-sunken);
   font-size: var(--text-sm);
 }
