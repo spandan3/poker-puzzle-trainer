@@ -151,6 +151,8 @@ describe('App', () => {
     const view = puzzleFixture('flop_unopened')
     const { user } = setup()
     await user.type(await screen.findByRole('textbox', { name: 'Equity' }), '45')
+    // still dealing: the keys must not wait for the animation
+    expect(document.querySelector('[data-dealing]')).not.toBeNull()
     await user.keyboard('{Escape}') // leave the text box so the single keys act
     await user.keyboard('x')
     await user.keyboard('{Enter}')

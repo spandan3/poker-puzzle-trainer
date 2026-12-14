@@ -185,7 +185,7 @@
   transform: scale(1.12);
 }
 
-/* unset: an empty track and a hollow thumb at the start, so the control is still found */
+/* unset: an empty track and a hollow thumb at the midpoint, so the control is still found */
 .slider[data-unset]::-webkit-slider-thumb {
   border-color: var(--control-border);
   background: var(--color-plate);
@@ -320,7 +320,7 @@
   box-shadow: inset 0 0 0 1px var(--color-brass);
 }
 
-/* not offered here: it looks unavailable (a dashed outline, no fill, no key hint) */
+/* not offered here: it looks unavailable (a dashed outline on the bar fill, no key hint) */
 .action[aria-disabled='true'] {
   border: 1px dashed var(--color-panel-border);
   background: var(--color-bar);
