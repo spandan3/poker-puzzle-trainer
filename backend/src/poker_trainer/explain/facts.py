@@ -161,7 +161,7 @@ class Facts:
             ("Top play", self.best_label),
             ("Verdict", self.verdict),
             ("EV lost", self.ev_loss),
-            ("Your equity against the whole range", self.equity),
+            ("Your equity against Villain’s range", self.equity),
         ]
         if self.ahead_now is not None:
             out.append(("Share of the range you are ahead of now", self.ahead_now))

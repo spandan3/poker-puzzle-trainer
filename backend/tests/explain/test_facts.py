@@ -22,7 +22,7 @@ def test_facing_bet_facts_hold_the_ui_numbers():
     lines = f.as_lines()
     g = res["grade"]
     # the summary's strings (guessLines, verdictLine)
-    assert f"Your equity against the whole range: {fmt.pct(g['equity'], 1)}" in lines
+    assert f"Your equity against Villain’s range: {fmt.pct(g['equity'], 1)}" in lines
     assert f"EV lost: {fmt.ev_bb(g['ev_loss_bb'])}" in lines
     # Maths: pot odds with its formula, pot = total_pot (Villain's bet included)
     assert "Pot odds: 30.3%" in lines
