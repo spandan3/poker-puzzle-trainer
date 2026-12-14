@@ -20,7 +20,7 @@ export interface CardProps {
 // The card is drawn in a 100×140 box (5:7, the poker-card ratio).
 const W = 100
 const H = 140
-const RADIUS = 5
+const RADIUS = 8
 
 export function Card({
   card,
@@ -38,7 +38,7 @@ export function Card({
   const [seenFlip, setSeenFlip] = useState(flip)
   if (dealDelayMs !== seenDelay) {
     setSeenDelay(dealDelayMs)
-    if (dealDelayMs !== undefined) setDealing(true)
+    setDealing(dealDelayMs !== undefined)
   }
   if (flip !== seenFlip) {
     setSeenFlip(flip)
@@ -54,8 +54,23 @@ export function Card({
     'data-size': size,
     'data-dealing': dealing ? 'true' : undefined,
     'data-flip': flipping && flip && !faceDown && card !== null ? 'true' : undefined,
-    style: dealing ? ({ animationDelay: `${dealDelayMs}ms` } as CSSProperties) : undefined,
+    style:
+      dealing && dealDelayMs !== undefined
+        ? ({ animationDelay: `${dealDelayMs}ms` } as CSSProperties)
+        : undefined,
     onAnimationEnd,
+    // a page hidden mid-animation cancels it instead of ending it; React has no prop for that
+    ref: (node: HTMLElement | null) => {
+      if (!node) return
+      const onCancel = (e: Event) => {
+        if (e.target === node) {
+          setDealing(false)
+          setFlipping(false)
+        }
+      }
+      node.addEventListener('animationcancel', onCancel)
+      return () => node.removeEventListener('animationcancel', onCancel)
+    },
   }
 
   if (faceDown) {
