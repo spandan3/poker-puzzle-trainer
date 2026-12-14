@@ -17,6 +17,9 @@
 .top {
   --session-head-h: 3.25rem;
 
+  /* the height cap depends on `.main`'s vertical padding in styles/tableLayout.module.css
+     (--space-3 above, --space-4 below), and the grid's last row on --session-head-h: change
+     them together */
   grid-template-rows: auto auto minmax(var(--session-head-h), 1fr);
   max-height: calc(100dvh - var(--bar-h) - var(--space-3) - var(--space-4));
 }

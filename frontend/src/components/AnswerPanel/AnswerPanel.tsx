@@ -460,7 +460,6 @@ function Panel({
                   {...h.attrs}
                 >
                   <span className={styles.sizeName}>{name}</span>
-                  <span className={styles.sizeSep}> · </span>
                   <span className={styles.sizeAmount}>{amount}</span>
                   {shown.kbd}
                 </button>

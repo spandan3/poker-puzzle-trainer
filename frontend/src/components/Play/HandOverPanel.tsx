@@ -2,6 +2,7 @@ import { forwardRef, useState } from 'react'
 import type { AnimationEvent } from 'react'
 import type { PlayHandView } from '../../api/types'
 import { awardLines, heroFolded, resultLine, resultLine5 } from '../../lib/play'
+import utilities from '../../styles/utilities.module.css'
 import { Button } from '../ui'
 import styles from './Play.module.css'
 
@@ -86,7 +87,8 @@ export const HandOverPanel = forwardRef<HTMLButtonElement, HandOverPanelProps>(
               </span>
               {showdown && (
                 <>
-                  {' '}
+                  {/* a hidden full stop keeps the live region from reading as one run-on sentence */}
+                  <span className={utilities.srOnly}>.</span>{' '}
                   <span className={styles.resultMeta}>
                     You: {showdown.hero_hand}, Villain: {showdown.villain_hand}
                   </span>

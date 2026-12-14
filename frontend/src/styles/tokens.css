@@ -171,6 +171,10 @@
   --dur-micro: 120ms;
   --dur-short: 220ms;
   --dur-med: 420ms;
+  /* the verdict entrance and the gap bar's start delay (ResultSummary); --dur-countup mirrors COUNT_UP_MS in lib/useCountUp.ts */
+  --dur-verdict: 520ms;
+  --dur-gap-delay: 150ms;
+  --dur-countup: 700ms;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-spring: cubic-bezier(0.3, 1.35, 0.5, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);

@@ -405,12 +405,9 @@
   font-weight: var(--weight-bold);
 }
 
-.sizeSep {
-  padding: 0 0.2em;
-  color: var(--color-text-faint);
-}
-
+/* a gap only: the visible text has no middle dot (the accessible name keeps it) */
 .sizeAmount {
+  margin-left: 0.5em;
   color: var(--color-text-muted);
 }
 

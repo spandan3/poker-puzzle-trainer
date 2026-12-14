@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { CSSProperties } from 'react'
 import type { ProfileInfo, StreetName } from '../../api/types'
 import { STREET_LABELS, STREET_ORDER } from '../../lib/history'
@@ -49,6 +50,10 @@ export function TopBar(props: TopBarProps) {
       ? { 'data-shortcut': id, 'aria-keyshortcuts': shortcut(id).aria }
       : {}
   const onSettings = props.page === 'settings'
+  // on Settings no link is current: the indicator (hidden) holds its last place, so Settings to Play slides from there
+  const navIndex = NAV.findIndex((n) => n.page === props.page)
+  const [heldIndex, setHeldIndex] = useState(Math.max(0, navIndex))
+  if (navIndex >= 0 && navIndex !== heldIndex) setHeldIndex(navIndex)
   return (
     <header className={styles.bar}>
       <h1 className={styles.title}>
@@ -61,10 +66,7 @@ export function TopBar(props: TopBarProps) {
         data-settings={onSettings || undefined}
         style={
           {
-            '--nav-index': Math.max(
-              0,
-              NAV.findIndex((n) => n.page === props.page),
-            ),
+            '--nav-index': navIndex >= 0 ? navIndex : heldIndex,
           } as CSSProperties
         }
       >
@@ -137,6 +139,7 @@ export function TopBar(props: TopBarProps) {
         {hasShortcuts && (
           <Button
             size="sm"
+            variant="ghost"
             className={styles.help}
             aria-label="Keyboard shortcuts help"
             onClick={props.onHelp}

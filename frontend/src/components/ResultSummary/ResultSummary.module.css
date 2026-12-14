@@ -53,7 +53,7 @@
 }
 
 .verdict[data-enter] {
-  animation: verdict-in 520ms var(--ease-spring) both;
+  animation: verdict-in var(--dur-verdict) var(--ease-spring) both;
 }
 
 .line {
@@ -96,7 +96,7 @@
   margin: 0;
 }
 
-/* 0 to 100%: the estimate (muted), the actual (brass) and the gap between them */
+/* 0 to 100%: the estimate (ink), the actual (brass) and the gap between them */
 .track {
   position: relative;
   flex: 1 1 8rem;
@@ -118,7 +118,7 @@
 }
 
 .gap[data-draw] {
-  animation: gap-draw var(--dur-med) var(--ease-out) 150ms backwards;
+  animation: gap-draw var(--dur-med) var(--ease-out) var(--dur-gap-delay) backwards;
 }
 
 .mark {

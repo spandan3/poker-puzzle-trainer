@@ -168,16 +168,18 @@ export function SettingsPage({
           </Group>
 
           <Group title="Explanations">
-            <p className={styles.llm} role="status">
-              {checkFailed ? "Couldn't check the local model. Try again." : llmStatusText(settings)}
-            </p>
-            {settings.llm_provider !== 'none' && (
-              <div>
+            <div className={styles.llmRow}>
+              <p className={styles.llm} role="status">
+                {checkFailed
+                  ? "Couldn't check the local model. Try again."
+                  : llmStatusText(settings)}
+              </p>
+              {settings.llm_provider !== 'none' && (
                 <Button size="sm" busy={checking} onClick={() => void check()}>
                   {checking ? 'Checking…' : 'Check again'}
                 </Button>
-              </div>
-            )}
+              )}
+            </div>
           </Group>
         </>
       )}

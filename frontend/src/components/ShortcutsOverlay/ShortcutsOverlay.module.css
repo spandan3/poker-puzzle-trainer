@@ -18,6 +18,10 @@
   border: 1px solid var(--answer-border);
   border-radius: var(--radius-lg);
   background: var(--answer-bg);
+}
+
+/* the rise plays once, when the overlay mounts (data-enter, as on ConfirmDialog) */
+.dialog[data-enter] {
   animation: rise var(--dur-short) var(--ease-out);
 }
 
@@ -133,7 +137,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .backdrop,
-  .dialog {
+  .dialog[data-enter] {
     animation: none;
   }
 }

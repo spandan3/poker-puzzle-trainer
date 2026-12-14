@@ -16,6 +16,7 @@
   animation: page-in-app var(--dur-med) var(--ease-out);
 }
 
+/* mirrors page-in in styles/tableLayout.module.css (keyframes are scoped per CSS module) */
 @keyframes page-in-app {
   from {
     opacity: 0;
@@ -127,14 +128,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .banner {
-    animation: none;
-  }
-}
-
-/* ---------------------------------------------------------------- narrow */
-
-@media (prefers-reduced-motion: reduce) {
+  .banner,
   .progress[data-entering] {
     animation: none;
   }

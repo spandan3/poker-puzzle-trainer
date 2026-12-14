@@ -137,7 +137,7 @@ describe('PlayPage: a finished hand', () => {
     expect(panel.querySelectorAll('p')).toHaveLength(1)
     expect(within(panel).getAllByRole('status')).toHaveLength(1)
     expect(within(panel).getByRole('status')).toHaveTextContent(
-      'Villain won 2.5 bb at showdown You: High card, Villain: Pair',
+      'Villain won 2.5 bb at showdown. You: High card, Villain: Pair',
     )
     expect(within(panel).getByRole('button', { name: /^Next hand/ })).toBeInTheDocument()
     expect(panel.textContent).not.toContain('·')

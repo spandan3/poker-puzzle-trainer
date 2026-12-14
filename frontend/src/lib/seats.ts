@@ -126,12 +126,11 @@ export function slotOfSeat(
  */
 export function seatsFromPlayTable(view: TableView, opts: PlaySeatsOptions): SeatInfo[] {
   const n = view.seats.length
-  const slots = OTHER_SLOTS[n]
-  if (!slots) throw new Error(`no seat layout for ${n} seats`)
+  if (!OTHER_SLOTS[n]) throw new Error(`no seat layout for ${n} seats`)
   const hero = view.hero_seat
   const revealed = opts.revealed ?? opts.frame === undefined
   const order = Array.from({ length: n }, (_, i) => (hero + i) % n)
-  return order.map((index, i): SeatInfo => {
+  return order.map((index): SeatInfo => {
     const seat = view.seats.find((s) => s.seat === index)
     if (!seat) throw new Error(`no view for seat ${index}`)
     const { frame } = opts
@@ -139,7 +138,7 @@ export function seatsFromPlayTable(view: TableView, opts: PlaySeatsOptions): Sea
     const folded = frame?.folded[index] ?? seat.folded
     const known = seat.is_hero ? seat.cards !== null : revealed && seat.cards !== null
     return {
-      slot: i === 0 ? 'bottom' : slots[i - 1]!,
+      slot: slotOfSeat(view, index)!,
       name: seat.name,
       position: seat.position,
       stackChips: stack,

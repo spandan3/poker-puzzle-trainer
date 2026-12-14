@@ -11,10 +11,7 @@
   --answer-input-bg: var(--color-bar);
   --answer-input-border: #4a4038;
 
-  /* action colours (unselected: a coloured marker; selected: filled, with dark text) */
-  --answer-fold: #c97a6a;
-  --answer-passive: #a9b7a0;
-  --answer-aggressive: #d4a85a;
+  /* the ink on a filled (selected) control */
   --answer-on-filled: #1d1a18;
 
   /* sizes and intent: soft selected state */
