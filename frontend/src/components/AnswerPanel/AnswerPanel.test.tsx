@@ -105,6 +105,8 @@ describe('AnswerPanel', () => {
       'all-in · 97.5 bb',
     ])
     expect(screen.getByText('1–97.5 bb')).toBeInTheDocument()
+    // the visible text shows the two parts with a gap only
+    for (const b of sizes()) expect(b.textContent).not.toContain('·')
   })
 
   it('has no custom box when custom sizes are not allowed', async () => {

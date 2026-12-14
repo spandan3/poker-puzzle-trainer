@@ -7,6 +7,9 @@ export interface CountUpOptions {
   durationMs?: number
 }
 
+/** The count-up length in ms: the default below, and `--dur-countup` in styles/tokens.css (keep them equal). */
+export const COUNT_UP_MS = 700
+
 function reducedMotion(): boolean {
   return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 }
@@ -20,7 +23,7 @@ function reducedMotion(): boolean {
  */
 export function useCountUp(
   target: number,
-  { format, animate, durationMs = 700 }: CountUpOptions,
+  { format, animate, durationMs = COUNT_UP_MS }: CountUpOptions,
 ): string {
   const run = animate && !reducedMotion()
   // the value of the frame on screen, or null once the count is done

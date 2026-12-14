@@ -24,7 +24,7 @@
   color: var(--color-text);
   font-family: var(--font-display);
   font-size: var(--text-lg);
-  font-weight: 400;
+  font-weight: var(--weight-regular);
   letter-spacing: 0;
 }
 
@@ -87,11 +87,11 @@
   gap: var(--space-3);
 }
 
-.help {
+/* the ghost variant gives the muted ink; the doubled selector beats Button's own padding */
+.controls .help {
   width: var(--control-h-sm);
   padding: 0;
   border-radius: var(--radius-pill);
-  color: var(--color-text-muted);
   font-weight: var(--weight-bold);
 }
 

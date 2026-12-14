@@ -320,6 +320,7 @@ export function PlayPage({
             <div ref={slotRef} className={styles.slot} tabIndex={-1} aria-label="Action">
               {handOver ? (
                 <HandOverPanel
+                  key={hand.id}
                   ref={nextRef}
                   hand={hand}
                   fresh={overFresh}

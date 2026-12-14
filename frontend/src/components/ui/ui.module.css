@@ -228,7 +228,7 @@
   gap: var(--space-4);
   width: 100%;
   min-height: var(--control-h-sm);
-  padding: var(--space-1);
+  padding: var(--space-1) 0;
   background: none;
   border: 0;
   border-radius: var(--radius-md);
@@ -300,6 +300,10 @@
 
 .dialog::backdrop {
   background: var(--color-backdrop);
+}
+
+.dialog[data-enter]::backdrop {
+  animation: fadeIn var(--dur-short) var(--ease-out);
 }
 
 .dialogTitle {
@@ -433,6 +437,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .dialog[data-enter],
+  .dialog[data-enter]::backdrop {
+    animation: none;
+  }
+
   .button,
   .track,
   .thumb,

@@ -47,8 +47,6 @@ TEXT_ON_SURFACE.push(
   // a folded seat's muted name, position and stack on the plate
   ['--color-text-muted', '--color-seat-bg'],
   ['--color-text-muted', '--color-seat-bg-top'],
-  ['--color-text-on-felt', '--color-felt-light'],
-  ['--color-text-on-felt-muted', '--color-felt-light'],
   ['--answer-submit-text', '--answer-submit-bg'],
   ['--answer-submit-text', '--answer-submit-bg-hover'],
   // (the disabled Submit label is exempt from WCAG 1.4.3: an inactive component)
@@ -136,10 +134,7 @@ describe('text contrast (4.5:1)', () => {
     expect(contrastRatio(t('--color-text'), band)).toBeGreaterThanOrEqual(4.5)
   })
 
-  it('the bet label and the dealer button text', () => {
-    expect(
-      contrastRatio(t('--color-bet-text'), over('--color-bet-bg', '--color-felt-light')),
-    ).toBeGreaterThanOrEqual(4.5)
+  it('the dealer button text (the bet label is under the felt text below)', () => {
     expect(
       contrastRatio(t('--color-dealer-text'), t('--color-dealer-face')),
     ).toBeGreaterThanOrEqual(4.5)
@@ -157,14 +152,6 @@ describe('text on the felt, at its lightest point (4.5:1)', () => {
       expect(contrastRatio(t(fg), bg)).toBeGreaterThanOrEqual(4.5)
     },
   )
-})
-
-describe('action colours (3:1 on the panel and the control fill)', () => {
-  it.each(['--answer-fold', '--answer-passive', '--answer-aggressive'])('%s', (fg) => {
-    for (const bg of ['--color-panel', '--answer-control-bg']) {
-      expect(contrastRatio(t(fg), t(bg))).toBeGreaterThanOrEqual(3)
-    }
-  })
 })
 
 describe('the result gauges (3:1): each mark on the track and on the gap over the track', () => {

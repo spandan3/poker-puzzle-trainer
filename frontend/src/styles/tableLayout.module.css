@@ -38,6 +38,7 @@
   animation: page-in var(--dur-med) var(--ease-out);
 }
 
+/* mirrors page-in-app in app/App.module.css (keyframes are scoped per CSS module) */
 @keyframes page-in {
   from {
     opacity: 0;
