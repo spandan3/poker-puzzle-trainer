@@ -1,3 +1,4 @@
+/* Hallmark · stamp: see styles/global.css (theme: custom, redesign: full) */
 .card {
   --card-w: var(--card-w-md);
 
@@ -92,27 +93,29 @@
 }
 
 .card[data-dealing='true'] {
-  animation: deal-in var(--duration-deal-in) var(--ease-out) both;
+  animation: deal-in var(--dur-med) var(--ease-out) both;
 }
 
 /* individual transform properties, so a card's own `transform` (a seat's fan) is kept */
 @keyframes deal-in {
   from {
     opacity: 0;
-    translate: 0 -0.75em;
-    scale: 0.92;
+    translate: 0 -0.9em;
+    rotate: -4deg;
+    scale: 0.94;
   }
 
   to {
     opacity: 1;
     translate: none;
+    rotate: none;
     scale: none;
   }
 }
 
 /* a face-down card turning over: the face grows from edge-on, like the second half of a flip */
 .card[data-flip='true'] {
-  animation: flip-up var(--duration-flip) var(--ease-out) both;
+  animation: flip-up var(--dur-med) var(--ease-out) both;
 }
 
 @keyframes flip-up {

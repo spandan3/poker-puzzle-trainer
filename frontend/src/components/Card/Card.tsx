@@ -1,4 +1,4 @@
-import { useId, type CSSProperties } from 'react'
+import { useId, useState, type AnimationEvent, type CSSProperties } from 'react'
 import { cardName, parseCard, rankGlyph } from '../../lib/cards'
 import styles from './Card.module.css'
 import { SuitShape } from './suits'
@@ -20,7 +20,7 @@ export interface CardProps {
 // The card is drawn in a 100×140 box (5:7, the poker-card ratio).
 const W = 100
 const H = 140
-const RADIUS = 8
+const RADIUS = 5
 
 export function Card({
   card,
@@ -30,13 +30,32 @@ export function Card({
   flip = false,
   className,
 }: CardProps) {
-  const dealing = dealDelayMs !== undefined
+  // The markers drive one-shot animations: set from the props, cleared when the element's own
+  // animation ends, so a card shown again (a `hidden` page revealed) never replays.
+  const [dealing, setDealing] = useState(dealDelayMs !== undefined)
+  const [flipping, setFlipping] = useState(flip)
+  const [seenDelay, setSeenDelay] = useState(dealDelayMs)
+  const [seenFlip, setSeenFlip] = useState(flip)
+  if (dealDelayMs !== seenDelay) {
+    setSeenDelay(dealDelayMs)
+    if (dealDelayMs !== undefined) setDealing(true)
+  }
+  if (flip !== seenFlip) {
+    setSeenFlip(flip)
+    if (flip) setFlipping(true)
+  }
+  const onAnimationEnd = (e: AnimationEvent<HTMLElement>) => {
+    if (e.target !== e.currentTarget) return
+    setDealing(false)
+    setFlipping(false)
+  }
   const common = {
     className: [styles.card, className].filter(Boolean).join(' '),
     'data-size': size,
     'data-dealing': dealing ? 'true' : undefined,
-    'data-flip': flip && !faceDown && card !== null ? 'true' : undefined,
+    'data-flip': flipping && flip && !faceDown && card !== null ? 'true' : undefined,
     style: dealing ? ({ animationDelay: `${dealDelayMs}ms` } as CSSProperties) : undefined,
+    onAnimationEnd,
   }
 
   if (faceDown) {
@@ -60,6 +79,7 @@ export function Card({
   const { rank, suit } = parseCard(card)
   const colour = suit === 'h' || suit === 'd' ? 'red' : 'black'
   const glyph = rankGlyph(rank)
+  const wide = glyph.length > 1
   return (
     <span
       {...common}
@@ -80,37 +100,28 @@ export function Card({
           rx={RADIUS}
         />
         <g className={styles.ink}>
-          <Corner glyph={glyph} suit={suit} />
-          <g transform={`rotate(180 ${W / 2} ${H / 2})`}>
-            <Corner glyph={glyph} suit={suit} />
-          </g>
-          <svg x="28" y="48" width="44" height="44" viewBox="0 0 100 100">
+          <text
+            className={styles.rank}
+            x="9"
+            y="47"
+            fontSize={wide ? 44 : 50}
+            letterSpacing={wide ? -4 : undefined}
+          >
+            {glyph}
+          </text>
+          <svg
+            x="44"
+            y="76"
+            width="48"
+            height="56"
+            viewBox="0 0 100 100"
+            preserveAspectRatio="xMaxYMax meet"
+          >
             <SuitShape suit={suit} />
           </svg>
         </g>
       </svg>
     </span>
-  )
-}
-
-function Corner({ glyph, suit }: { glyph: string; suit: ReturnType<typeof parseCard>['suit'] }) {
-  const wide = glyph.length > 1
-  return (
-    <g>
-      <text
-        className={styles.rank}
-        x="17"
-        y="31"
-        textAnchor="middle"
-        fontSize={wide ? 26 : 30}
-        letterSpacing={wide ? -2.5 : 0}
-      >
-        {glyph}
-      </text>
-      <svg x="7" y="37" width="20" height="20" viewBox="0 0 100 100">
-        <SuitShape suit={suit} />
-      </svg>
-    </g>
   )
 }
 
