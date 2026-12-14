@@ -94,6 +94,15 @@ function TabsInner<T extends string>(
           className={styles.tabPanel}
           data-fade={t.id === fading ? '' : undefined}
           onAnimationEnd={() => setFading((f) => (f === t.id ? null : f))}
+          // a page hidden mid-fade cancels it instead of ending it; React has no prop for that
+          ref={(node) => {
+            if (!node) return
+            const onCancel = (e: Event) => {
+              if (e.target === node) setFading((f) => (f === t.id ? null : f))
+            }
+            node.addEventListener('animationcancel', onCancel)
+            return () => node.removeEventListener('animationcancel', onCancel)
+          }}
         >
           {t.id === selected && panel(t.id)}
         </div>
