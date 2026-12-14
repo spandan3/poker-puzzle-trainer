@@ -101,7 +101,7 @@ No pure black or white, no gradients other than the felt, no glows. The old gree
 
 ### Cards (the user's choice)
 
-Large index: the rank big in the top-left, the suit glyph under it, nothing else on the face; bone face, two-colour (red, black), Hanken Grotesk bold. The SVG `Card` component keeps its API (`card`, `faceDown`, `size`, `dealDelayMs`, `flip`) and accessible names ("Jack of diamonds", "face-down card"); only the drawing changes. Small sizes (the log's mini board cards) keep the same face.
+**Corner suit**, the face the user picked from three (`.superpowers/brainstorm/.../card-faces.html`): the rank large in the top-left (Hanken Grotesk bold), a large suit shape filling the bottom-right corner, nothing else on the face; bone face, two-colour (red, black). Suits are always the drawn shapes in `Card/suits.tsx`, never text glyphs (glyphs render in whatever font has them and looked wrong to the user). In the mockup's 100×140 box: the rank at x 9, baseline 47, 50 units tall (44 with -4 letter-spacing for "10"); the suit in a 48×56 box anchored to the bottom-right corner (x 44, y 76). The SVG `Card` component keeps its API (`card`, `faceDown`, `size`, `dealDelayMs`, `flip`) and accessible names ("Jack of diamonds", "face-down card"); only the drawing changes. Small sizes (the log's mini board cards) keep the same face; the rank must stay legible there and on the table at 1024 (the 11 px floor applies to table text, and the card rank at the smallest card size is checked by eye in the screenshots).
 
 ### The table
 
