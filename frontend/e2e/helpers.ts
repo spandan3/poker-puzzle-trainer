@@ -16,6 +16,23 @@ export async function wideFont(page: Page) {
   await fontsReady(page)
 }
 
+/**
+ * How far the page overflows sideways, in px (<= 0: it fits). The app sets `overflow-x: clip` on
+ * html and body, which hides the overflow from `scrollWidth`, so this lifts the clip for the
+ * measurement and puts it back.
+ */
+export async function sidewaysOverflow(page: Page): Promise<number> {
+  return page.evaluate(() => {
+    const style = document.createElement('style')
+    style.textContent = 'html, body { overflow-x: visible !important; }'
+    document.head.appendChild(style)
+    const html = document.documentElement
+    const over = html.scrollWidth - html.clientWidth
+    style.remove()
+    return over
+  })
+}
+
 /** The web fonts (Hanken Grotesk, Gloock) have loaded: widths measured before are not final. */
 export async function fontsReady(page: Page) {
   await page.evaluate(() => document.fonts.ready)
