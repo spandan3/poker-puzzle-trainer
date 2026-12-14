@@ -32,6 +32,7 @@ import {
 import { useExplanation } from './useExplanation'
 import type { Page } from '../lib/page'
 import { usePage } from '../lib/page'
+import { usePageEnter } from '../lib/usePageEnter'
 import type { Command } from '../lib/shortcuts'
 import { useShortcuts } from '../lib/shortcuts'
 import { answerEntry, heroFolded, VERDICT_LABELS, verdictLine } from '../lib/result'
@@ -77,6 +78,7 @@ export interface AppProps {
 
 export function App({ api, progressApi = client, playApi }: AppProps = {}) {
   const [page, navigate] = usePage()
+  const enterProps = usePageEnter(page)
   // Landing on /progress doesn't generate a puzzle: the flow loads when Puzzles is first shown.
   const [puzzlesSeen, setPuzzlesSeen] = useState(page === 'puzzles')
   if (page === 'puzzles' && !puzzlesSeen) setPuzzlesSeen(true)
@@ -310,7 +312,7 @@ export function App({ api, progressApi = client, playApi }: AppProps = {}) {
       </div>
 
       {page === 'progress' && (
-        <main className={styles.progress}>
+        <main className={styles.progress} {...enterProps('progress')}>
           <ProgressPage
             api={progressApi}
             profiles={settings?.profiles ?? null}
@@ -323,7 +325,7 @@ export function App({ api, progressApi = client, playApi }: AppProps = {}) {
       )}
 
       {page === 'settings' && (
-        <main className={styles.progress}>
+        <main className={styles.progress} {...enterProps('settings')}>
           <SettingsPage
             settings={settings}
             settingsError={flow.settingsError}
@@ -339,7 +341,12 @@ export function App({ api, progressApi = client, playApi }: AppProps = {}) {
       )}
 
       {/* hidden, not unmounted, on the other pages: a half-entered answer survives the visit */}
-      <main className={layout.main} aria-busy={pending || undefined} hidden={!onPuzzles}>
+      <main
+        className={layout.main}
+        aria-busy={pending || undefined}
+        hidden={!onPuzzles}
+        {...enterProps('puzzles')}
+      >
         <h2 className={utilities.srOnly} ref={puzzlesHeadingRef} tabIndex={-1}>
           Puzzles
         </h2>
@@ -445,6 +452,7 @@ export function App({ api, progressApi = client, playApi }: AppProps = {}) {
         onNavigate={goTo}
         headingRef={playHeadingRef}
         hidden={!onPlay}
+        enterProps={enterProps('play')}
       />
 
       {/* always mounted, so screen readers announce the verdict when its text arrives */}

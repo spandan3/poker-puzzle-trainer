@@ -1,3 +1,4 @@
+/* Hallmark · stamp: see styles/global.css (theme: custom, redesign: full) */
 /* The page shell. The table layout (grid, table cap, Action panel) is in `styles/tableLayout.module.css`. */
 .app {
   display: flex;
@@ -9,6 +10,22 @@
 .progress {
   flex: 1;
   min-width: 0;
+}
+
+.progress[data-entering] {
+  animation: page-in-app var(--dur-med) var(--ease-out);
+}
+
+@keyframes page-in-app {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .play {
@@ -116,3 +133,9 @@
 }
 
 /* ---------------------------------------------------------------- narrow */
+
+@media (prefers-reduced-motion: reduce) {
+  .progress[data-entering] {
+    animation: none;
+  }
+}

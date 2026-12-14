@@ -76,13 +76,13 @@ describe('resultLine', () => {
 
 describe('tallyText', () => {
   it('shows a sign, bb and the hand count', () => {
-    expect(tallyText({ net_chips: 25, hands_played: 14 })).toBe('+12.5 bb · 14 hands')
-    expect(tallyText({ net_chips: -6, hands_played: 1 })).toBe('−3 bb · 1 hand')
-    expect(tallyText({ net_chips: 0, hands_played: 0 })).toBe('0 bb · 0 hands')
+    expect(tallyText({ net_chips: 25, hands_played: 14 })).toBe('+12.5 bb, 14 hands')
+    expect(tallyText({ net_chips: -6, hands_played: 1 })).toBe('−3 bb, 1 hand')
+    expect(tallyText({ net_chips: 0, hands_played: 0 })).toBe('0 bb, 0 hands')
   })
 
   it('shows half a bb loss with its sign', () => {
-    expect(tallyText({ net_chips: -1, hands_played: 2 })).toBe('−0.5 bb · 2 hands')
+    expect(tallyText({ net_chips: -1, hands_played: 2 })).toBe('−0.5 bb, 2 hands')
   })
 })
 

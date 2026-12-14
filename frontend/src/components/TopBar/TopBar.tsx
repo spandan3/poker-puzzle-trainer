@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import type { ProfileInfo, StreetName } from '../../api/types'
 import { STREET_LABELS, STREET_ORDER } from '../../lib/history'
 import type { Page } from '../../lib/page'
@@ -27,7 +28,7 @@ export interface TopBarProps {
   shortcutsOn: boolean
   onHelp: () => void
   onNewPuzzle: () => void
-  /** Play: the session's tally (`+12.5 bb · 14 hands`), or null with no open session. */
+  /** Play: the session's tally (`+12.5 bb, 14 hands`), or null with no open session. */
   tally: string | null
   onEndSession: () => void
   /** a play request is in flight: End session waits (`aria-disabled`, with a title saying why) */
@@ -51,13 +52,22 @@ export function TopBar(props: TopBarProps) {
   return (
     <header className={styles.bar}>
       <h1 className={styles.title}>
-        <span className={styles.mark} aria-hidden="true">
-          ♠
-        </span>
-        <span className={styles.titleText}>Poker Puzzle Trainer</span>
+        <span className={styles.wordmark}>Poker Puzzle Trainer</span>
       </h1>
 
-      <nav aria-label="Main" className={styles.nav}>
+      <nav
+        aria-label="Main"
+        className={styles.nav}
+        data-settings={onSettings || undefined}
+        style={
+          {
+            '--nav-index': Math.max(
+              0,
+              NAV.findIndex((n) => n.page === props.page),
+            ),
+          } as CSSProperties
+        }
+      >
         {NAV.map(({ page, label }) => (
           <a
             key={page}
@@ -73,6 +83,7 @@ export function TopBar(props: TopBarProps) {
             {label}
           </a>
         ))}
+        <span className={styles.indicator} aria-hidden="true" />
       </nav>
 
       <div className={styles.controls}>
@@ -124,8 +135,8 @@ export function TopBar(props: TopBarProps) {
 
         {/* shortcuts are off on Progress and Settings, so there is nothing to show help for */}
         {hasShortcuts && (
-          <button
-            type="button"
+          <Button
+            size="sm"
             className={styles.help}
             aria-label="Keyboard shortcuts help"
             onClick={props.onHelp}
@@ -135,7 +146,7 @@ export function TopBar(props: TopBarProps) {
             <kbd className={styles.helpGlyph} aria-hidden="true">
               ?
             </kbd>
-          </button>
+          </Button>
         )}
         {onPuzzles && (
           <Button

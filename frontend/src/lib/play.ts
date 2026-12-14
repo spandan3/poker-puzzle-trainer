@@ -115,10 +115,10 @@ export function shownTally(
   return { net_chips: session.net_chips, hands_played: session.hands_played }
 }
 
-/** `+12.5 bb · 14 hands`. */
+/** `+12.5 bb, 14 hands`. */
 export function tallyText(session: Pick<PlaySessionView, 'net_chips' | 'hands_played'>): string {
   const hands = session.hands_played
-  return `${signedBb(session.net_chips)} · ${hands} ${hands === 1 ? 'hand' : 'hands'}`
+  return `${signedBb(session.net_chips)}, ${hands} ${hands === 1 ? 'hand' : 'hands'}`
 }
 
 const STREET_BY_BOARD_LEN: Record<number, StreetName> = {
