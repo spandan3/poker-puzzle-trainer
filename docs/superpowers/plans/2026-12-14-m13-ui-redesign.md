@@ -302,9 +302,9 @@
 
 ## Follow-ups and open items
 
-### M13 status (2026-12-14): built, final whole-branch review pending
+### M13 status (2026-12-14): done, final whole-branch review clean
 
-All 13 tasks are built on `m13-ui-redesign` (draft PR #10), each reviewed by Opus with its fix rounds done. The controller's ledger (git-ignored) is `.superpowers/sdd/2026-12-14-m13-ui-redesign/progress.md`; the shared subagent instructions sit beside it. Hallmark's render linter needs `puppeteer-core` in `~/.cache/hallmark-tools`.
+All 13 tasks are built on `m13-ui-redesign` (PR #10), each reviewed by Opus with its fix rounds done; the final whole-branch review (Opus) found no Critical issue, its one fix wave (`d798b7a`) passed a scoped re-review. The controller's ledger (git-ignored) is `.superpowers/sdd/2026-12-14-m13-ui-redesign/progress.md`; the shared subagent instructions sit beside it. Hallmark's render linter needs `puppeteer-core` in `~/.cache/hallmark-tools`.
 
 Commits (`git log fa2f4e4..HEAD`, oldest first):
 - Design and plan: `b535e88`, `5259b7b`, `fd36763`, `b5be3d2`, `ae35920`; status docs `24408ec`, `ac29911`.
@@ -320,7 +320,8 @@ Commits (`git log fa2f4e4..HEAD`, oldest first):
 - Task 10 Play screens: `f3c1ae0`.
 - Task 11 Progress: `c8439f8`, `ade1421`, `ce28985`.
 - Task 12 Settings, overlay, dialogs: `2f379ce`.
-- Task 13 sweep: `1b5119c`, `00f51c0`, `f386850` (parked fixes), `ebf5431` (Hallmark sweep and unslop pass), and this docs commit.
+- Task 13 sweep: `1b5119c`, `00f51c0`, `f386850` (parked fixes), `ebf5431` (Hallmark sweep and unslop pass), `98f77f5` (docs).
+- Final review fix wave: `d798b7a` (reduced-motion markers clear through the global 0 s rule instead of `animation: none`; the answer panel's size and intent rows reveal once behind `data-reveal`; Tabs and Disclosure check their own target; pot and stack fades only on a change, not on mount; tokens M13 left unused removed; curly apostrophes in visible prose; Settings labels match the toggle rows).
 
 Rulings made during Tasks 1 to 4:
 - Contrast-driven token values: disabled text `#8c8071`, faint `#9a8e7e`, verdict blunder `#ec8472`, badge text `#cfc4b2` (all above the spec's start values, for AA).
@@ -355,14 +356,18 @@ PR notes:
 - The session hands list shows about 3 rows at 1280×800 (it scrolls).
 - Before and after screenshots of every screen at 1280×800 and 1024×768: `.superpowers/sdd/2026-12-14-m13-ui-redesign/shots/task-13/` (git-ignored); Hallmark's side-by-side `.hallmark/compare.html` (git-ignored).
 
-Left to the final whole-branch review:
-- The `animationcancel` ref-callback pattern is repeated in Card, Seat, TableCentre, Tabs, Disclosure, useOnce, usePageEnter and LineChart: a shared hook candidate.
-- A marker set while Play is `hidden` plays when it is shown again (a delayed first run).
-- `usePageEnter`'s ref callback is new each render; `data-entering` lingers under reduced motion until the next navigation.
-- Card's reduced-motion "still" state masks the markers rather than clearing them (a live preference toggle could start a late deal).
+Final whole-branch review rulings:
+- A marker set while Play is `hidden` plays once when Play is shown again: a delayed first run, not a replay. Accepted.
+- `usePageEnter`'s per-render ref callback is correct on React 19 and costs almost nothing. Accepted.
+- The two Important findings (stuck markers under reduced motion; the answer panel's size and intent rows replaying on show) were fixed in `d798b7a`, which also removed Card's reduced-motion "still" masking.
 
 Unslop findings not applied (Task 13), with reasons:
 - Verdict and score pills ("great", "Mistake" in the hand-analysis chips): the spec keeps pills for the pot and badges, and these are badges.
 - Hallmark WARNs left: 41 (`--answer-intent-selected-text` on `--answer-bg`, the pair passes the contrast test), 49 ("Most EV lost" tag inside a decision chip: the chip wraps by design), F3 (no `text-wrap: balance` on the action log's street heads: one or two words each).
 
-Open items for M14 (profile tuning): the backlog in `docs/villain.md`; no UI work is carried.
+Open items for M14 (profile tuning): the backlog in `docs/villain.md`. Small UI items carried (none blocks):
+- A shared `useOneShot()` hook for the ~12 copies of the marker life cycle (`animationend`/`animationcancel` ref callback): about 100 lines.
+- Progress shows two different streaks ("Streak 9, best 15" and the daily goal's "current streak 2, best 27") with labels that don't tell them apart (predates M13).
+- MathsPanel's heading puts "Your play" and "Best play" side by side with only a gap.
+- `useAppearMarker`'s `animationcancel` path has no test.
+- A few error texts in `usePuzzleFlow.ts` still use straight apostrophes ("Can't reach the server", "Couldn't load a puzzle", "Couldn't submit").
