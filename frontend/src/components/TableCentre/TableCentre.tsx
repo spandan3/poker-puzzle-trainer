@@ -17,6 +17,11 @@ export interface TableCentreProps {
    * main and side pots instead of the total.
    */
   pots?: number[]
+  /**
+   * The bets in front of the seats, in chips (already part of `potChips`). When they go from some
+   * to none with the pot unchanged, the street's bets were collected into the pot: the pot bumps.
+   */
+  betsChips?: number
   potOdds: number | null
   showPotOdds: boolean
   /**
@@ -50,6 +55,7 @@ export function TableCentre({
   board,
   potChips,
   pots,
+  betsChips = 0,
   potOdds,
   showPotOdds,
   dealFrom,
@@ -62,15 +68,25 @@ export function TableCentre({
     ...Array<null>(Math.max(0, SLOTS - board.length)).fill(null),
   ]
   const summary = board.length > 0 ? board.map(cardName).join(', ') : 'no cards yet'
-  // The pot bumps once when it grows within a hand: set from the change, cleared when the
-  // animation ends or is cancelled (a hidden page), so it never replays. A smaller pot or a
-  // shorter board is a new hand.
+  // The pot bumps once when a street's bets are collected into it: the bets in front went from
+  // some to none and the pot did not change (the pot already counts bets in front, so a bet or a
+  // call is not a bump). Set from that change, cleared when the animation ends or is cancelled, so
+  // it never replays. A run-out, a smaller pot or a shorter board (a new hand) is no bump.
   const [bump, setBump] = useState(false)
-  const [seen, setSeen] = useState({ potChips, boardLength: board.length })
-  if (seen.potChips !== potChips || seen.boardLength !== board.length) {
-    setSeen({ potChips, boardLength: board.length })
-    if (potChips > seen.potChips && board.length >= seen.boardLength) setBump(true)
-    else setBump(false)
+  const [seen, setSeen] = useState({ potChips, boardLength: board.length, betsChips })
+  if (
+    seen.potChips !== potChips ||
+    seen.boardLength !== board.length ||
+    seen.betsChips !== betsChips
+  ) {
+    setSeen({ potChips, boardLength: board.length, betsChips })
+    setBump(
+      seen.betsChips > 0 &&
+        betsChips === 0 &&
+        potChips === seen.potChips &&
+        board.length === seen.boardLength &&
+        !award,
+    )
   }
   const pct = potOdds !== null && showPotOdds ? formatPct(potOdds) : null
   return (
@@ -98,7 +114,10 @@ export function TableCentre({
         data-bump={bump ? 'true' : undefined}
         data-testid="pot-label"
         onAnimationEnd={(e: AnimationEvent<HTMLElement>) => {
-          if (e.target === e.currentTarget) setBump(false)
+          // the fade that runs alongside ends on its own and says nothing about the bump
+          if (e.target === e.currentTarget && !(e.animationName ?? '').includes('fade-update')) {
+            setBump(false)
+          }
         }}
         // a page hidden mid-animation cancels it instead of ending it; React has no prop for that
         ref={(node) => {

@@ -279,6 +279,7 @@ export function PlayPage({
                 <TableCentre
                   board={shown.board}
                   potChips={shown.pot}
+                  betsChips={shown.street_bets.reduce((a, b) => a + b, 0)}
                   pots={pots}
                   potOdds={shown.pot_odds}
                   showPotOdds={showPotOdds}

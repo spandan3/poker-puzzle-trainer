@@ -148,33 +148,62 @@ describe('TableCentre', () => {
     expect(screen.getByTestId('pot-label').textContent).not.toContain('·')
   })
 
-  it('pot bumps once when it grows', () => {
-    const { rerender } = render(<TableCentre board={[]} potChips={16} potOdds={null} showPotOdds />)
-    // not on mount
-    expect(screen.getByTestId('pot-label')).not.toHaveAttribute('data-bump')
-    rerender(<TableCentre board={[]} potChips={32} potOdds={null} showPotOdds />)
+  const bumpOf = () => screen.getByTestId('pot-label').hasAttribute('data-bump')
+  const centre = (potChips: number, betsChips: number, board: string[] = []) => (
+    <TableCentre
+      board={board}
+      potChips={potChips}
+      betsChips={betsChips}
+      potOdds={null}
+      showPotOdds
+    />
+  )
+
+  it('pot bumps once when the street bets are collected', () => {
+    const { rerender } = render(centre(16, 6))
+    expect(bumpOf()).toBe(false)
+    rerender(centre(16, 0))
     expect(screen.getByTestId('pot-label')).toHaveAttribute('data-bump', 'true')
     fireEvent.animationEnd(screen.getByTestId('pot-label'))
-    expect(screen.getByTestId('pot-label')).not.toHaveAttribute('data-bump')
-    // the same pot again
-    rerender(<TableCentre board={[]} potChips={32} potOdds={null} showPotOdds />)
-    expect(screen.getByTestId('pot-label')).not.toHaveAttribute('data-bump')
-    // a decrease (a new hand)
-    rerender(<TableCentre board={[]} potChips={6} potOdds={null} showPotOdds />)
-    expect(screen.getByTestId('pot-label')).not.toHaveAttribute('data-bump')
+    expect(bumpOf()).toBe(false)
+    rerender(centre(16, 0))
+    expect(bumpOf()).toBe(false)
   })
 
-  it('pot does not bump when the board shrinks (a new hand)', () => {
-    const { rerender } = render(
-      <TableCentre board={['9d', 'Jd', '2c']} potChips={4} potOdds={null} showPotOdds />,
-    )
-    rerender(<TableCentre board={[]} potChips={6} potOdds={null} showPotOdds />)
-    expect(screen.getByTestId('pot-label')).not.toHaveAttribute('data-bump')
+  it('pot does not bump on a bet that raises it, or on first render', () => {
+    const { rerender } = render(centre(16, 0))
+    expect(bumpOf()).toBe(false)
+    rerender(centre(32, 16))
+    expect(bumpOf()).toBe(false)
+    rerender(centre(48, 32))
+    expect(bumpOf()).toBe(false)
+  })
+
+  it('pot does not bump when a result runs the board out with the same pot', () => {
+    const { rerender } = render(centre(16, 0, ['9d', 'Jd', '2c']))
+    rerender(centre(16, 0, ['9d', 'Jd', '2c', '5h', 'Ks']))
+    expect(bumpOf()).toBe(false)
+  })
+
+  it('pot does not bump on a new hand', () => {
+    const { rerender } = render(centre(16, 6, ['9d', 'Jd', '2c']))
+    rerender(centre(3, 0, []))
+    expect(bumpOf()).toBe(false)
+  })
+
+  it('the fade ending leaves a bump running', () => {
+    const { rerender } = render(centre(16, 6))
+    rerender(centre(16, 0))
+    const pot = screen.getByTestId('pot-label')
+    const ev = new Event('animationend', { bubbles: true })
+    Object.defineProperty(ev, 'animationName', { value: '_fade-update_x1' })
+    fireEvent(pot, ev)
+    expect(pot).toHaveAttribute('data-bump', 'true')
   })
 
   it('pot bump clears when the animation is cancelled', () => {
-    const { rerender } = render(<TableCentre board={[]} potChips={16} potOdds={null} showPotOdds />)
-    rerender(<TableCentre board={[]} potChips={32} potOdds={null} showPotOdds />)
+    const { rerender } = render(centre(16, 6))
+    rerender(centre(16, 0))
     const pot = screen.getByTestId('pot-label')
     expect(pot).toHaveAttribute('data-bump', 'true')
     fireEvent(pot, new Event('animationcancel'))
