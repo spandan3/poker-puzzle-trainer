@@ -35,7 +35,7 @@ export function OptionsTable({ decision }: OptionsTableProps) {
             EV
           </th>
           <th scope="col" className={styles.num}>
-            vs best
+            Vs best
           </th>
           <th scope="col" className={`${styles.num} ${styles.wrap}`}>
             Villain folds

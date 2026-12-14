@@ -8,6 +8,17 @@ export interface HandRevealProps {
   result: AttemptResult
 }
 
+/** The label once: a description that opens with it ("Tight and solid") carries it in bold. */
+function profileText(label: string, description: string) {
+  const own = description.toLowerCase().startsWith(label.toLowerCase())
+  return (
+    <>
+      <span className={styles.profile}>{own ? description.slice(0, label.length) : label}</span>{' '}
+      <span className={styles.muted}>{own ? description.slice(label.length) : description}</span>
+    </>
+  )
+}
+
 /**
  * The Hand tab: Villain's cards and profile, the board (the sampled run-out unless Hero folded),
  * the showdown and the simplifications (the judged-on-range note is in the summary card). This is puzzle-specific
@@ -28,8 +39,7 @@ export function HandReveal({ view, result }: HandRevealProps) {
             ))}
           </div>
           <p className={styles.profileLine}>
-            <span className={styles.profile}>{reveal.profile.label}</span>{' '}
-            <span className={styles.muted}>{reveal.profile.description}</span>
+            {profileText(reveal.profile.label, reveal.profile.description)}
           </p>
         </section>
 
